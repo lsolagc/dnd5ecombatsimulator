@@ -1,0 +1,26 @@
+# Goblin, SRD 5.1 (regras de 2014). Formato: db/seeds/templates/monster.yml.
+name: Goblin
+challenge_rating: 0.25
+size: small
+creature_type: humanoid
+combatant:
+  armor_class: 15
+  max_hit_points: 7
+  speed: 30
+  proficiency_bonus: 2
+  strength: 8
+  dexterity: 14
+  constitution: 10
+  intelligence: 10
+  wisdom: 8
+  charisma: 8
+features:
+  - name: Cimitarra
+    slug: scimitar
+    effect_payload: { kind: damage, attack: weapon, attack_bonus: 4, roll: "1d6 + 2", damage_type: slashing, target: enemy }
+  - name: Arco Curto
+    slug: shortbow
+    effect_payload: { kind: damage, attack: weapon, attack_bonus: 4, roll: "1d6 + 2", damage_type: piercing, target: enemy }
+  - name: Nimble Escape
+    slug: nimble-escape
+    effect_payload: { kind: grants_activity, activity: [disengage, hide], count: 1, as: bonus_action }

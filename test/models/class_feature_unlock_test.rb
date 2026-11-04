@@ -59,6 +59,15 @@ class ClassFeatureUnlockTest < ActiveSupport::TestCase
     assert_equal [ "count must be an integer of at least 1" ], error_for.(war_magic.merge(count: "1"))
     assert_equal [ "count must be an integer of at least 1" ], error_for.(war_magic.merge(count: 0)), "a grant of no activity grants nothing"
     assert_equal [ "after must be an object" ], error_for.(war_magic.merge(after: "cantrip"))
+    activity_error = [ "activity must be one of weapon_attack, disengage, hide, or a list of them" ]
+    assert_empty error_for.(war_magic.except(:after).merge(activity: %w[ disengage hide ])), "Nimble Escape: one of a list, after optional"
+    assert_equal activity_error, error_for.(war_magic.merge(activity: "fly"))
+    assert_equal activity_error, error_for.(war_magic.merge(activity: %w[ hide fly ]))
+    assert_equal activity_error, error_for.(war_magic.merge(activity: [])), "a grant of no activity grants nothing"
+    weapon_attack = { kind: "damage", attack: "weapon", attack_bonus: 4, roll: "1d6 + 2", target: "enemy" }
+    assert_empty error_for.(weapon_attack)
+    assert_equal [ "attack_bonus must be of type integer" ], error_for.(weapon_attack.merge(attack_bonus: "4"))
+    assert_equal [ "attack_bonus must be of type integer" ], error_for.(weapon_attack.merge(attack_bonus: 4.5))
     assert_equal [ "has an unknown field trigger" ], error_for.({ kind: "extra_action", trigger: "always" }), "a kind of its own is never a passive"
     assert_equal [ "is missing roll" ], error_for.({ kind: "heal", target: "self" })
   end

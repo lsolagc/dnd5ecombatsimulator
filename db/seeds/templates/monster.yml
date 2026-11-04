@@ -1,0 +1,31 @@
+# Modelo de monstro. Copie para db/seeds/monsters/<nome>.yml. Valores do stat block do SRD 5.1 (regras de 2014).
+# Monstros já existentes (pelo name) não são recriados nem alterados; as features são atualizadas no lugar (pelo slug).
+name: Monstro de Exemplo         # chave única do monstro (find_or_create_by)
+challenge_rating: 0.5            # 0 | 0.125 | 0.25 | 0.5 | 1..30
+size: medium                     # tiny | small | medium | large | huge | gargantuan
+creature_type: beast             # aberration | beast | celestial | construct | dragon | elemental | fey | fiend
+                                 # giant | humanoid | monstrosity | ooze | plant | undead
+# Atributos e estatísticas de combate (colunas de Combatant). Os ataques ficam nas features, não aqui.
+combatant:
+  armor_class: 13
+  max_hit_points: 11             # a média do stat block (dados de vida não são guardados)
+  speed: 40
+  proficiency_bonus: 2
+  strength: 12
+  dexterity: 15
+  constitution: 12
+  intelligence: 2
+  wisdom: 12
+  charisma: 6
+  # immunities / resistances / vulnerabilities: opcional, mesmo formato das colunas de Combatant
+# Ações e traços, na ordem do stat block (a ordem é fixa: o sorteio por seed a segue).
+# effect_payload segue o vocabulário fechado de ClassFeatureUnlock::EFFECT_KINDS (ver templates/class.yml).
+features:
+  - name: Mordida
+    slug: bite                   # chave estável, única por monstro
+    # Ataque com arma: attack_bonus é o bônus final de acerto; roll já inclui o modificador.
+    effect_payload: { kind: damage, attack: weapon, attack_bonus: 4, roll: "2d4 + 2", damage_type: piercing, target: enemy }
+  - name: Fuga Ágil
+    slug: fuga-agil
+    # activity: weapon_attack | disengage | hide, ou uma lista delas (uma à escolha); after é opcional.
+    effect_payload: { kind: grants_activity, activity: [disengage, hide], count: 1, as: bonus_action }

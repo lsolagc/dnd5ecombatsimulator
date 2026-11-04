@@ -8,6 +8,8 @@ class ClassFeatureUnlock < ApplicationRecord
   STATUS = { "kind" => Combat::Status::KINDS, "ends" => Combat::Status::ENDS }.freeze
   # A saving throw against the effect: dc a number or "spell" (the caster's spell save DC); on_success halves (rounded down) or negates.
   SAVE = { "ability" => AbilityScores::ABILITY_SCORE_COLUMNS, "dc" => [ 1..30, "spell" ], "on_success" => %w[half negate] }.freeze
+  # What a grants_activity grants: one of them, or a list (Nimble Escape: disengage or hide).
+  ACTIVITIES = %w[weapon_attack disengage hide].freeze
 
   # Every effect_payload kind => its required and optional fields, each with the values it accepts, as EffectPayloadValidation#value_problems reads them.
   # See .okf/models/class-feature-unlock.md (Effect vocabulary)
@@ -18,7 +20,7 @@ class ClassFeatureUnlock < ApplicationRecord
     },
     "damage" => {
       required: { "roll" => String, "target" => TARGETS },
-      optional: { "damage_type" => String, "attack" => %w[spell weapon], "save" => SAVE, "applies_to" => %w[weapon_attack],
+      optional: { "damage_type" => String, "attack" => %w[spell weapon], "attack_bonus" => Integer, "save" => SAVE, "applies_to" => %w[weapon_attack],
                   "statuses" => [ STATUS ], "trigger" => %w[turn_start turn_end], "conditions" => Hash }
     },
     # attack_bonus and armor_class: no feature declares them, the sheet holds the final values (Archery, Defense in).
@@ -28,10 +30,10 @@ class ClassFeatureUnlock < ApplicationRecord
     },
     # One more action on the turn (Action Surge); its uses are the unlock's.
     "extra_action" => { required: {} },
-    # +count+ activities at +as+ cost once the turn's action casts a spell (War Magic: cantrip; Improved: any_spell).
+    # +count+ activities at +as+ cost, once the turn's action casts a spell if +after+ (War Magic: cantrip; Improved: any_spell).
     "grants_activity" => {
-      required: { "activity" => %w[weapon_attack], "count" => (1..), "as" => ACTION_COSTS,
-                  "after" => { "cast_with_action" => %w[cantrip any_spell] } }
+      required: { "activity" => [ ACTIVITIES ], "count" => (1..), "as" => ACTION_COSTS },
+      optional: { "after" => { "cast_with_action" => %w[cantrip any_spell] } }
     },
     # Rides along a hit (Eldritch Strike): the target's next save against the attacker's own spells has disadvantage, until +ends+.
     # Only the Status kind the engine applies on a hit (Combat::FeatureBook#rider): another one would validate and do nothing.

@@ -1,7 +1,7 @@
 ---
 type: Model
 title: Combatant
-description: The actual in-combat "character sheet" — ability scores, armor class, speed, proficiency bonus, and resistance/vulnerability/immunity maps — attached polymorphically to a combatable (today, only PlayerCharacter).
+description: The actual in-combat "character sheet" — ability scores, armor class, speed, proficiency bonus, and resistance/vulnerability/immunity maps — attached polymorphically to a combatable (PlayerCharacter or Monster).
 resource: app/models/combatant.rb
 tags: [combat, persistence]
 generated:
@@ -36,19 +36,21 @@ of what the legacy data-model doc describes: ability scores and defenses are
 **not** on `PlayerCharacter` — they are here, and `PlayerCharacter` reaches
 them by delegation (see [player-character.md](/models/player-character.md)).
 
-It uses `delegated_type :combatable, types: %w[ PlayerCharacter ]` rather
-than the older `belongs_to :combatable, polymorphic: true` — Rails'
-delegated-type pattern, which still supports adding non-`PlayerCharacter`
-combatants later without a schema change, but resolves the concrete type
-through `combatable_type`/`combatable_id` plus a generated `player_character`
-reader rather than a raw polymorphic association.
+It uses `delegated_type :combatable, types: %w[ PlayerCharacter Monster ]`
+rather than the older `belongs_to :combatable, polymorphic: true` — Rails'
+delegated-type pattern, which resolves the concrete type through
+`combatable_type`/`combatable_id` plus generated readers and scopes
+(`player_character?`/`monster?`, `Combatant.player_characters`/`.monsters`).
+[Monster](/models/monster.md) was added as the second type (epic Monster, G1)
+without a schema change to this table; a monster's basic-attack columns stay
+at their defaults, its attacks are its features.
 
 **Its id is who fights.** Since phase 5.1 (2026-10-31) a batch's sides
 (`party_one_ids`/`party_two_ids`), the keys of its `combatant_settings` and
 `gambit_settings`, the simulator's `hit_points:`/`gambits:` keys and the log's
 `actor_id`/`target_id`/`initiative[].actor_id` are the Combatant's id
 (`Combat::Participant#id` = `character.combatant.id`), never the sheet's: a
-`PlayerCharacter` and a future Monster can share an id. The gambits still
+`PlayerCharacter` and a Monster can share an id. The gambits still
 belong to the sheet; only a batch's copy is keyed by combatant id. See
 [simulation-batches.md](/architecture/simulation-batches.md).
 
@@ -97,7 +99,7 @@ documentation described — resistances/vulnerabilities/immunities are
 
 | Field | Type | Description |
 |-------|------|-------------|
-| combatable_type / combatable_id | string / integer | Delegated type — today always `PlayerCharacter` |
+| combatable_type / combatable_id | string / integer | Delegated type — `PlayerCharacter` or `Monster` |
 | strength / dexterity / constitution / intelligence / wisdom / charisma | integer | Ability scores, default 10 |
 | armor_class | integer | Default 10 — the sheet's final AC (fighting style included) |
 | speed | integer | Default 30 |

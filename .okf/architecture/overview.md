@@ -64,9 +64,10 @@ aggregated into win rate, healing and damage metrics.
 # Patterns used
 
 - **Delegated types**: `Combatant` uses Rails' `delegated_type :combatable,
-  types: %w[ PlayerCharacter ]` (not a raw polymorphic association) so
-  entity types other than `PlayerCharacter` can enter combat later without a
-  schema change — see [models/combatant.md](/models/combatant.md).
+  types: %w[ PlayerCharacter Monster ]` (not a raw polymorphic association), so
+  a new type of combatant needs no schema change on `combatants` — see
+  [models/combatant.md](/models/combatant.md) and [models/monster.md](/models/monster.md)
+  (a Monster does not fight yet: the Monster epic's step G2).
 - **Service objects**: complex logic (combat orchestration) lives under
   `app/services/`, separate from models; the level-up service has since
   been removed (see [models/player-character.md](/models/player-character.md)).

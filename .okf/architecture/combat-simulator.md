@@ -367,7 +367,7 @@ walks unlocks or compares feature names.[^feature-book-rb] It is read-only and h
 | `action_payload(feature)` | the feature's action effect (`PlayerCharacter#action_payload`), nil when not unlocked, not an action at the level, or a maneuver the character has not learned |
 | `unlock_with(kind)` | the unlock in force of the feature whose effect is `extra_action` (Action Surge), or nil |
 | `rerolls(roll)` | the `Combat::Reroll`s (`class_feature_id`, `when`) of every unlock whose effect is a `reroll` of that `roll` (`saving_throw`: Indomitable), in unlock order, uses aside |
-| `weapon_attacks_after(spell)` | how many bonus weapon attacks (a `grants_activity`'s `count`, one) follow this spell: `after.cast_with_action` `cantrip` (War Magic) only after a cantrip, `any_spell` (Improved War Magic) after any; nil for none |
+| `weapon_attacks_after(spell)` | how many bonus weapon attacks (a `grants_activity`'s `count`, one) follow this spell, only for `activity: weapon_attack` written as a single word (a list, or Nimble Escape's `disengage`/`hide`, never matches): `after.cast_with_action` `cantrip` (War Magic) only after a cantrip, `any_spell` (Improved War Magic) after any; nil for none |
 | `rider(event:, applies:)` | `[feature, ends]`: the feature whose hit leaves the Eldritch Strike status (`rider`, `event: weapon_hit`, `applies: disadvantage_on_next_save`) and the status's `ends` it declares, or nil; the feature's slug and name go in the attack's `riders` |
 | `resource_feature_id(feature)` | whose uses the feature spends: the `resource_pool`'s (Combat Superiority) for a maneuver, else its own |
 | `initial_uses` | `{ class_feature_id => uses }` at the start of combat (see Resource tracking) |

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_10_31_200511) do
+ActiveRecord::Schema[8.0].define(version: 2026_11_04_012805) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -114,6 +114,26 @@ ActiveRecord::Schema[8.0].define(version: 2026_10_31_200511) do
     t.check_constraint "\"position\" >= 1", name: "gambits_position_range"
     t.check_constraint "action_kind = 0 AND class_feature_id IS NULL AND spell_id IS NULL OR action_kind = 1 AND class_feature_id IS NOT NULL AND spell_id IS NULL OR action_kind = 2 AND class_feature_id IS NULL AND spell_id IS NOT NULL", name: "gambits_action_consistency"
     t.unique_constraint ["owner_type", "owner_id", "position"], deferrable: :deferred, name: "gambits_owner_position_unique"
+  end
+
+  create_table "monster_features", force: :cascade do |t|
+    t.bigint "monster_id", null: false
+    t.string "name", null: false
+    t.string "slug", null: false
+    t.jsonb "effect_payload", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["monster_id", "slug"], name: "index_monster_features_on_monster_id_and_slug", unique: true
+  end
+
+  create_table "monsters", force: :cascade do |t|
+    t.string "name", null: false
+    t.decimal "challenge_rating", precision: 6, scale: 3, null: false
+    t.integer "size", null: false
+    t.integer "creature_type", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_monsters_on_name", unique: true
   end
 
   create_table "player_character_maneuvers", force: :cascade do |t|
@@ -222,6 +242,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_10_31_200511) do
   add_foreign_key "class_level_progressions", "player_classes"
   add_foreign_key "gambits", "class_features"
   add_foreign_key "gambits", "spells"
+  add_foreign_key "monster_features", "monsters"
   add_foreign_key "player_character_maneuvers", "class_features", column: "maneuver_id"
   add_foreign_key "player_character_maneuvers", "player_characters"
   add_foreign_key "player_character_spells", "player_characters"

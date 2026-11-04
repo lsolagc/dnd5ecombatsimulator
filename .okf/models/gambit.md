@@ -28,7 +28,8 @@ A `Gambit` belongs to a polymorphic `owner` ([PlayerCharacter](/models/player-ch
 [Combat::GambitPolicy](/architecture/combat-simulator.md) evaluates the
 enabled ones top to bottom.[^gambit-rb]
 
-Caveat: once a monster model exists, the owner could be the
+Caveat: now that [Monster](/models/monster.md) exists (no gambits of its own
+yet: they come after the sahuagin, issue #56), the owner could be the
 [Combatant](/models/combatant.md) instead of the `PlayerCharacter`, since
 `Combatant` is already the supertype of everything that fights (a monster
 would be another `combatable` type). The polymorphic owner does not require

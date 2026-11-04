@@ -41,7 +41,7 @@ bin/rails db:prepare db:seed  # creates/loads all three databases; seed data: YA
 # Seed data
 
 `db:seed` runs `SeedData.load_all`, which loads the YAML under `db/seeds/`
-(formats in `db/seeds/templates/`; an unknown top-level key in a class or character file raises) and can run
+(formats in `db/seeds/templates/`; an unknown top-level key in a class, character or monster file raises) and can run
 again at any time. Spells, features, unlocks and spell-slot rows are updated in
 place; classes, level progressions and characters that already exist are left
 as they are (`ClassLevelProgression` freezes itself `after_find`), except that a
@@ -49,6 +49,14 @@ character still gains the spells and maneuvers its YAML lists. A key left out
 of a YAML entry takes the column default on a new record and keeps the stored
 value on an existing one, so removing a key from a seed takes a data
 migration.[^seed-data]
+
+Monsters (`db/seeds/monsters/*.yml`, format in `db/seeds/templates/monster.yml`,
+`SeedData::MONSTER_KEYS`: `name`, `challenge_rating`, `size`, `creature_type`,
+`combatant`, `features`) load last, through `SeedData.load_monster`, with the
+characters' rule: a monster is created once by `name` (with its `combatant`
+attributes) and never updated; its `features` (`name`, `slug`,
+`effect_payload`) are updated in place by monster and `slug`, in the file's
+order (`Monster#monster_features` keeps it). See [Monster](/models/monster.md).
 
 # Always-on stack (Docker Compose)
 

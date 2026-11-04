@@ -32,6 +32,9 @@ module EffectPayloadValidation
         return [ "#{label} must be a list" ] unless value.is_a?(Array)
 
         value.each_with_index.flat_map { |element, index| value_problems(element, item, "#{label}[#{index}]") }
+      in [ Array => words ]
+        values = value.is_a?(Array) ? value : [ value ]
+        values.any? && (values - words).empty? ? [] : [ "#{label} must be one of #{words.join(', ')}, or a list of them" ]
       in [ Range => range, *words ]
         value_problems(value, range, label).empty? || words.include?(value) ? [] : [ "#{label} must be #{integer_in(range)} or #{words.join(', ')}" ]
       in Hash then value.is_a?(Hash) ? field_problems(value.stringify_keys, accepted, {}, label) : [ "#{label} must be an object" ]

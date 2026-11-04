@@ -75,14 +75,16 @@ custom classes and monsters): a `kind` outside it, a required field missing, a
 value it does not accept or a field it does not know is refused. The validator
 lives in the concern `EffectPayloadValidation`
 (`app/models/concerns/effect_payload_validation.rb`), included by
-`ClassFeatureUnlock` and [Spell](/models/spell.md), so both check the same table
+`ClassFeatureUnlock`, [Spell](/models/spell.md) and `MonsterFeature`
+([Monster](/models/monster.md)), so all check the same table
 (it stays here, as `ClassFeatureUnlock::EFFECT_KINDS`).[^concern-rb] Each field
 names the values it accepts (`EffectPayloadValidation#value_problems`): `nil` any
 value, an array one of its items, a class an instance of it, a range an integer
 inside it (`count`: `1..`, `save.dc`: `1..30`), `[ range, word, ... ]` an integer
 in the range or one of the words (`save.dc`: `[ 1..30, "spell" ]`), a hash a
 nested object with exactly those fields, all required, and `[ hash ]` a list of
-such objects. Nested objects
+such objects; `[ [ word, ... ] ]` one of the words or a non-empty list of them
+(`grants_activity.activity`). Nested objects
 (`after`) and each object of a list (`statuses`, errors named `statuses[0].kind`)
 are checked the same way. The engine reads a feature by this `kind`,
 never by its name (phase 5.2 of the DDD refactor).[^unlock-rb]
@@ -90,10 +92,10 @@ never by its name (phase 5.2 of the DDD refactor).[^unlock-rb]
 | `kind` | Required | Optional | Read by |
 |---|---|---|---|
 | `heal` | `roll` (string), `target` (`self`\|`enemy`\|`ally`) | `trigger` (`turn_start`\|`turn_end`), `conditions`, `save` (`SAVE`: exactly `ability`, one of `AbilityScores::ABILITY_SCORE_COLUMNS`; `dc`, an integer 1–30 or `spell`; `on_success`, `half`\|`negate`) | the turn action pipeline; with a `trigger`, the passives |
-| `damage` | `roll`, `target` | `damage_type`, `attack` (`spell`\|`weapon`), `save` (the same `SAVE`), `applies_to` (`weapon_attack`), `statuses` (a list of `{ kind, ends }`: `kind` from `Combat::Status::KINDS`, `ends` from `Combat::Status::ENDS`), `trigger`, `conditions` | the same; `applies_to` makes a maneuver |
+| `damage` | `roll`, `target` | `damage_type`, `attack` (`spell`\|`weapon`), `save` (the same `SAVE`), `attack_bonus` (integer: a monster's final to-hit bonus, the `roll` with the modifier in it; not read by the engine yet), `applies_to` (`weapon_attack`), `statuses` (a list of `{ kind, ends }`: `kind` from `Combat::Status::KINDS`, `ends` from `Combat::Status::ENDS`), `trigger`, `conditions` | the same; `applies_to` makes a maneuver |
 | `modifier` | `modifier` (`attack_bonus`\|`armor_class`\|`damage_bonus`\|`critical_hit_threshold`), `value` (integer) | `trigger` (`always`), `target` | the passives |
 | `extra_action` | — | — | Action Surge: `FeatureBook#unlock_with`, `Gambit#action_surge?`; uses in `uses` |
-| `grants_activity` | `activity` (`weapon_attack`), `count` (integer ≥ 1), `as` (an [action cost](/ubiquitous-language.md): `action`\|`bonus_action`\|`reaction`), `after.cast_with_action` (`cantrip`\|`any_spell`) | — | War Magic / Improved War Magic: `FeatureBook#weapon_attacks_after`; `as` is declared, not charged (issue #39) |
+| `grants_activity` | `activity` (one of `ClassFeatureUnlock::ACTIVITIES`, `weapon_attack`\|`disengage`\|`hide`, or a list of them: one at the actor's choice), `count` (integer ≥ 1), `as` (an [action cost](/ubiquitous-language.md): `action`\|`bonus_action`\|`reaction`) | `after.cast_with_action` (`cantrip`\|`any_spell`) | War Magic / Improved War Magic: `FeatureBook#weapon_attacks_after` (only `activity: weapon_attack` with an `after`); `as` is declared, not charged (issue #39). Nimble Escape (`[disengage, hide]`, no `after`) is read by nothing yet |
 | `rider` | `event` (`weapon_hit`), `applies` (`disadvantage_on_next_save` only, the one `Combat::Status::KINDS` kind the engine applies on a hit; another would validate and do nothing), `against` (`own_spells`), `ends` (when the status ends, from `Combat::Status::ENDS`; Eldritch Strike: `source_next_turn_end`) | — | Eldritch Strike: `FeatureBook#rider` |
 | `reroll` | `roll` (`saving_throw`), `when` (`failed`) | — | Indomitable: `FeatureBook#rerolls`, `Participant#rerolls_for`, every save in `EffectExecutor#apply_save`; uses in `uses` (since 2026-11-02; was `reroll_save`, features only, see [indomitable-spell-saves-impact.md](/architecture/indomitable-spell-saves-impact.md)) |
 | `resource_pool` | — | — | Combat Superiority: `PlayerCharacter#combat_superiority`, `PlayerCharacterManeuver`; maneuvers with its `resource_name` spend its uses |

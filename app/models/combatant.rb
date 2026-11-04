@@ -4,7 +4,7 @@ class Combatant < ApplicationRecord
 
   DEFENSE_NAMES = { "immunities" => "imunidade", "resistances" => "resistência", "vulnerabilities" => "vulnerabilidade" }.freeze
 
-  delegated_type :combatable, types: %w[ PlayerCharacter ]
+  delegated_type :combatable, types: %w[ PlayerCharacter Monster ]
 
   has_ability_score_modifiers
 

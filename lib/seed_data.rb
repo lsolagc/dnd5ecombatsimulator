@@ -3,6 +3,7 @@ module SeedData
   ROOT = Rails.root.join("db/seeds")
   CLASS_KEYS = %w[ name hit_die description spellcasting_modifier progression features ].freeze
   CHARACTER_KEYS = %w[ name level class fighting_style martial_archetype combatant spells maneuvers ].freeze
+  MONSTER_KEYS = %w[ name challenge_rating size creature_type combatant features ].freeze
 
   module_function
 
@@ -10,6 +11,7 @@ module SeedData
     load_spells(root.join("spells.yml"))
     Dir[root.join("classes/*.yml")].sort.each { load_class(it) }
     Dir[root.join("characters/*.yml")].sort.each { load_character(it) }
+    Dir[root.join("monsters/*.yml")].sort.each { load_monster(it) }
   end
 
   def load_spells(path)
@@ -43,6 +45,15 @@ module SeedData
     end
     Array(data["spells"]).each { |slug| character.player_character_spells.find_or_create_by!(spell: Spell.find_by!(slug:)) }
     Array(data["maneuvers"]).each { |slug| character.player_character_maneuvers.find_or_create_by!(maneuver: feature.(slug)) }
+  end
+
+  def load_monster(path)
+    data = read(path, MONSTER_KEYS)
+    monster = Monster.find_or_create_by!(name: data.fetch("name")) do |m|
+      m.assign_attributes(data.slice("challenge_rating", "size", "creature_type"))
+      m.combatant_attributes = data["combatant"] if data["combatant"]
+    end
+    Array(data["features"]).each { save(monster.monster_features.find_or_initialize_by(slug: it.fetch("slug")), it) }
   end
 
   # A feature's `subclass_features` are its subclass_progression children: the feature is their marker.
