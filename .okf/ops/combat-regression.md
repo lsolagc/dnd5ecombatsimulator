@@ -87,21 +87,21 @@ unlocks. Both load in a fixed order since phase 1.2 (`PlayerCharacter#spells` in
 test reorders the rows and checks it. Before that they loaded with no `ORDER BY` (the spells through a
 hash join on a table `SeedData` updates in place), and the harness had to pin the order itself.
 
-# Baseline (2026-10-13)
+# Baseline (2026-12-06)
 
-Docker Desktop on WSL2 (Linux 6.18.54), AMD Ryzen 7 2700 (16 threads), Ruby 3.4.2 + YJIT, Rails 8.0.2,
-Postgres 16.15, 40 rounds. **To re-record in Docker**: `campeao-vs-goblin` (2026-12-06, 13 queries/sim)
-has no time in `benchmark.yml` yet, and the task counts a composition with no base as over. Re-record it (`RECORD=1`) whenever a composition is added, or the kernel
-or Docker changes: a WSL kernel update alone moved absolute times by ~18%.
+Docker Desktop on WSL2 (Linux 6.18.58), AMD Ryzen 7 2700 (16 threads), Ruby 3.4.2 + YJIT, Rails 8.0.2,
+Postgres 16.15, 40 rounds. Re-record it (`RECORD=1`) whenever a composition is added (the task counts one
+with no base as over), or the kernel or Docker changes: a WSL kernel update alone moved absolute times by ~18%.
 
 | Composition | ms/sim | relative | queries/sim (max) |
 |---|---|---|---|
-| campeao-vs-mestre | 35.75 | 1.022 | 29 |
-| mestre-cavaleiro-vs-campeao-gambits | 57.84 | 1.650 | 47 |
-| cavaleiro-vs-campeao | 38.20 | 1.087 | 29 |
-| campeao-cavaleiro-vs-mestre | 54.24 | 1.538 | 47 |
-| defesas | 67.36 | 1.904 | 51 |
-| mestre-vs-cavaleiro-curto | 29.57 | 0.842 | 30 |
+| campeao-vs-mestre | 36.04 | 1.019 | 29 |
+| mestre-cavaleiro-vs-campeao-gambits | 54.85 | 1.573 | 43 |
+| cavaleiro-vs-campeao | 37.96 | 1.074 | 26 |
+| campeao-cavaleiro-vs-mestre | 52.49 | 1.478 | 41 |
+| defesas | 65.20 | 1.881 | 46 |
+| mestre-vs-cavaleiro-curto | 31.13 | 0.869 | 28 |
+| campeao-vs-goblin | 14.93 | 0.422 | 13 |
 
 Indomitable runs on real content since 2026-11-02: Fireball against the Campeão (9) and the Mestre de Batalha (15) in `cavaleiro-vs-campeao` and `campeao-cavaleiro-vs-mestre` (see [indomitable-spell-saves-impact.md](/architecture/indomitable-spell-saves-impact.md)); the coverage check does not count it (the log does not record saves).
 
