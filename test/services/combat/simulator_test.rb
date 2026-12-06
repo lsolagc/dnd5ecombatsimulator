@@ -1,7 +1,7 @@
 require "test_helper"
 
 class Combat::SimulatorTest < ActiveSupport::TestCase
-  SEED_WITH_REVERSED_INITIATIVE = 3
+  SEED_WITH_REVERSED_INITIATIVE = 1
 
   setup { @hit_points = {} }
 
@@ -38,8 +38,24 @@ class Combat::SimulatorTest < ActiveSupport::TestCase
     assert_equal result_one, result_two
   end
 
+  test "only the seed decides a fight: neither the sides nor the order within them change it" do
+    side_a, side_b = %i[thorin fighter_archer merlin], %i[aragorn aragorn_copy fighter_defender]
+    # What happened, whichever side each one is on.
+    story = lambda do |party_one, party_two, seed|
+      result = simulator(party_one: party_one.map { fresh_character(it) }, party_two: party_two.map { fresh_character(it) }, seed:, max_rounds: 5).call
+      winner = { party_one:, party_two: }[result[:winning_party]]&.sort
+      result.except(:winning_party, :round_log).merge(winner:, turns: result[:round_log].flat_map { |round| round[:turns].map { it.except(:actor_party) } })
+    end
+
+    (1..10).each do |seed|
+      expected = story.(side_a, side_b, seed)
+      assert_equal expected, story.(side_b, side_a, seed), "sides swapped, seed #{seed}"
+      assert_equal expected, story.(side_a.reverse, side_b.rotate, seed), "sides reordered, seed #{seed}"
+    end
+  end
+
   test "without gambits, a fixed seed replays the exact same random choices" do
-    # Recorded from the code before gambits existed: the random path must not change.
+    # Recorded: the random path must not change.
     party_one = %i[thorin fighter_archer].map { |name| fresh_character(name) }
     party_two = %i[aragorn aragorn_copy fighter_defender].map { |name| fresh_character(name) }
     name_of = %i[thorin fighter_archer aragorn aragorn_copy fighter_defender].index_by { |name| player_characters(name).combatant.id }
@@ -51,18 +67,18 @@ class Combat::SimulatorTest < ActiveSupport::TestCase
       (targets.presence || [ nil ]).map { |target| [ name_of[turn[:actor_id]], turn.dig(:action, :type), target ] }
     end
     assert_equal [
-      [ :fighter_defender, :class_feature, nil ], [ :thorin, :class_feature, nil ], [ :thorin, :attack, :aragorn ],
-      [ :aragorn_copy, :attack, :fighter_archer ], [ :fighter_archer, :class_feature, nil ], [ :aragorn, :attack, :fighter_archer ],
-      [ :fighter_defender, :attack, :thorin ], [ :thorin, :attack, :aragorn_copy ], [ :aragorn_copy, :class_feature, nil ],
-      [ :fighter_archer, :attack, :aragorn_copy ], [ :aragorn, :attack, :fighter_archer ], [ :fighter_defender, :attack, :thorin ],
-      [ :thorin, :attack, :fighter_defender ], [ :aragorn_copy, :attack, :thorin ], [ :fighter_archer, :attack, :fighter_defender ],
-      [ :aragorn, :attack, :fighter_archer ]
+      [ :aragorn, :class_feature, nil ], [ :fighter_archer, :class_feature, nil ], [ :fighter_defender, :attack, :fighter_archer ],
+      [ :aragorn_copy, :class_feature, nil ], [ :thorin, :class_feature, nil ], [ :thorin, :attack, :aragorn_copy ],
+      [ :aragorn, :attack, :thorin ], [ :fighter_archer, :attack, :aragorn_copy ], [ :fighter_defender, :class_feature, nil ],
+      [ :aragorn_copy, :attack, :thorin ], [ :thorin, :attack, :fighter_defender ], [ :aragorn, :attack, :fighter_archer ],
+      [ :fighter_archer, :attack, :aragorn_copy ], [ :fighter_defender, :attack, :thorin ], [ :aragorn_copy, :attack, :fighter_archer ],
+      [ :thorin, :attack, :aragorn_copy ]
     ], choices
   end
 
   test "without gambits, a caster with War Magic replays the exact same random choices" do
-    # Recorded from the code before gambits existed: the coin flip between spells and attacks, and the
-    # War Magic bonus attack after a cantrip, must not change on the random path.
+    # Recorded: the coin flip between spells and attacks, and the War Magic bonus attack after a cantrip,
+    # must not change on the random path.
     eldritch_knight = sturdy(spellcaster_with_known_spells(:eldritch_knight_seven))
     enemies = %i[aragorn aragorn_copy].map { |name| sturdy(fresh_character(name)) }
     name_of = { eldritch_knight.combatant.id => :eldritch_knight_seven, enemies.first.combatant.id => :aragorn, enemies.second.combatant.id => :aragorn_copy }
@@ -74,20 +90,20 @@ class Combat::SimulatorTest < ActiveSupport::TestCase
       (targets.presence || [ nil ]).map { |target| [ name_of[turn[:actor_id]], turn.dig(:action, :type), target, !!turn[:bonus] ] }
     end
     assert_equal [
-      [ :eldritch_knight_seven, :cast_spell, nil, false ], [ :eldritch_knight_seven, :attack, :aragorn_copy, true ],
-      [ :eldritch_knight_seven, :cast_spell, nil, false ], [ :aragorn, :attack, :eldritch_knight_seven, false ],
-      [ :aragorn_copy, :class_feature, nil, false ], [ :eldritch_knight_seven, :class_feature, nil, false ],
-      [ :aragorn, :class_feature, nil, false ], [ :aragorn_copy, :attack, :eldritch_knight_seven, false ],
-      [ :eldritch_knight_seven, :cast_spell, nil, false ], [ :aragorn, :attack, :eldritch_knight_seven, false ],
-      [ :aragorn_copy, :attack, :eldritch_knight_seven, false ]
+      [ :eldritch_knight_seven, :cast_spell, nil, false ], [ :eldritch_knight_seven, :attack, :aragorn, true ],
+      [ :eldritch_knight_seven, :cast_spell, nil, false ], [ :aragorn_copy, :attack, :eldritch_knight_seven, false ],
+      [ :aragorn, :class_feature, nil, false ], [ :eldritch_knight_seven, :class_feature, nil, false ],
+      [ :aragorn_copy, :class_feature, nil, false ], [ :aragorn, :attack, :eldritch_knight_seven, false ],
+      [ :eldritch_knight_seven, :cast_spell, nil, false ], [ :aragorn_copy, :attack, :eldritch_knight_seven, false ],
+      [ :aragorn, :attack, :eldritch_knight_seven, false ]
     ], choices
   end
 
-  test "participants are built in party order, so uses rolled with dice replay the same for a seed" do
+  test "participants are built in combatant id order, so uses rolled with dice replay the same for a seed" do
     rolled = class_features(:fighter_second_wind).dup.tap { |feature| feature.update!(name: "Test Dice Uses", slug: "test-dice-uses") }
     rolled.class_feature_unlocks.create!(level: 1, description: "Test: uses rolled with a die.", uses_formula: "1d20")
-    first, second = fresh_character(:thorin), fresh_character(:aragorn)
-    simulation = simulator(party_one: [ first ], party_two: [ second ], seed: 9, max_rounds: 1)
+    first, second = [ fresh_character(:thorin), fresh_character(:aragorn) ].sort_by { it.combatant.id }
+    simulation = simulator(party_one: [ second ], party_two: [ first ], seed: 9, max_rounds: 1)
     simulation.call
 
     Random.srand(9)
@@ -330,8 +346,8 @@ class Combat::SimulatorTest < ActiveSupport::TestCase
     end
 
     target, order = run.call
-    assert_equal [ player_characters(:aragorn_copy).combatant.id, player_characters(:aragorn).combatant.id ], order,
-      "the seed must put the enemies in initiative order opposite to their party order, or the tie-break is untested"
+    assert_equal [ player_characters(:aragorn), player_characters(:aragorn_copy) ].map { it.combatant.id }.sort.reverse, order,
+      "the seed must put the enemies in initiative order opposite to their id order, or the tie-break is untested"
     assert_equal order.first, target
 
     target, = run.(weaken: order.last)
@@ -360,7 +376,7 @@ class Combat::SimulatorTest < ActiveSupport::TestCase
 
     assert_operator positions.uniq.size, :>=, 2
     assert_equal 6, gambit_turns.map { |turn| turn[:actor_id] }.uniq.size
-    assert_equal [ 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1 ], positions
+    assert_equal [ 2, 2, 2, 2, 1, 2, 2, 1, 2, 2, 2, 2, 2, 2, 1, 1, 1 ], positions
     assert_equal first, second
   end
 
@@ -385,7 +401,7 @@ class Combat::SimulatorTest < ActiveSupport::TestCase
     initiative = result[:initiative]
     assert_equal combatants.map { it.combatant.id }.sort, initiative.pluck(:actor_id).sort
     assert_equal initiative.pluck(:actor_id), result[:round_log].first[:turns].pluck(:actor_id).uniq, "round 1 plays in the logged order"
-    assert_not_equal combatants.map { it.combatant.id }, initiative.pluck(:actor_id), "the seed must put them out of party order"
+    assert_not_equal combatants.map { it.combatant.id }.sort, initiative.pluck(:actor_id), "the seed must put them out of id order"
     assert_equal initiative.pluck(:total).sort.reverse, initiative.pluck(:total)
     initiative.each do |entry|
       assert_equal entry[:natural] + combatants.find { |combatant| combatant.combatant.id == entry[:actor_id] }.initiative, entry[:total]
@@ -552,7 +568,7 @@ class Combat::SimulatorTest < ActiveSupport::TestCase
     turn = actor_turns(actor:, result: simulation.call).first
 
     order = simulation.encounter.initiative_order.map(&:id) - [ actor.combatant.id ]
-    assert_equal enemies.reverse.map { it.combatant.id }, order, "the seed must put the enemies in initiative order opposite to their party order"
+    assert_equal enemies.map { it.combatant.id }.sort.reverse, order, "the seed must put the enemies in initiative order opposite to their id order"
     assert_equal [ order.first ] * 20, turn[:results].map { |attack| attack[:target_id] }
   end
 

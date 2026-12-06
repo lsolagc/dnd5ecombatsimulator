@@ -18,7 +18,7 @@ module ActiveSupport
       encounter.participants.find { |participant| participant.character.equal?(character) }
     end
 
-    # A fight between the sheets as Combat::Simulator builds it (participants in party order), before initiative:
+    # A fight between the sheets in the order given (Combat::Simulator's is by combatant id), before initiative:
     # in party order, or the given order of sheets.
     def build_encounter(party_one:, party_two:, hit_points: {}, initiative_order: nil)
       party = ->(sheets) { sheets.map { |sheet| Combat::Participant.new(sheet, hit_points: hit_points[sheet.combatant.id]) } }

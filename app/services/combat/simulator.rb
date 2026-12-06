@@ -63,19 +63,21 @@ module Combat
         end
       end
 
-      # In party order, so the uses rolled from a formula (Combat::Participant.new) keep the RNG sequence.
+      # In combatant id order: only the seed decides a fight. .okf/architecture/combat-simulator.md (Only the seed decides)
       def build_encounter
-        party_one, party_two = @sheets.map do |sheets|
-          sheets.map { |sheet| Participant.new(sheet, hit_points: @hit_points[sheet.combatant.id]) }
-        end
+        parties = [ [], [] ]
+        @participants = @sheets.flat_map.with_index { |sheets, side| sheets.map { |sheet| [ sheet, parties[side] ] } }
+          .sort_by { |sheet, _party| sheet.combatant.id }
+          .map { |sheet, party| Participant.new(sheet, hit_points: @hit_points[sheet.combatant.id]).tap { party << it } }
+        party_one, party_two = parties
         @encounter = Encounter.new(party_one:, party_two:)
         @executor = TurnExecutor.new(encounter: @encounter, rng: @rng, policy: GambitPolicy.new(encounter: @encounter, gambits: @gambit_settings))
       end
 
-      # One d20 per combatant, in party order (the RNG sequence), sorted by total with ties kept in that
+      # One d20 per combatant, in combatant id order (the RNG sequence), sorted by total with ties kept in that
       # order. The rolls stay in @initiative for the result.
       def roll_initiative
-        initiative_entries = @encounter.participants.each_with_index.map do |combatant, index|
+        initiative_entries = @participants.each_with_index.map do |combatant, index|
           roll = Dice.d20(modifier: combatant.initiative)
           { combatant:, natural: roll.natural, total: roll.total, tie_breaker: index }
         end

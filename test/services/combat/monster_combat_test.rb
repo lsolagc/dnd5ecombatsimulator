@@ -12,7 +12,7 @@ class Combat::MonsterCombatTest < ActiveSupport::TestCase
 
   test "Campeão vs Goblin runs to the end, and the same seed repeats it" do
     SeedData.load_all
-    fight = -> { Combat::Simulator.new(party_one: [ PlayerCharacter.find_by!(name: "Campeão") ], party_two: [ Monster.find_by!(name: "Goblin") ], seed: 2).call }
+    fight = -> { Combat::Simulator.new(party_one: [ PlayerCharacter.find_by!(name: "Campeão") ], party_two: [ Monster.find_by!(name: "Goblin") ], seed: 3).call }
 
     result = fight.call
 

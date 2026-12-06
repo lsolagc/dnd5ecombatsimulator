@@ -6,7 +6,7 @@ resource: app/services/combat/simulator.rb
 tags: [combat, evolution]
 generated:
   by: claude-code/claude-opus-5-5
-  at: 2026-11-01T00:00:00Z
+  at: 2026-12-06T00:00:00Z
 verified: { by: human:lsolagc, at: 2026-10-11T19:06:20Z }
 sources:
   - id: combat-simulator-rb
@@ -63,7 +63,7 @@ Three objects since phase 3.5 (decisions D1–D5, approved 2026-10-19), all in
 
 | Object | Owns | Public API |
 |---|---|---|
-| `Combat::Simulator`[^combat-simulator-rb] | the fight as a whole: the seed (`with_seed`), the `Encounter` and its participants (built in party order), initiative, the round loop, each turn's start and end (`Encounter#start_turn`/`#end_turn`, for the dead too) and a living actor's turn passives (`turn_start`/`turn_end`), the result | `new(...)`, `#call` (with an optional block, see Contract), `#encounter`, `#rng`, `Aborted`, `DEFAULT_MAX_ROUNDS` |
+| `Combat::Simulator`[^combat-simulator-rb] | the fight as a whole: the seed (`with_seed`), the `Encounter` and its participants (built in combatant id order), initiative, the round loop, each turn's start and end (`Encounter#start_turn`/`#end_turn`, for the dead too) and a living actor's turn passives (`turn_start`/`turn_end`), the result | `new(...)`, `#call` (with an optional block, see Contract), `#encounter`, `#rng`, `Aborted`, `DEFAULT_MAX_ROUNDS` |
 | `Combat::GambitPolicy`[^gambit-policy-rb] | the gambit-driven choice, one per simulation; never draws from any RNG | `#rules_for(actor)` (enabled rules by position, loaded once: the actor's own or the `gambits:` copy's), `#choose(actor:, options:, surging: false)` (the winning `ActionOption` with its target and gambit, Action Surge included, or nil), `#target(actor:, gambit:)` (the criteria), `#log(gambit)` (`{ position:, rule: }`, the copy's label when it has one) |
 | `Combat::TurnExecutor`[^turn-executor-rb] | one actor's decisions in a turn, with the encounter, the simulator's RNG and the policy: gambits or the random choice (the coin flip between physical and spell options stays here: no RandomPolicy), Action Surge (by rule or at random), War Magic, and running the actions through the pipeline into `TurnRecord`s | `#take_turn(actor, round:, turn:)` (the turn's decision entries, passives aside), `#run(actor:, option:, round:, turn:)` (one chosen option, without its gambit), `#war_magic_turn`, `#action_surge_turn`, `#choose_at_random(actor:, options:)`, `#random_target(actor:, payload:)`; `RANDOM_GAMBIT`, `IDLE_GAMBIT` |
 
@@ -119,10 +119,20 @@ result = Combat::Simulator.new(
 - One fight per instance: a second `call` builds new participants but goes on
   with the first one's `rng` and appends to its `round_log`.
 
+# Only the seed decides
+
+The same fight with the same seed always plays the same: neither which side a
+combatant is on nor the order of the cards in the experiment changes it (user
+decision, 2026-12-06). Everything that draws from an RNG per combatant goes by
+**combatant id**, over both sides together: building the participants (the dice of
+a `uses_formula`), the initiative rolls and their ties. Each party also lists its
+participants by id, since a random target is drawn from that list. The order of
+`party_one:`/`party_two:` is the caller's and means nothing.[^combat-simulator-rb]
+
 # Turn resolution
 
 Each living combatant, in initiative order (`Dice.d20(modifier:
-combatant.initiative)`, one roll per combatant in party order, tie-broken by
+combatant.initiative)`, one roll per combatant in combatant id order, tie-broken by
 that order), gets **one** action per turn. The rolls go to the result's
 `initiative` (`actor_id`, `natural`, `total`), in the order the combatants act;
 recording them draws nothing extra. Turn results carry no human-readable
@@ -276,7 +286,7 @@ keeps none of that state itself:
 
 | Query | Answers |
 |---|---|
-| `party_one`, `party_two`, `participants` | the parties, and both in party order (the initiative rolls' order) |
+| `party_one`, `party_two`, `participants` | the parties, each in combatant id order, and party one's participants followed by party two's |
 | `party_for(participant)` | `:party_one` or `:party_two` (the log's `actor_party`) |
 | `allies_of(participant)`, `enemies_of(participant)` | its own party (itself included), the other one |
 | `alive(party)`, `first_living_enemy(participant)` | who is standing; the first living enemy in initiative order (War Magic's and a gambit's fallback) |
@@ -330,7 +340,7 @@ the old `@advantage_marks` and `@eldritch_strike_pending` are gone.
 # Participant
 
 Who fights is a `Combat::Participant`, one per sheet, built in
-`Simulator#call` in party order (phase 3.3 of the DDD refactor); the party
+`Simulator#call` in combatant id order (phase 3.3 of the DDD refactor); the party
 arrays, the initiative order, gambit and feature targets and the pipeline
 (`Combat::EffectExecutor`, `EffectResolver`, `RollContext`, `SavingThrow`,
 `ActionRunner`, `TurnRecord`) all work on participants.[^participant-rb] It
@@ -357,7 +367,7 @@ or spell numbers): `id`, `name`, `level`,
 `passive_effect_payloads`, `defenses` (a `Combatant::Defenses`), `attack_options` and the
 six `*_modifier`s. Participants compare by identity, so a party lookup no longer
 compares records by id. Building one rolls any dice of a `uses_formula`, which is
-why they are built in party order inside the seeded block. Same RNG draws and
+why they are built in combatant id order inside the seeded block. Same RNG draws and
 golden files; casting a spell no longer looks it up by slug, one query less per
 cast (the query ceiling only went down).
 
