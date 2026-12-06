@@ -49,7 +49,8 @@ at their defaults, its attacks are its features.
 (`party_one_ids`/`party_two_ids`), the keys of its `combatant_settings` and
 `gambit_settings`, the simulator's `hit_points:`/`gambits:` keys and the log's
 `actor_id`/`target_id`/`initiative[].actor_id` are the Combatant's id
-(`Combat::Participant#id` = `character.combatant.id`), never the sheet's: a
+(`Combat::Participant#id` = `character.combatant.id`; with several copies of a
+monster, the copy's number after it, `"7-1"`), never the sheet's: a
 `PlayerCharacter` and a Monster can share an id. The gambits still
 belong to the sheet; only a batch's copy is keyed by combatant id. See
 [simulation-batches.md](/architecture/simulation-batches.md).

@@ -68,7 +68,7 @@ class SimulationBatchesControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :unprocessable_entity
-    assert_select "#error_explanation", text: /Cada lado do combate precisa de pelo menos um personagem/
+    assert_select "#error_explanation", text: /Cada lado do combate precisa de pelo menos um combatente/
     assert_select ".sim-side--party_one .sim-card input[name$='[armor_class]'][value='19']"
   end
 
@@ -128,7 +128,94 @@ class SimulationBatchesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "new offers the characters and the monsters apart, a monster by its CR as a fraction" do
+    goblin = create_goblin
+    Monster.create!(name: "Ogro", challenge_rating: 2, size: "large", creature_type: "giant")
+
+    get new_simulation_batch_url
+
+    %w[ party_one party_two ].each do |side|
+      assert_select "select[data-side=#{side}] optgroup[label=Personagens] option", text: "Aragorn — #{player_characters(:aragorn).player_class.name}, nível 1"
+      assert_select "select[data-side=#{side}] optgroup[label=Monstros] option", count: 2
+      assert_select "select[data-side=#{side}] optgroup[label=Monstros] option[value='#{goblin.combatant.id}']", text: "Goblin — CR 1/4"
+      assert_select "select[data-side=#{side}] optgroup[label=Monstros] option", text: "Ogro — CR 2"
+    end
+    assert_select "template[data-combatant-id='#{goblin.combatant.id}']" do
+      assert_select ".sim-card__meta", text: "Monstro · CR 1/4 · HP máx. 7"
+      assert_select "input[name$='[quantity]'][value='1'][min='1'][max='20']:not([data-blueprint])"
+      assert_select "input[name$='[current_hit_points]'][value='7'][max='7']"
+      assert_select "input[name$='[armor_class]'][value='15']"
+      assert_select ".sim-card__weapons", text: /Armas\s+Cimitarra \+4, 1d6 \+ 2 cortante · Arco Curto \+4, 1d6 \+ 2 perfurante/
+      assert_select "[name$='[attack_bonus]'], [name$='[damage_dice]'], [name$='[damage_type]'], a", count: 0
+    end
+    assert_select "template[data-combatant-id='#{player_characters(:aragorn).combatant.id}'] input[name$='[quantity]']", count: 0
+  end
+
+  test "new queries the same with more monsters" do
+    create_goblin
+    count = -> { CombatRegression.count_queries { get new_simulation_batch_url } }
+    count.call # warm up
+    before = count.call
+    3.times do |n|
+      ogre = Monster.create!(name: "Ogro #{n}", challenge_rating: 2, size: "large", creature_type: "giant")
+      ogre.monster_features.create!(name: "Clava", slug: "club", effect_payload: { kind: "damage", attack: "weapon", attack_bonus: 6, roll: "2d8 + 4", damage_type: "bludgeoning", target: "enemy" })
+    end
+
+    assert_equal before, count.call
+  end
+
+  test "create refuses a monster's invalid quantity or HP and keeps what was typed" do
+    goblin = create_goblin
+    entry = { side: "party_two", quantity: 4, current_hit_points: 7, armor_class: 15 }
+
+    [ [ :quantity, "0" ], [ :quantity, "21" ], [ :quantity, "" ], [ :quantity, "abc" ], [ :quantity, "1.5" ], [ :current_hit_points, "0" ], [ :current_hit_points, "8" ] ].each do |key, typed|
+      assert_no_enqueued_jobs do
+        post simulation_batches_url, params: { simulation_batch: { requested_count: 5, combatants: {
+          player_characters(:aragorn).combatant.id => combatant_params("party_one"), goblin.combatant.id => entry.merge(key => typed)
+        } } }
+      end
+
+      assert_response :unprocessable_entity, "#{key} #{typed.inspect}"
+      assert_select "#error_explanation", text: key == :quantity ? /Goblin: quantidade deve ser um número inteiro entre 1 e 20/ : /Goblin: HP inicial deve estar entre 1 e 7/
+      entry.merge(key => typed).except(:side).each { |field, value| assert_select ".sim-side--party_two .sim-card input[name$='[#{field}]'][value='#{value}']" }
+    end
+  end
+
+  test "show lists a monster once with its quantity, its CR and no weapon, and repeating brings the quantity back" do
+    goblin = create_goblin
+    post simulation_batches_url, params: { simulation_batch: { requested_count: 5, combatants: {
+      player_characters(:aragorn).combatant.id => combatant_params("party_one"),
+      goblin.combatant.id => { side: "party_two", quantity: 4, current_hit_points: 6, armor_class: 15, defenses: { fire: "R" } }
+    } } }
+    batch = SimulationBatch.last
+
+    get simulation_batch_url(batch)
+    assert_select ".sim-side--party_two" do
+      assert_select ".sim-side__count", text: "4 combatentes"
+      assert_select ".sim-roster__item", count: 1
+      assert_select ".sim-roster__head strong", text: "Goblin ×4"
+      assert_select ".sim-roster__head span", text: "Monstro · CR 1/4"
+      assert_select ".sim-roster__stats", text: "HP 6/7 · CA 15"
+      assert_select ".sim-tag", text: "R fogo"
+    end
+    assert_select ".sim-side--party_one .sim-roster__head strong", text: "Aragorn"
+
+    get new_simulation_batch_url(from: batch.id)
+    assert_select ".sim-side--party_two .sim-card input[name$='[quantity]'][value='4']"
+    assert_select ".sim-side--party_two .sim-card .sim-field.is-edited", count: 1 # the HP, never the quantity
+
+    batch.update_columns(combatant_settings: batch.combatant_settings.deep_merge(goblin.combatant.id.to_s => { "quantity" => 1 }))
+    get simulation_batch_url(batch)
+    assert_select ".sim-side--party_two .sim-roster__head strong", text: "Goblin"
+    assert_select ".sim-side--party_two .sim-side__count", text: "1 combatente"
+  end
+
   private
+
+    def create_goblin
+      SeedData.load_monster(SeedData::ROOT.join("monsters/goblin.yml"))
+      Monster.find_by!(name: "Goblin")
+    end
 
     def combatant_params(side, **overrides)
       { side:, current_hit_points: 8, armor_class: 16, attack_bonus: 4, damage_dice: "1d8", damage_type: "slashing", defenses: {} }.merge(overrides)

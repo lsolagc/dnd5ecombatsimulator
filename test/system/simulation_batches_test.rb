@@ -154,7 +154,7 @@ class SimulationBatchesTest < ApplicationSystemTestCase
     assert_text "Os dois lados precisam de pelo menos um combatente"
     click_on "Iniciar experimento"
 
-    assert_text "Cada lado do combate precisa de pelo menos um personagem"
+    assert_text "Cada lado do combate precisa de pelo menos um combatente"
     assert_selector card(:aragorn) # the chosen combatants survive the error
     assert_equal 0, SimulationBatch.count
     page.save_screenshot(Rails.root.join("tmp/screenshots/simulation_batch_one_side.png"))
@@ -208,6 +208,72 @@ class SimulationBatchesTest < ApplicationSystemTestCase
     assert_no_button "Interromper"
     assert_selector "#batch_summary .sim-headline", text: "Empate técnico: cada lado venceu 50,0% dos combates."
     page.save_screenshot(Rails.root.join("tmp/screenshots/simulation_batch_cancelled.png"))
+  end
+
+  test "builds Campeão against 4 goblins, runs it to the end and repeats it with the quantity" do
+    SeedData.load_all
+    champion, goblin = PlayerCharacter.find_by!(name: "Campeão"), Monster.find_by!(name: "Goblin")
+    visit new_simulation_batch_url
+
+    find("select[data-side=party_one] optgroup[label=Personagens]").find("option[value='#{champion.combatant.id}']").select_option
+    find("select[data-side=party_two] optgroup[label=Monstros]").find("option", text: "Goblin — CR 1/4").select_option
+    assert_text "1 contra 1 · 100 simulações"
+    assert find("select[data-side=party_one] option[value='#{goblin.combatant.id}']").disabled?
+
+    within(goblin_card = ".sim-card[data-combatant-id='#{goblin.combatant.id}']") do
+      assert_text "Monstro · CR 1/4 · HP máx. 7"
+      fill_in "Quantidade", with: 4
+      assert_no_text "ajuste"
+    end
+    assert_text "1 contra 4 · 100 simulações"
+    assert_selector "[data-side-count=party_two]", text: "4 combatentes"
+
+    # Blank (backspace like a user would), zero or fractional: the card counts as one.
+    [ [ :backspace ], [ "0" ], [ :backspace, "1.5" ] ].each do |keys|
+      within(goblin_card) { find_field("Quantidade").send_keys(*keys) }
+      assert_text "1 contra 1 · 100 simulações"
+      assert_selector "[data-side-count=party_two]", text: "1 combatente"
+    end
+    click_on "Iniciar experimento" # the browser refuses 1.5
+    assert_current_path new_simulation_batch_path
+
+    within goblin_card do
+      fill_in "Quantidade", with: 4
+      fill_in "HP inicial", with: 6
+      assert_text "1 ajuste"
+      click_on "Restaurar ficha"
+      assert_field "HP inicial", with: "7"
+      assert_field "Quantidade", with: "4"
+      fill_in "HP inicial", with: 5
+    end
+    fill_in "Simulações", with: 3
+    assert_text "1 contra 4 · 3 simulações"
+
+    click_on "Iniciar experimento"
+    assert_text "0 / 3 simulações finalizadas"
+    within ".sim-side--party_two" do
+      assert_text "4 combatentes"
+      assert_text "Goblin ×4"
+      assert_text "Monstro · CR 1/4"
+      assert_text "HP 5/7 · CA 15"
+    end
+    assert_stream_connected
+    perform_enqueued_jobs
+    assert_selector "#batch_summary .sim-headline", text: "dos combates"
+
+    batch = SimulationBatch.last
+    assert batch.completed?
+    assert_equal 3, batch.simulation_runs.count
+    log = download_json(find_link("Baixar logs (JSON)")[:href])
+    assert_equal 4, log.dig("header", "parties", "party_two", 0, "settings", "quantity")
+    goblins = log["simulations"].map { |simulation| simulation["initiative"].pluck("actor_id").grep(String).sort }
+    assert_equal [ (1..4).map { |number| "#{goblin.combatant.id}-#{number}" } ] * 3, goblins
+    assert_equal 7, goblin.reload.max_hit_points
+
+    click_on "Repetir com ajustes"
+    within(goblin_card) { assert_field "Quantidade", with: "4" }
+    assert_text "1 contra 4 · 3 simulações"
+    assert_selector "[data-side-count=party_two]", text: "4 combatentes"
   end
 
   private

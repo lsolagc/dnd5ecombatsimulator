@@ -28,14 +28,29 @@ module SimulationBatchesHelper
     number_to_percentage(value, precision: 1, separator: ",")
   end
 
-  # "HP 12 · CA 16 · +5 · 1d8 cortante"
+  # "Guerreiro · nível 4" or "Monstro · CR 1/4"
+  def combatant_meta(sheet)
+    sheet.combatant.monster? ? "Monstro · #{challenge_rating_label(sheet)}" : "#{sheet.player_class.name} · nível #{sheet.level}"
+  end
+
+  # "CR 1/4", "CR 5"
+  def challenge_rating_label(monster)
+    rating = monster.challenge_rating.to_r
+    "CR #{rating.denominator == 1 ? rating.to_i : rating}"
+  end
+
+  # "Cimitarra +4, 1d6 + 2 cortante"
+  def weapon_line(weapon)
+    payload = weapon.effect_payload
+    "#{weapon.name} #{format("%+d", payload["attack_bonus"])}, #{payload["roll"]} #{damage_type_labels[payload["damage_type"]].to_s.downcase}".strip
+  end
+
+  # "HP 12/12 · CA 16 · +5 · 1d8 cortante"; a monster's, whose settings have no weapon, "HP 7/7 · CA 15"
   def combat_line(settings, max_hit_points)
-    bonus = settings["attack_bonus"].to_i
-    [
-      "HP #{settings["current_hit_points"]}/#{max_hit_points}",
-      "CA #{settings["armor_class"]}",
-      bonus.negative? ? bonus.to_s : "+#{bonus}",
-      "#{settings["damage_dice"]} #{damage_type_labels[settings["damage_type"]].to_s.downcase}"
-    ].join(" · ")
+    line = [ "HP #{settings["current_hit_points"]}/#{max_hit_points}", "CA #{settings["armor_class"]}" ]
+    if settings.key?("damage_dice")
+      line << format("%+d", settings["attack_bonus"].to_i) << "#{settings["damage_dice"]} #{damage_type_labels[settings["damage_type"]].to_s.downcase}"
+    end
+    line.join(" · ")
   end
 end

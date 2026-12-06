@@ -63,12 +63,15 @@ module Combat
         end
       end
 
-      # In combatant id order: only the seed decides a fight. .okf/architecture/combat-simulator.md (Only the seed decides)
+      # By combatant id, then copy number: only the seed decides a fight. .okf/architecture/combat-simulator.md (Only the seed decides)
       def build_encounter
         parties = [ [], [] ]
-        @participants = @sheets.flat_map.with_index { |sheets, side| sheets.map { |sheet| [ sheet, parties[side] ] } }
-          .sort_by { |sheet, _party| sheet.combatant.id }
-          .map { |sheet, party| Participant.new(sheet, hit_points: @hit_points[sheet.combatant.id]).tap { party << it } }
+        entries = @sheets.flat_map.with_index { |sheets, side| sheets.map { |sheet| [ sheet, parties[side] ] } }
+        @participants = entries.group_by { |sheet, _party| sheet.combatant.id }.sort_by(&:first).flat_map do |id, copies|
+          copies.map.with_index(1) do |(sheet, party), number|
+            Participant.new(sheet, hit_points: @hit_points[id], copy: (number if copies.many?)).tap { party << it }
+          end
+        end
         party_one, party_two = parties
         @encounter = Encounter.new(party_one:, party_two:)
         @executor = TurnExecutor.new(encounter: @encounter, rng: @rng, policy: GambitPolicy.new(encounter: @encounter, gambits: @gambit_settings))

@@ -1,6 +1,7 @@
 class SimulationBatch < ApplicationRecord
   MAX_SIMULATIONS = 1000
   MAX_SEED = 2**63 - 1
+  MAX_QUANTITY = 20
   DICE_FORMAT = /\A[1-9]\d*d[1-9]\d*\z/
   # Parallel workers can finish many simulations a second: push progress at most this often.
   PROGRESS_BROADCAST_INTERVAL = 0.2.seconds
@@ -18,17 +19,13 @@ class SimulationBatch < ApplicationRecord
   validates :seed, numericality: { only_integer: true, in: 0..MAX_SEED }, allow_nil: true
   validate :both_sides_have_distinct_existing_combatants
 
-  # The combat parameters a saved character sheet (the blueprint) brings into an experiment.
-  def self.blueprint_settings(character)
-    combatant = character.combatant
-    {
-      "current_hit_points" => character.max_hit_points,
-      "armor_class" => combatant.armor_class,
-      "attack_bonus" => combatant.attack_bonus,
-      "damage_dice" => combatant.damage_dice,
-      "damage_type" => combatant.damage_type,
-      "defenses" => combatant.defenses.to_h
-    }
+  # The combat parameters a saved sheet (the blueprint) brings into an experiment, by kind: .okf/architecture/simulation-batches.md
+  def self.blueprint_settings(sheet)
+    combatant = sheet.combatant
+    settings = { "current_hit_points" => sheet.max_hit_points, "armor_class" => combatant.armor_class, "defenses" => combatant.defenses.to_h }
+    return settings.merge("quantity" => 1) if combatant.monster?
+
+    settings.merge("attack_bonus" => combatant.attack_bonus, "damage_dice" => combatant.damage_dice, "damage_type" => combatant.damage_type)
   end
 
   # Reads the form's { combatant id => { "side" => ..., settings } } into the sides and combatant_settings: .okf/architecture/simulation-batches.md
@@ -43,20 +40,21 @@ class SimulationBatch < ApplicationRecord
         "attack_bonus" => to_integer(entry["attack_bonus"]),
         "damage_dice" => entry["damage_dice"].to_s.strip.downcase,
         "damage_type" => entry["damage_type"].to_s,
-        "defenses" => (entry["defenses"] || {}).to_h.compact_blank
+        "defenses" => (entry["defenses"] || {}).to_h.compact_blank,
+        "quantity" => to_integer(entry["quantity"])
       }
     end
   end
 
   # A new, unsaved experiment with the same combatants and parameters, ready to be tweaked and run again.
-  # The names are left out: the new batch freezes each character's name as it is then.
+  # The names are left out: the new batch freezes each combatant's name as it is then.
   def rerun
     SimulationBatch.new(slice(:party_one_ids, :party_two_ids, :requested_count, :seed)
       .merge(combatant_settings: combatant_settings.transform_values { |settings| settings.except("name") }))
   end
 
-  def settings_for(character)
-    combatant_settings[character.combatant.id.to_s] || self.class.blueprint_settings(character)
+  def settings_for(sheet)
+    combatant_settings[sheet.combatant.id.to_s] || self.class.blueprint_settings(sheet)
   end
 
   def finished?
@@ -149,82 +147,97 @@ class SimulationBatch < ApplicationRecord
         .update_all(progress_broadcast_at: Time.current) == 1
     end
 
+    # The text itself when it is no integer: the validations refuse it and the form shows it as typed.
     def to_integer(value)
-      Integer(value.to_s.strip, 10, exception: false)
+      text = value.to_s.strip
+      Integer(text, 10, exception: false) || text
     end
 
+    # A monster's sheet comes once per copy, the same instance.
     def build_party(ids)
-      characters(ids).map { |character| apply_settings(character) }
+      sheets(ids).flat_map { |sheet| [ apply_settings(sheet) ] * quantity_of(sheet) }
     end
 
-    # The sheets whose Combatants have these ids; only a PlayerCharacter's Combatant fights in a batch.
-    def characters(combatant_ids)
-      PlayerCharacter.includes(:combatant).where(id: Combatant.player_characters.where(id: combatant_ids).select(:combatable_id))
+    # How many copies of the sheet fight: a character is always one.
+    def quantity_of(sheet)
+      sheet.combatant.monster? ? settings_for(sheet).fetch("quantity", 1) : 1
     end
 
-    def apply_settings(character)
-      settings = settings_for(character)
-      combatant = character.combatant
+    # The sheets whose Combatants have these ids, each once.
+    def sheets(combatant_ids)
+      PlayerCharacter.includes(:combatant, :player_class).where(id: Combatant.player_characters.where(id: combatant_ids).select(:combatable_id)) +
+        Monster.includes(:combatant, :monster_features).where(id: Combatant.monsters.where(id: combatant_ids).select(:combatable_id))
+    end
 
-      combatant.assign_attributes(
-        armor_class: settings["armor_class"],
-        attack_bonus: settings["attack_bonus"],
-        damage_dice: settings["damage_dice"],
-        damage_type: settings["damage_type"],
-        defenses: settings["defenses"] || {}
-      )
+    def apply_settings(sheet)
+      settings = settings_for(sheet)
+      combatant = sheet.combatant
+
+      combatant.assign_attributes(settings.slice("armor_class", "attack_bonus", "damage_dice", "damage_type"))
+      combatant.defenses = settings["defenses"] || {}
       combatant.readonly!
-      character.tap(&:readonly!)
+      sheet.tap(&:readonly!)
     end
 
     def blueprints
-      @blueprints ||= characters(party_one_ids + party_two_ids).index_by { |character| character.combatant.id }
+      @blueprints ||= sheets(party_one_ids + party_two_ids).index_by { |sheet| sheet.combatant.id }
     end
 
-    # One settings entry per selected character, missing ones from the blueprint, the name frozen once: .okf/architecture/simulation-batches.md
+    # One settings entry per selected combatant with its kind's keys, missing ones from the blueprint, the name frozen once: .okf/architecture/simulation-batches.md
     def snapshot_blueprint_settings
       self.party_one_ids = party_one_ids.compact.uniq
       self.party_two_ids = party_two_ids.compact.uniq
       @blueprints = nil
-      self.combatant_settings = blueprints.to_h do |id, character|
-        settings = combatant_settings[id.to_s] || self.class.blueprint_settings(character)
-        settings = settings.reverse_merge("name" => character.name) if new_record?
+      self.combatant_settings = blueprints.to_h do |id, sheet|
+        blueprint = self.class.blueprint_settings(sheet)
+        settings = combatant_settings[id.to_s] || blueprint
+        settings = settings.slice("name", *blueprint.keys).reverse_merge("name" => sheet.name) if new_record?
         [ id.to_s, settings ]
       end
     end
 
-    # Copies each character's gambits (every rule, in priority order) once, when the batch is created:
+    # Copies each combatant's gambits (every rule, in priority order) once, when the batch is created:
     # every run simulates from this copy, so editing the rules later changes neither the runs nor the log.
     def snapshot_gambit_settings
-      self.gambit_settings = blueprints.to_h do |id, character|
-        [ id.to_s, gambit_settings[id.to_s] || character.gambits.sort_by(&:position).map(&:snapshot) ]
+      self.gambit_settings = blueprints.to_h do |id, sheet|
+        [ id.to_s, gambit_settings[id.to_s] || sheet.gambits.sort_by(&:position).map(&:snapshot) ]
       end
     end
 
     def both_sides_have_distinct_existing_combatants
       if party_one_ids.empty? || party_two_ids.empty?
-        errors.add(:base, "Cada lado do combate precisa de pelo menos um personagem")
+        errors.add(:base, "Cada lado do combate precisa de pelo menos um combatente")
       elsif party_one_ids.intersect?(party_two_ids)
-        errors.add(:base, "Um personagem não pode estar nos dois lados")
+        errors.add(:base, "Um combatente não pode estar nos dois lados")
       elsif blueprints.size != (party_one_ids + party_two_ids).size
-        errors.add(:base, "Personagem inexistente selecionado")
+        errors.add(:base, "Combatente inexistente selecionado")
       else
-        blueprints.each_value { |character| validate_settings(character) }
+        blueprints.each_value { |sheet| validate_settings(sheet) }
       end
     end
 
-    def validate_settings(character)
-      settings = combatant_settings[character.combatant.id.to_s]
+    def validate_settings(sheet)
+      settings = combatant_settings[sheet.combatant.id.to_s]
       hit_points, armor_class = settings.values_at("current_hit_points", "armor_class")
 
       problems = []
-      problems << "HP inicial deve estar entre 1 e #{character.max_hit_points}" unless hit_points.is_a?(Integer) && hit_points.between?(1, character.max_hit_points)
+      problems << "HP inicial deve estar entre 1 e #{sheet.max_hit_points}" unless hit_points.is_a?(Integer) && hit_points.between?(1, sheet.max_hit_points)
       problems << "CA deve ser um número inteiro a partir de 0" unless armor_class.is_a?(Integer) && armor_class >= 0
+      problems.concat(sheet.combatant.monster? ? quantity_problems(quantity_of(sheet)) : weapon_problems(settings))
+      problems << "defesas inválidas" unless valid_defenses?(settings["defenses"] || {})
+      problems.each { |problem| errors.add(:base, "#{sheet.name}: #{problem}") }
+    end
+
+    def quantity_problems(quantity)
+      quantity.is_a?(Integer) && quantity.between?(1, MAX_QUANTITY) ? [] : [ "quantidade deve ser um número inteiro entre 1 e #{MAX_QUANTITY}" ]
+    end
+
+    def weapon_problems(settings)
+      problems = []
       problems << "bônus de ataque deve ser um número inteiro" unless settings["attack_bonus"].is_a?(Integer)
       problems << "dano deve ter o formato 1d8" unless DICE_FORMAT.match?(settings["damage_dice"].to_s)
       problems << "tipo de dano inválido" unless Combatant::Defenses::TYPES.include?(settings["damage_type"])
-      problems << "defesas inválidas" unless valid_defenses?(settings["defenses"] || {})
-      problems.each { |problem| errors.add(:base, "#{character.name}: #{problem}") }
+      problems
     end
 
     def valid_defenses?(defenses)

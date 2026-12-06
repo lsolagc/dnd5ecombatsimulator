@@ -19,14 +19,14 @@ class SimulationBatchTest < ActiveSupport::TestCase
     record = batch(party_one_ids: [ shared ], party_two_ids: [ shared, player_characters(:merlin).combatant.id ])
 
     assert_not record.valid?
-    assert_includes record.errors[:base], "Um personagem não pode estar nos dois lados"
+    assert_includes record.errors[:base], "Um combatente não pode estar nos dois lados"
   end
 
   test "rejects unknown characters" do
     assert_not batch(party_two_ids: [ -1 ]).valid?
   end
 
-  test "takes combatant ids, of PlayerCharacters only: a sheet id or another kind of combatant is unknown" do
+  test "takes combatant ids: a sheet id, or a combatant without its sheet, is unknown" do
     merlin = player_characters(:merlin)
     other = Combatant.insert(merlin.combatant.attributes.except("id", "created_at", "updated_at").merge("combatable_type" => "Monster"), returning: :id).rows.sole.sole
 
@@ -34,7 +34,7 @@ class SimulationBatchTest < ActiveSupport::TestCase
     [ merlin.id, other, -1 ].each do |id|
       record = batch(party_two_ids: [ id ])
       assert_not record.valid?
-      assert_includes record.errors[:base], "Personagem inexistente selecionado"
+      assert_includes record.errors[:base], "Combatente inexistente selecionado"
     end
     assert_equal [ merlin.name ], batch.party_two.map(&:name)
   end
@@ -289,7 +289,157 @@ class SimulationBatchTest < ActiveSupport::TestCase
     assert_nil JSON.parse(SimulationBatch.find(record.id).logs_json).dig("header", "parties", "party_one", 0, "name")
   end
 
+  test "a monster fights in a batch, in as many copies as its quantity, with its settings and never changed" do
+    record = monster_batch(quantity: "4", current_hit_points: "5", armor_class: "12", defenses: { "fire" => "R", "cold" => "" })
+
+    assert_equal({ "name" => "Goblin", "current_hit_points" => 5, "armor_class" => 12, "defenses" => { "fire" => "R" }, "quantity" => 4 },
+                 record.combatant_settings[goblin.combatant.id.to_s])
+    assert_equal [ [ "Goblin" ] * 4, [ "Aragorn" ] ], [ record.party_two, record.party_one ].map { it.map(&:name) }
+    assert_equal({ goblin.combatant.id => 5, player_characters(:aragorn).combatant.id => 8 }, record.hit_points)
+    assert_equal [ [ 12, { "fire" => "R" } ] ], record.party_two.map { |sheet| [ sheet.armor_class, sheet.defenses.to_h ] }.uniq
+    record.party_two.each do |sheet|
+      assert_raises(ActiveRecord::ReadOnlyRecord) { sheet.save! }
+      assert_raises(ActiveRecord::ReadOnlyRecord) { sheet.combatant.save! }
+    end
+
+    before = [ goblin.attributes, goblin.combatant.attributes ]
+    SimulationRunJob.perform_now(record)
+    assert record.reload.completed?
+    assert_equal before, goblin.reload.then { |monster| [ monster.attributes, monster.combatant.attributes ] }
+  end
+
+  test "a monster's settings default to its stat block, one copy and no weapon" do
+    record = batch(party_two_ids: [ goblin.combatant.id ])
+    record.save!
+
+    assert_equal({ "name" => "Goblin", "current_hit_points" => 7, "armor_class" => 15, "defenses" => {}, "quantity" => 1 }, record.combatant_settings[goblin.combatant.id.to_s])
+    assert_equal [ "Goblin" ], record.party_two.map(&:name)
+
+    record.update_columns(combatant_settings: record.combatant_settings.transform_values { it.except("quantity") })
+    old = SimulationBatch.find(record.id)
+    assert_equal 1, old.party_two.size
+    assert old.rerun.valid?
+  end
+
+  test "a later save never changes the settings the experiment ran with" do
+    record = monster_batch(quantity: "4", current_hit_points: "5", armor_class: "12")
+    saved = record.reload.combatant_settings
+    saved.each { |id, settings| assert_not_equal SimulationBatch.blueprint_settings(Combatant.find(id).combatable), settings.except("name"), "must differ from the sheet" }
+
+    SimulationBatch.find(record.id).cancel!
+
+    assert_equal saved, record.reload.combatant_settings
+  end
+
+  test "a quantity outside 1..20, or a starting HP outside the stat block's, is refused and kept as typed" do
+    { "0" => 0, "21" => 21, "-1" => -1, "" => "", "abc" => "abc", "1.5" => "1.5", nil => "" }.each do |typed, kept|
+      record = monster_batch(quantity: typed)
+      assert_not record.persisted?, typed.inspect
+      assert_equal [ "Goblin: quantidade deve ser um número inteiro entre 1 e 20" ], record.errors[:base]
+      assert_equal kept, record.settings_for(goblin)["quantity"]
+    end
+    [ 1, 20 ].each { assert_equal it, monster_batch(quantity: it.to_s).party_two.size }
+
+    { "0" => 0, "8" => 8, "" => "", "abc" => "abc", "2.5" => "2.5" }.each do |typed, kept|
+      record = monster_batch(current_hit_points: typed)
+      assert_equal [ "Goblin: HP inicial deve estar entre 1 e 7" ], record.errors[:base], typed.inspect
+      assert_equal kept, record.settings_for(goblin)["current_hit_points"]
+    end
+  end
+
+  test "a quantity never multiplies a character" do
+    aragorn, merlin = player_characters(:aragorn), player_characters(:merlin)
+    record = SimulationBatch.create!(requested_count: 1, combatants: {
+      aragorn.combatant.id => form_entry("party_one", quantity: "5"), merlin.combatant.id => form_entry("party_two", quantity: "abc")
+    })
+
+    assert_equal [ [ "Aragorn" ], [ "Merlin" ] ], [ record.party_one, record.party_two ].map { it.map(&:name) }
+    assert_not record.combatant_settings.values.any? { it.key?("quantity") }
+
+    # Not even one that got into the column some other way.
+    record.update_columns(combatant_settings: record.combatant_settings.transform_values { it.merge("quantity" => 5) })
+    assert_equal 1, SimulationBatch.find(record.id).party_one.size
+  end
+
+  test "a rerun keeps the quantity" do
+    record = monster_batch(quantity: "4")
+    copy = record.rerun
+    copy.save!
+
+    assert_equal 4, copy.party_two.size
+  end
+
+  test "loading the monsters queries the same whatever their number and copies, features included" do
+    queries = lambda do |monsters, quantity|
+      record = monster_batch(quantity: quantity.to_s, monsters:)
+      CombatRegression.count_queries { record.party_two.each(&:attack_options) }
+    end
+
+    assert_equal queries.([ goblin ], 1), queries.([ goblin, kobold ], 10)
+  end
+
+  # .okf/architecture/combat-simulator.md (Only the seed decides)
+  test "only the seed decides an experiment with copies: the sides, the cards' order and the run change nothing" do
+    aragorn, thorin = player_characters(:aragorn), player_characters(:thorin)
+    cards = { aragorn => {}, goblin => { quantity: "3", current_hit_points: "6" }, thorin => {}, kobold => { quantity: "2" } }
+    story = lambda do |order, swapped, seed|
+      sides = { aragorn => 0, kobold => 0, thorin => 1, goblin => 1 }
+      record = SimulationBatch.create!(seed:, combatants: order.to_h do |sheet|
+        [ sheet.combatant.id, form_entry(%w[ party_one party_two ][swapped ? 1 - sides[sheet] : sides[sheet]], **cards[sheet]) ]
+      end)
+      SimulationRunJob.perform_now(record)
+      result = record.simulation_runs.sole.result
+      winner = result["winning_party"] && (result["winning_party"] == "party_one") ^ swapped
+      [ winner, result["initiative"], result["round_log"].flat_map { |round| round["turns"].map { it.except("actor_party") } } ]
+    end
+
+    (1..8).each do |seed|
+      expected = story.(cards.keys, false, seed)
+      assert_equal 7, expected.second.pluck("actor_id").uniq.size
+      assert_equal expected, story.(cards.keys, false, seed), "again, seed #{seed}"
+      assert_equal expected, story.(cards.keys, true, seed), "sides swapped, seed #{seed}"
+      assert_equal expected, story.(cards.keys.reverse, true, seed), "cards reversed and sides swapped, seed #{seed}"
+      assert_equal expected, story.(cards.keys.rotate, false, seed), "cards reordered, seed #{seed}"
+    end
+  end
+
+  test "the log has the quantity in its header, and each copy's own name and id" do
+    id = goblin.combatant.id
+    record = monster_batch(quantity: "2", seed: 1)
+    SimulationRunJob.perform_now(record)
+    log = JSON.parse(record.reload.logs_json)
+
+    assert_equal [ id, "Goblin", 2 ], log.dig("header", "parties", "party_two").sole.then { |entry| [ entry["id"], entry["name"], entry.dig("settings", "quantity") ] }
+    simulation = log["simulations"].sole
+    assert_equal [ "#{id}-1", "#{id}-2", player_characters(:aragorn).combatant.id ].to_set, simulation["initiative"].pluck("actor_id").to_set
+    turns = simulation["round_log"].flat_map { |round| round["turns"] }.select { |turn| turn["actor_party"] == "party_two" }
+    assert_equal [ [ "#{id}-1", "Goblin 1" ], [ "#{id}-2", "Goblin 2" ] ], turns.map { |turn| turn.values_at("actor_id", "actor_name") }.uniq.sort
+
+    alone = monster_batch(quantity: "1", seed: 1)
+    SimulationRunJob.perform_now(alone)
+    turns = JSON.parse(alone.reload.logs_json).dig("simulations", 0, "round_log").flat_map { |round| round["turns"] }.select { |turn| turn["actor_party"] == "party_two" }
+    assert_equal [ [ id, "Goblin" ] ], turns.map { |turn| turn.values_at("actor_id", "actor_name") }.uniq
+  end
+
   private
+
+    def goblin
+      @goblin ||= Monster.find_by(name: "Goblin") || SeedData.load_monster(SeedData::ROOT.join("monsters/goblin.yml")).then { Monster.find_by!(name: "Goblin") }
+    end
+
+    def kobold
+      @kobold ||= Monster.create!(name: "Kobold", challenge_rating: 0.125, size: "small", creature_type: "humanoid", combatant_attributes: { armor_class: 12, max_hit_points: 9 }).tap do |monster|
+        monster.monster_features.create!(name: "Adaga", slug: "dagger", effect_payload: { kind: "damage", attack: "weapon", attack_bonus: 4, roll: "1d4 + 2", damage_type: "piercing", target: "enemy" })
+      end
+    end
+
+    # Aragorn against the monsters, each with the form's entry of a monster's card.
+    def monster_batch(monsters: [ goblin ], seed: nil, **overrides)
+      entry = { side: "party_two", quantity: "1", current_hit_points: "7", armor_class: "15", defenses: {} }.merge(overrides)
+      SimulationBatch.create(requested_count: 1, seed:, combatants: {
+        player_characters(:aragorn).combatant.id => form_entry("party_one"), **monsters.to_h { [ it.combatant.id, entry ] }
+      })
+    end
 
     # A form entry carrying Aragorn-like defaults, overridden per test.
     def form_entry(side, **overrides)

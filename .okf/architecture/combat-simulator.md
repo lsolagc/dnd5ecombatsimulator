@@ -92,15 +92,17 @@ result = Combat::Simulator.new(
 ```
 
 - `party_one` / `party_two`: non-empty arrays of sheets
-  (`PlayerCharacter` or [Monster](/models/monster.md)); raises `ArgumentError` otherwise. Each fights as a
+  (`PlayerCharacter` or [Monster](/models/monster.md)); raises `ArgumentError` otherwise. The same sheet
+  listed N times in a party fights as N numbered copies. Each fights as a
   `Combat::Participant` (see below) and the sheets are only read. The result's
   ids (`initiative[].actor_id`, each turn's `actor_id`, an attack's `target_id`)
-  are **combatant ids**, `Combat::Participant#id` = `sheet.combatant.id`, never
+  are **combatant ids**, `Combat::Participant#id` = `sheet.combatant.id` (with the copy's
+  number, `"7-1"`, when the sheet fights more than once), never
   the sheet's (since phase 5.1, 2026-10-31: a `PlayerCharacter` and a Monster
   can share an id).
 - `hit_points`: optional starting HP, `{ combatant id => HP }` (a
   [batch](/architecture/simulation-batches.md)'s `current_hit_points`
-  settings); a combatant left out starts at its `max_hit_points`.
+  settings), for every copy of it; a combatant left out starts at its `max_hit_points`.
 - `seed`: optional; when given, both the instance RNG and the global
   `Random` seed (via `Random.srand`, restored after `call`) are pinned, so
   every dice roll — including inside `Combat::RollExpression` — is
@@ -111,7 +113,7 @@ result = Combat::Simulator.new(
 - `max_rounds`: default 20; the loop stops early once one party has no
   combatants left alive (`Combat::Encounter#over?`).
 - `gambits`: optional copy of the rules the simulation runs and logs from
-  instead of each combatant's own, keyed by combatant id (see Gambits, Log).
+  instead of each combatant's own, keyed by combatant id, which all the copies share (see Gambits, Log).
 - A block given to `call` gets the encounter once initiative is rolled, before
   the first round, inside the seed: a test sets statuses or the initiative
   order there. After `call`, `#encounter` holds the participants as they
@@ -124,7 +126,7 @@ result = Combat::Simulator.new(
 The same fight with the same seed always plays the same: neither which side a
 combatant is on nor the order of the cards in the experiment changes it (user
 decision, 2026-12-06). Everything that draws from an RNG per combatant goes by
-**combatant id**, over both sides together: building the participants (the dice of
+**combatant id**, over both sides together, a sheet's copies by their number: building the participants (the dice of
 a `uses_formula`), the initiative rolls and their ties. Each party also lists its
 participants by id, since a random target is drawn from that list. The order of
 `party_one:`/`party_two:` is the caller's and means nothing.[^combat-simulator-rb]
@@ -339,7 +341,7 @@ the old `@advantage_marks` and `@eldritch_strike_pending` are gone.
 
 # Participant
 
-Who fights is a `Combat::Participant`, one per sheet, built in
+Who fights is a `Combat::Participant`, one per sheet (one per copy of a sheet), built in
 `Simulator#call` in combatant id order (phase 3.3 of the DDD refactor); the party
 arrays, the initiative order, gambit and feature targets and the pipeline
 (`Combat::EffectExecutor`, `EffectResolver`, `RollContext`, `SavingThrow`,
@@ -356,10 +358,18 @@ owns what changes during the fight, and nothing writes the sheet:
 | statuses it carries | `statuses`, `add_status(status)` (renews one of the same kind and source), `take_statuses(kind, not_from:, from:)` (removes and returns them), `status?(kind, not_from:, from:)`, `expire_statuses!(source:, ends:)` and `shorten_statuses!(source:)` (called by `Encounter#start_turn`/`#end_turn`, see Statuses) |
 | what it can do | `feature_book`; `action_options`: this turn's `ActionOption`s, in a fixed order (a seed's pick depends on it) — the sheet's `attack_options` (a character's one Attack action, a monster's one per weapon), each unlocked action feature with a use left (a known maneuver included), each spell with an `effect_payload` that is a cantrip or has a slot of its level left (moved from the simulator in phase 3.5); `action_surge_option`: Action Surge as an option when unlocked with a use left, for the policy's gambit action and the executor's random surge |
 
+**Copies.** A sheet listed more than once in the fight (a batch's "4 goblins") is
+one participant per time, each with its own state; the simulator numbers them
+(`copy:`, 1 up), and the number goes in what the log identifies it by: `name`
+"Goblin 2" and `id` `"7-2"` (`"#{combatant_id}-#{copy}"`, a String). A sheet that
+fights once keeps its name and the Integer id. `combatant_id` is the plain
+Combatant id, the same for every copy: the key of `hit_points:` and `gambits:`
+(`GambitPolicy#rules_for`).
+
 Everything else it reads from the sheet through one explicit `delegate` list,
 the contract `PlayerCharacter` and [Monster](/models/monster.md) meet (a Monster
 only what its attacks need: no `weapon_attack_bonus`, `weapon_damage_modifier`
-or spell numbers): `id`, `name`, `level`,
+or spell numbers): `level`,
 `max_hit_points`, `initiative`, `armor_class`, `damage_dice`, `damage_type`,
 `attacks_per_action`, `weapon_attack_bonus`, `weapon_damage_modifier`,
 `critical_hit_threshold`, `proficiency_bonus`, `spellcasting_feature`,

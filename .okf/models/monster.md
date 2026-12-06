@@ -1,7 +1,7 @@
 ---
 type: Model
 title: Monster
-description: A creature from an SRD 5.1 stat block (name, challenge rating, size, creature type), the second kind of Combatant, with its actions and traits as MonsterFeatures in the effect vocabulary; seeded (the Goblin); fights in Combat::Simulator with the stat block's weapons.
+description: A creature from an SRD 5.1 stat block (name, challenge rating, size, creature type), the second kind of Combatant, with its actions and traits as MonsterFeatures in the effect vocabulary; seeded (the Goblin); fights in Combat::Simulator with the stat block's weapons, and in experiments, up to 20 copies of it.
 resource: app/models/monster.rb
 tags: [persistence, combat]
 generated:
@@ -37,8 +37,9 @@ The Combatant's basic-attack columns (`attack_bonus`, `damage_dice`,
 `damage_type`) stay at their defaults: a monster's attacks are its features.
 
 It fights in [Combat::Simulator](/architecture/combat-simulator.md) since the
-Monster epic's G2 (see In combat). No UI yet, and `SimulationBatch` loads only
-`Combatant.player_characters`, so no batch can pick a monster (G3).
+Monster epic's G2 (see In combat), and in an experiment
+([simulation batch](/architecture/simulation-batches.md)) since G3 (see In an
+experiment). No screen creates or edits one (issue #55): they come from the seeds.
 
 # In combat
 
@@ -71,6 +72,15 @@ they read of a sheet.[^monster-rb]
   after `target_name`; a character's attack has neither key.
 - The features are loaded once per sheet; a turn or an attack queries
   nothing.[^monster-combat-test]
+
+# In an experiment
+
+The experiment's screen offers it apart from the characters, as "Goblin — CR 1/4"
+(the CR as a fraction). Its card sets a quantity (1 to 20 identical copies, on one
+side), the starting HP (1 to the stat block's), the AC and the defenses, for every
+copy and for that experiment only; its weapons are read-only. In the fight and the
+log the copies are "Goblin 1" (`"7-1"`), "Goblin 2"…; one alone is "Goblin", with
+the Integer combatant id.
 
 # Schema
 

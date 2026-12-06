@@ -11,8 +11,8 @@ module Combat
 
     # The actor's enabled rules by priority (position 1 first), loaded once.
     def rules_for(actor)
-      @rules[actor.id] ||= if @settings
-        @settings.fetch(actor.id.to_s, []).sort_by { |rule| rule["position"] }.select { |rule| rule["enabled"] }.map do |rule|
+      @rules[actor.combatant_id] ||= if @settings
+        @settings.fetch(actor.combatant_id.to_s, []).sort_by { |rule| rule["position"] }.select { |rule| rule["enabled"] }.map do |rule|
           Gambit.new(rule.slice(*Gambit::SNAPSHOT_ATTRIBUTES)).tap { |gambit| @labels[gambit] = rule["label"] }
         end
       else

@@ -1,6 +1,8 @@
 <% content_for :title, "Novo experimento" %>
 <% characters = PlayerCharacter.includes(:player_class, :combatant, gambits: %i[class_feature spell]).order(:name) %>
-<% selected = characters.index_by { |character| character.combatant.id } %>
+<% monsters = Monster.includes(:combatant, :monster_features).order(:name) %>
+<% sheets = characters + monsters %>
+<% selected = sheets.index_by { |sheet| sheet.combatant.id } %>
 
 <div class="sim-page">
   <header class="mb-4">
@@ -19,10 +21,10 @@
     </div>
   <% end %>
 
-  <% if characters.empty? %>
+  <% if sheets.empty? %>
     <div class="sim-empty-state">
-      <p class="fw-semibold mb-1">Nenhum personagem cadastrado.</p>
-      <p class="text-body-secondary mb-3">Os experimentos partem de personagens salvos.</p>
+      <p class="fw-semibold mb-1">Nenhum combatente cadastrado.</p>
+      <p class="text-body-secondary mb-3">Os experimentos partem de personagens e monstros salvos.</p>
       <%= link_to "Criar personagem", new_player_character_path, class: "btn btn-primary" %>
     </div>
   <% else %>
@@ -40,18 +42,29 @@
 
               <div class="sim-side__list" data-simulation-form-target="list" data-side="<%= side %>">
                 <% ids.each do |id| %>
-                  <% next unless (character = selected[id]) %>
-                  <%= render "combatant_card", character:, settings: @simulation_batch.settings_for(character), side: %>
+                  <% next unless (sheet = selected[id]) %>
+                  <%= render "combatant_card", sheet:, settings: @simulation_batch.settings_for(sheet), side: %>
                 <% end %>
               </div>
               <p class="sim-side__empty">Nenhum combatente ainda. Escolha abaixo quem entra no Lado <%= letter %>.</p>
 
-              <label class="visually-hidden" for="<%= side %>_picker">Adicionar personagem ao Lado <%= letter %></label>
+              <label class="visually-hidden" for="<%= side %>_picker">Adicionar combatente ao Lado <%= letter %></label>
               <select id="<%= side %>_picker" class="form-select sim-side__picker" data-simulation-form-target="picker" data-side="<%= side %>"
                       data-action="change->simulation-form#add">
-                <option value="">+ Adicionar personagem…</option>
-                <% characters.each do |character| %>
-                  <option value="<%= character.combatant.id %>"><%= character.name %> — <%= character.player_class.name %>, nível <%= character.level %></option>
+                <option value="">+ Adicionar combatente…</option>
+                <% if characters.any? %>
+                  <optgroup label="Personagens">
+                    <% characters.each do |character| %>
+                      <option value="<%= character.combatant.id %>"><%= character.name %> — <%= character.player_class.name %>, nível <%= character.level %></option>
+                    <% end %>
+                  </optgroup>
+                <% end %>
+                <% if monsters.any? %>
+                  <optgroup label="Monstros">
+                    <% monsters.each do |monster| %>
+                      <option value="<%= monster.combatant.id %>"><%= monster.name %> — <%= challenge_rating_label(monster) %></option>
+                    <% end %>
+                  </optgroup>
                 <% end %>
               </select>
             </section>
@@ -59,9 +72,9 @@
         <% end %>
       </div>
 
-      <% characters.each do |character| %>
-        <template data-simulation-form-target="template" data-combatant-id="<%= character.combatant.id %>">
-          <%= render "combatant_card", character:, settings: SimulationBatch.blueprint_settings(character), side: "" %>
+      <% sheets.each do |sheet| %>
+        <template data-simulation-form-target="template" data-combatant-id="<%= sheet.combatant.id %>">
+          <%= render "combatant_card", sheet:, settings: SimulationBatch.blueprint_settings(sheet), side: "" %>
         </template>
       <% end %>
 

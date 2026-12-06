@@ -6,7 +6,7 @@ resource: app/jobs/simulation_run_job.rb
 tags: [combat, ui]
 generated:
   by: claude-code/claude-opus-5-5
-  at: 2026-11-01T00:00:00Z
+  at: 2026-12-06T00:00:00Z
 verified: { by: human:lsolagc, at: 2026-10-11T21:00:19Z }
 sources:
   - id: batch-model
@@ -33,7 +33,8 @@ status: stable
 # Overview
 
 A batch runs [Combat::Simulator](/architecture/combat-simulator.md) several times
-between two sides of `PlayerCharacter`s and aggregates the results.[^batch-model]
+between two sides of `PlayerCharacter`s and [Monsters](/models/monster.md) (since
+the Monster epic's G3) and aggregates the results.[^batch-model]
 
 - **`SimulationBatch`**: `party_one_ids` / `party_two_ids` (Postgres bigint
   arrays of **Combatant ids**, `character.combatant.id`, never the sheet's:
@@ -41,23 +42,26 @@ between two sides of `PlayerCharacter`s and aggregates the results.[^batch-model
   2026-10-31; "Lado A" / "Lado B" in the UI), `requested_count` (1..1000),
   optional `seed`, `status` (`pending → running → completed | cancelled |
   failed`) and `error_message`. Validation: both sides non-empty, no
-  character on both sides (one sheet fights as one participant on one side),
-  every id is the Combatant of an existing `PlayerCharacter` (an unknown id
-  or another type's Combatant: "Personagem inexistente selecionado"). A
+  combatant on both sides (a monster's copies fight on one side too),
+  every id is the Combatant of an existing sheet (otherwise: "Combatente
+  inexistente selecionado"). A
   `seed` forces `requested_count = 1`. Batches from before the switch (keyed
   by sheet id) were deleted by a migration (runs cascade).
-- **Characters are blueprints.** `combatant_settings` (jsonb, keyed by
+- **Sheets are blueprints.** `combatant_settings` (jsonb, keyed by
   combatant id) holds each combatant's experiment parameters: starting
   `current_hit_points` (1..the sheet's max HP; the max itself is never
   edited), `armor_class`, `attack_bonus`, `damage_dice` (`NdM`),
   `damage_type` and `defenses` (`{ damage_type => "R" | "I" | "V" }`, one
   flag per type, a `Combatant::Defenses#to_h`; applied through
-  `Combatant#defenses=`). `before_validation` keeps exactly one entry per
-  selected combatant (an unselected one's is dropped) and snapshots the missing
+  `Combatant#defenses=`). A monster's entry has only `current_hit_points`,
+  `armor_class`, `defenses` and `quantity` (see Copies): its weapons are the
+  stat block's. `before_validation` keeps exactly one entry per
+  selected combatant (an unselected one's is dropped), when the batch is created keeps only the keys of its
+  kind (a `quantity` sent for a character is dropped), and snapshots the missing
   ones from the sheet (`SimulationBatch.blueprint_settings`), so every batch
-  records exactly what it ran with. `party_one`/`party_two` load fresh characters, apply the
+  records exactly what it ran with. `party_one`/`party_two` load fresh sheets, apply the
   settings **in memory only** (`combatant.assign_attributes`) and mark
-  character and combatant `readonly!`, so an accidental save raises
+  sheet and combatant `readonly!`, so an accidental save raises
   `ActiveRecord::ReadOnlyRecord`; the starting HP goes to the simulator instead
   (`SimulationBatch#hit_points`, `{ combatant id => current_hit_points }`, passed by
   `SimulationRunJob` as `hit_points:`), whose `Combat::Participant`s hold the
@@ -67,16 +71,25 @@ between two sides of `PlayerCharacter`s and aggregates the results.[^batch-model
   runs, and "Repetir" repeats it, with a Defense fighter 1 AC and an Archery
   fighter 2 to hit lower than when it was saved, and shows that lower AC. Not
   migrated: those batches are test data (decided with the user).
-  The snapshot also freezes each character's `name` into its entry, once (a
+  The snapshot also freezes each combatant's `name` into its entry, once (a
   missing name only, never rewritten, not even by `cancel!`'s `update!`), so
   the log's header keeps the name the batch ran with.
   `combatants=` reads the form (`{ combatant id => { side, current_hit_points, … } }`;
   the form's option values, card field names and `data-combatant-id` carry the combatant id)
-  into the side arrays and settings; `rerun` copies combatants, settings
+  into the side arrays and settings (a number field that is not an integer keeps
+  the text typed, for validation to refuse and the form to show back); `rerun` copies combatants, settings
   (without the frozen names: the new batch freezes the current ones), count
   and seed into a new unsaved batch ("Repetir com ajustes").
+- **Copies of a monster.** `combatant_settings[id]["quantity"]` (1..20,
+  `MAX_QUANTITY`, 1 by default and when missing; only a monster has it) is how
+  many identical copies of the monster fight: `party_one`/`party_two` list its
+  one sheet that many times (the experiment page tallies them back into "Goblin
+  ×4"), and the simulator numbers them, "Goblin 1" (`"7-1"`), "Goblin 2"… (see
+  [Participant](/architecture/combat-simulator.md#participant)). Every copy has
+  the entry's HP, AC and defenses. No rolled HP, no variants of one monster
+  ([issue #54](https://github.com/lsolagc/dnd5ecombatsimulator/issues/54)).
 - **`gambit_settings`** (jsonb, keyed by combatant id): a copy of each
-  character's [gambits](/models/gambit.md) taken when the batch is created
+  character's [gambits](/models/gambit.md) taken when the batch is created, empty for a monster
   (missing keys only, never rewritten); every run is simulated from it and the
   log's header lists it per combatant, so editing a character later never
   changes an old log. `rerun` takes the current rules. Each rule is copied with
@@ -148,8 +161,13 @@ sends the page's CSRF token as a header. A slow `poll` (10 s,
 
 `simulation_batches#new` is the experiment builder: one panel per side
 (blue A, orange B, the dataviz-validated categorical pair), each with a
-picker that clones a server-rendered `<template>` combatant card (one per
-character; a character picked on one side is disabled in both pickers). Each
+picker (characters and monsters in their own `optgroup`s, a monster as "Goblin —
+CR 1/4") that clones a server-rendered `<template>` combatant card (one per
+sheet; a combatant picked on one side is disabled in both pickers). A monster's card
+has the quantity, the starting HP, the AC, the defenses and its weapons read-only;
+the side counters and the run bar's summary add up the copies as the quantity is
+typed (blank or invalid: one). The quantity is no edit of the sheet: it is not in
+"N ajustes" and "Restaurar ficha" leaves it. Each
 card edits the settings above; fields that differ from the sheet get an
 `is-edited` marker and a per-card "N ajustes" count with "Restaurar ficha",
 a "×" removes the card, and defenses are R/I/V chips inside a `<details>`
@@ -166,10 +184,10 @@ and its help text then reads "Travado em 1 com seed." —
 and a live "A contra B · N simulações" summary. Validation errors re-render
 the cards with the submitted values.
 
-`#show` lists each side's combatants with the parameters they ran with and
+`#show` lists each side's combatants (a monster once, "Goblin ×4") with the parameters they ran with and
 their gambits from the batch's own copy (`gambit_settings`): "Gambits · N de M
 ligadas" opening the rules in order (switched-off ones dimmed and marked
-"(desligado)"), collapsed by default on sides with 4+ combatants, or
+"(desligado)"), collapsed by default on sides with 4+ entries, or
 "Gambits · Aleatório" when none is on. The
 status lives in a `batch_status` turbo-frame, updated by the pushes above
 (finished count, progress bar, average `elapsed_ms`, pace in simulations per
@@ -182,7 +200,8 @@ round damage and average time, and "Baixar logs (JSON)" (`#logs`):
 (phase 4.3), one pretty `simulacoes-batch-<id>.json`
 (`application/json`). It opens with a `header`: `batch` (`id`, `status`,
 `requested_count`, `seed`, `summary`) and `parties` (`party_one`/`party_two`,
-per combatant `id` (its combatant id, like the log's `actor_id`/`target_id`), the frozen `name`, `settings` (its `combatant_settings`
+per combatant `id` (its combatant id, like the log's `actor_id`/`target_id`, but for
+a monster's copies, whose ids there are `"7-1"`, `"7-2"`…), the frozen `name`, `settings` (its `combatant_settings`
 entry without the name) and `gambits` (`mode`, `rules`, from `gambit_settings`
 through `Gambit.log_section`)). Then `simulations`, one per run in id order:
 `simulation` (1..n), `seed`, `elapsed_ms`, `outcome`, `winning_party`,
@@ -208,7 +227,8 @@ unchanged), repeating an experiment and restoring the sheet values, the
 one-side-only picker, the 1000 and max-HP caps (blocked by the browser), the seed
 locking the count, a seeded batch summarized and its JSON log downloaded from the
 running server, the progress frame picking up a run created after the page
-loaded, and cancellation.[^batch-system-test] System tests do not run the job
+loaded, cancellation, and Campeão against 4 goblins run to the end and
+repeated.[^batch-system-test] System tests do not run the job
 while the page is open (`perform_enqueued_jobs` runs it synchronously), so
 aborting the *in-flight* combat is only covered by the job and
 `Combat::Simulator` tests. Seed 42 is the deterministic screenshot

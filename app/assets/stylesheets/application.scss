@@ -146,6 +146,7 @@ $primary: #b3563c;
   grid-template-columns: 1.3fr .8fr .8fr 1fr 1.5fr;
   gap: .5rem;
 }
+.sim-card__stats--monster { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
 @media (max-width: 767.98px) {
   .sim-card__stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -183,7 +184,7 @@ $primary: #b3563c;
 .sim-card__defenses-summary { color: var(--bs-secondary-color); }
 .sim-card__defenses[open] summary { margin-bottom: .5rem; }
 
-.sim-card__gambits { margin: .75rem 0 0; font-size: .8125rem; }
+.sim-card__gambits, .sim-card__weapons { margin: .75rem 0 0; font-size: .8125rem; }
 // 4+ combatants on a side: each card's rules collapse to one line (full text in the title).
 .sim-side__list:has(> .sim-card:nth-child(4)) .sim-card__gambits { display: flex; gap: .25rem; white-space: nowrap; }
 .sim-side__list:has(> .sim-card:nth-child(4)) .sim-card__gambits-rules { min-width: 0; overflow: hidden; text-overflow: ellipsis; }

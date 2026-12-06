@@ -4,8 +4,8 @@ const DEFENSE_CYCLE = ["", "R", "I", "V"]
 const DEFENSE_NAMES = { R: "resistente", I: "imune", V: "vulnerável" }
 
 // Experiment builder: adds/removes combatant cards per side from server-rendered
-// <template>s (one per character, a character can only be on one side), marks the
-// fields edited away from the character sheet, and locks the count at 1 with a seed.
+// <template>s (one per character or monster, each on one side only), marks the
+// fields edited away from the sheet, and locks the count at 1 with a seed.
 export default class extends Controller {
   static targets = ["seed", "count", "countHint", "template", "list", "picker", "card", "summary"]
 
@@ -97,7 +97,7 @@ export default class extends Controller {
       picker.querySelectorAll("option[value]:not([value=''])").forEach((option) => { option.disabled = chosen.has(option.value) })
     })
     this.listTargets.forEach((list) => {
-      const count = list.querySelectorAll(".sim-card").length
+      const count = this.combatantsIn(list)
       const label = this.element.querySelector(`[data-side-count="${list.dataset.side}"]`)
       label.textContent = count === 1 ? "1 combatente" : `${count} combatentes`
     })
@@ -105,9 +105,17 @@ export default class extends Controller {
   }
 
   summarize() {
-    const [a, b] = this.listTargets.map((list) => list.querySelectorAll(".sim-card").length)
+    const [a, b] = this.listTargets.map((list) => this.combatantsIn(list))
     const runs = parseInt(this.countTarget.value, 10) || 0
     const simulations = runs === 1 ? "1 simulação" : `${runs} simulações`
     this.summaryTarget.textContent = a && b ? `${a} contra ${b} · ${simulations}` : "Os dois lados precisam de pelo menos um combatente"
+  }
+
+  // A monster counts its copies; while its quantity is blank or invalid, one.
+  combatantsIn(list) {
+    return Array.from(list.querySelectorAll(".sim-card")).reduce((total, card) => {
+      const quantity = card.querySelector("[data-quantity-input]")
+      return total + (quantity?.validity.valid ? quantity.valueAsNumber : 1)
+    }, 0)
   }
 }

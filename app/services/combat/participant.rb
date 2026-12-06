@@ -3,7 +3,7 @@ module Combat
   class Participant
     # What the combat pipeline reads of whoever fights: the simulator, TurnRecord, EffectResolver (the weapon),
     # EffectExecutor (attack, AC, save DC), RollContext and SavingThrow (level, proficiency, ability modifiers).
-    delegate :name, :level, :max_hit_points, :initiative, :armor_class,
+    delegate :level, :max_hit_points, :initiative, :armor_class,
              :damage_dice, :damage_type, :attacks_per_action, :weapon_attack_bonus, :weapon_damage_modifier, :critical_hit_threshold,
              :proficiency_bonus, :spellcasting_feature, :spell_save_dc, :spell_attack_bonus, :spells, :gambits,
              :passive_effect_payloads, :defenses, :attack_options,
@@ -12,14 +12,18 @@ module Combat
 
     attr_reader :character, :current_hit_points, :feature_book, :statuses
 
-    # The Combatant's id, not the sheet's: a PlayerCharacter and a Monster can share an id. The log's
-    # actor_id/target_id and the keys of Combat::Simulator's hit_points:/gambits: are this id.
-    def id = character.combatant.id
+    # The log's actor_id/target_id ("7-1" for a numbered copy): .okf/architecture/combat-simulator.md (Participant)
+    def id = @copy ? "#{combatant_id}-#{@copy}" : combatant_id
 
-    # hit_points: the HP it starts with (an experiment's), the sheet's maximum by default. Rolls the uses of
-    # any feature whose uses_formula has dice (FeatureBook#initial_uses).
-    def initialize(character, hit_points: nil)
+    def name = @copy ? "#{character.name} #{@copy}" : character.name
+
+    # The Combatant's id, every copy's alike and not the sheet's: the key of Combat::Simulator's hit_points:/gambits:.
+    def combatant_id = character.combatant.id
+
+    # hit_points: the sheet's maximum by default; copy: its number, nil when the sheet fights once; rolls uses: .okf/architecture/combat-simulator.md (Participant)
+    def initialize(character, hit_points: nil, copy: nil)
       @character = character
+      @copy = copy
       @current_hit_points = hit_points || character.max_hit_points
       @feature_book = FeatureBook.new(character)
       @uses = @feature_book.initial_uses

@@ -119,6 +119,64 @@ class Combat::MonsterCombatTest < ActiveSupport::TestCase
     assert_equal [ :damage, attack[:hp_after], rider[:hp_before] - rider[:amount] ], rider.values_at(:kind, :hp_before, :hp_after)
   end
 
+  # .okf/architecture/combat-simulator.md (Participant, copies)
+  test "copies of a sheet are numbered in name and id, everywhere in the result; a sheet that fights once is not" do
+    thorin, id = player_characters(:thorin), @goblin.combatant.id
+    result = Combat::Simulator.new(party_one: [ thorin ], party_two: [ @goblin ] * 3, seed: 1).call
+    turns = result[:round_log].flat_map { |round| round[:turns] }
+    actors = turns.map { |turn| turn.values_at(:actor_id, :actor_name) }
+    targets = turns.flat_map { |turn| turn[:results] }.filter_map { |entry| entry.values_at(:target_id, :target_name) if entry[:target_id] }
+
+    copies = (1..3).map { |number| [ "#{id}-#{number}", "Goblin #{number}" ] }
+    assert_equal [ thorin.combatant.id, *copies.map(&:first) ].to_set, result[:initiative].pluck(:actor_id).to_set
+    assert_equal [ [ thorin.combatant.id, "Thorin" ], *copies ].to_set, (actors + targets).to_set
+
+    alone = Combat::Simulator.new(party_one: [ thorin ], party_two: [ @goblin ], seed: 1)
+    alone.call
+    assert_equal [ id, "Goblin" ], alone.encounter.party_two.sole.then { |goblin| [ goblin.id, goblin.name ] }
+  end
+
+  test "each copy has its own HP, uses and statuses: the first falls and the second fights on" do
+    simulation = Combat::Simulator.new(party_one: [ player_characters(:aragorn) ], party_two: [ @goblin ] * 2, seed: 4, max_rounds: 3, hit_points: { @goblin.combatant.id => 5 })
+    result = simulation.call do |encounter|
+      first, second = encounter.party_two
+      assert_equal [ 5, 5 ], [ first, second ].map(&:current_hit_points), "hit_points: by combatant id, for every copy"
+      first.take_damage(amount: 2, damage_type: "fire")
+      first.add_status(Combat::Status.new(kind: "next_attack_advantage", source: second, ends: nil))
+      assert_equal [ [ 3, 1 ], [ 5, 0 ] ], [ first, second ].map { |goblin| [ goblin.current_hit_points, goblin.statuses.size ] }
+
+      first.take_damage(amount: 3, damage_type: "fire")
+      assert first.dead?
+      assert_not second.dead?
+      assert_not encounter.over?
+    end
+
+    actors = result[:round_log].flat_map { |round| round[:turns] }.pluck(:actor_name)
+    assert_includes actors, "Goblin 2"
+    assert_not_includes actors, "Goblin 1"
+
+    fighters = Combat::Simulator.new(party_one: [ player_characters(:aragorn) ] * 2, party_two: [ @goblin ], seed: 1, max_rounds: 1)
+    second_wind = class_features(:fighter_second_wind).id
+    fighters.call do |encounter|
+      encounter.party_one.first.spend_use!(second_wind)
+      assert_equal [ 0, 1 ], encounter.party_one.map { |copy| copy.uses_left(second_wind) }
+    end
+  end
+
+  test "every copy follows the gambits of its combatant id, whether the sheet's or the gambits: copy" do
+    aragorn = player_characters(:aragorn)
+    aragorn.gambits.create!(position: 1, target: :enemy, condition: :any, action_kind: :attack)
+    copied = { aragorn.combatant.id.to_s => aragorn.gambits.map(&:snapshot) }
+
+    [ nil, copied ].each do |gambits|
+      result = Combat::Simulator.new(party_one: [ aragorn ] * 2, party_two: [ @goblin ], seed: 1, max_rounds: 1, gambits:, hit_points: { @goblin.combatant.id => 100 }).call
+      turns = result[:round_log].first[:turns].select { |turn| turn[:actor_party] == :party_one }
+
+      assert_equal [ "Aragorn 1", "Aragorn 2" ], turns.pluck(:actor_name).sort
+      assert_equal [ { position: 1, rule: "Inimigo: qualquer → Ataque" } ], turns.pluck(:gambit).uniq
+    end
+  end
+
   private
 
     # Enough HP on both sides that nobody falls.

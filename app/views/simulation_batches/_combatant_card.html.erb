@@ -1,30 +1,39 @@
-<%# Locals: character, settings (the experiment's values), side ("party_one" | "party_two") %>
-<% blueprint = SimulationBatch.blueprint_settings(character) %>
-<% prefix = "simulation_batch[combatants][#{character.combatant.id}]" %>
-<% dom = "combatant_#{character.combatant.id}" %>
+<%# Locals: sheet (a character or a monster), settings (the experiment's values), side ("party_one" | "party_two") %>
+<% blueprint = SimulationBatch.blueprint_settings(sheet) %>
+<% prefix = "simulation_batch[combatants][#{sheet.combatant.id}]" %>
+<% monster = sheet.combatant.monster? %>
+<% dom = "combatant_#{sheet.combatant.id}" %>
 <% field = ->(key) { { class: [ "sim-field", ("is-edited" if settings[key].to_s != blueprint[key].to_s) ], data: { field: key } } } %>
-<article class="sim-card" data-simulation-form-target="card" data-combatant-id="<%= character.combatant.id %>" aria-label="<%= character.name %>">
+<article class="sim-card" data-simulation-form-target="card" data-combatant-id="<%= sheet.combatant.id %>" aria-label="<%= sheet.name %>">
   <%= hidden_field_tag "#{prefix}[side]", side, id: nil, data: { side_input: true } %>
 
   <header class="sim-card__header">
     <div class="min-w-0">
-      <h3 class="sim-card__name"><%= character.name %></h3>
-      <p class="sim-card__meta"><%= character.player_class.name %> · nível <%= character.level %> · HP máx. <%= character.max_hit_points %></p>
+      <h3 class="sim-card__name"><%= sheet.name %></h3>
+      <p class="sim-card__meta"><%= combatant_meta(sheet) %> · HP máx. <%= sheet.max_hit_points %></p>
     </div>
     <div class="sim-card__actions">
       <span class="sim-card__edits" data-edit-count hidden></span>
       <button type="button" class="btn btn-sm btn-link sim-card__reset" data-action="simulation-form#reset" data-reset-button hidden>Restaurar ficha</button>
-      <button type="button" class="sim-card__close" data-action="simulation-form#remove" aria-label="Remover <%= character.name %>">×</button>
+      <button type="button" class="sim-card__close" data-action="simulation-form#remove" aria-label="Remover <%= sheet.name %>">×</button>
     </div>
   </header>
 
-  <div class="sim-card__stats" data-action="input->simulation-form#edited change->simulation-form#edited">
+  <div class="sim-card__stats<%= " sim-card__stats--monster" if monster %>" data-action="input->simulation-form#edited change->simulation-form#edited">
+    <% if monster %>
+      <%# Not a sheet value: no data-blueprint, so it never counts as an edit nor resets. %>
+      <div class="sim-field">
+        <label for="<%= dom %>_quantity">Quantidade</label>
+        <%= number_field_tag "#{prefix}[quantity]", settings.fetch("quantity", 1), id: "#{dom}_quantity", min: 1, max: SimulationBatch::MAX_QUANTITY, required: true,
+              class: "form-control form-control-sm font-monospace", data: { quantity_input: true, action: "input->simulation-form#sync" } %>
+      </div>
+    <% end %>
     <%= tag.div(**field.("current_hit_points")) do %>
       <label for="<%= dom %>_hp">HP inicial</label>
       <div class="input-group input-group-sm">
-        <%= number_field_tag "#{prefix}[current_hit_points]", settings["current_hit_points"], id: "#{dom}_hp", min: 1, max: character.max_hit_points, required: true,
+        <%= number_field_tag "#{prefix}[current_hit_points]", settings["current_hit_points"], id: "#{dom}_hp", min: 1, max: sheet.max_hit_points, required: true,
               class: "form-control font-monospace", data: { blueprint: blueprint["current_hit_points"] } %>
-        <span class="input-group-text font-monospace">/<%= character.max_hit_points %></span>
+        <span class="input-group-text font-monospace">/<%= sheet.max_hit_points %></span>
       </div>
     <% end %>
     <%= tag.div(**field.("armor_class")) do %>
@@ -32,21 +41,23 @@
       <%= number_field_tag "#{prefix}[armor_class]", settings["armor_class"], id: "#{dom}_ac", min: 0, required: true,
             class: "form-control form-control-sm font-monospace", data: { blueprint: blueprint["armor_class"] } %>
     <% end %>
-    <%= tag.div(**field.("attack_bonus")) do %>
-      <label for="<%= dom %>_attack">Ataque</label>
-      <%= number_field_tag "#{prefix}[attack_bonus]", settings["attack_bonus"], id: "#{dom}_attack", required: true,
-            class: "form-control form-control-sm font-monospace", data: { blueprint: blueprint["attack_bonus"] } %>
-    <% end %>
-    <%= tag.div(**field.("damage_dice")) do %>
-      <label for="<%= dom %>_dice">Dano</label>
-      <%= text_field_tag "#{prefix}[damage_dice]", settings["damage_dice"], id: "#{dom}_dice", required: true, pattern: "[1-9][0-9]*[dD][1-9][0-9]*",
-            title: "Formato: quantidade d faces, ex.: 1d8", autocomplete: "off",
-            class: "form-control form-control-sm font-monospace", data: { blueprint: blueprint["damage_dice"] } %>
-    <% end %>
-    <%= tag.div(**field.("damage_type")) do %>
-      <label for="<%= dom %>_type">Tipo de dano</label>
-      <%= select_tag "#{prefix}[damage_type]", options_for_select(damage_type_labels.invert, settings["damage_type"]), id: "#{dom}_type",
-            class: "form-select form-select-sm", data: { blueprint: blueprint["damage_type"] } %>
+    <% unless monster %>
+      <%= tag.div(**field.("attack_bonus")) do %>
+        <label for="<%= dom %>_attack">Ataque</label>
+        <%= number_field_tag "#{prefix}[attack_bonus]", settings["attack_bonus"], id: "#{dom}_attack", required: true,
+              class: "form-control form-control-sm font-monospace", data: { blueprint: blueprint["attack_bonus"] } %>
+      <% end %>
+      <%= tag.div(**field.("damage_dice")) do %>
+        <label for="<%= dom %>_dice">Dano</label>
+        <%= text_field_tag "#{prefix}[damage_dice]", settings["damage_dice"], id: "#{dom}_dice", required: true, pattern: "[1-9][0-9]*[dD][1-9][0-9]*",
+              title: "Formato: quantidade d faces, ex.: 1d8", autocomplete: "off",
+              class: "form-control form-control-sm font-monospace", data: { blueprint: blueprint["damage_dice"] } %>
+      <% end %>
+      <%= tag.div(**field.("damage_type")) do %>
+        <label for="<%= dom %>_type">Tipo de dano</label>
+        <%= select_tag "#{prefix}[damage_type]", options_for_select(damage_type_labels.invert, settings["damage_type"]), id: "#{dom}_type",
+              class: "form-select form-select-sm", data: { blueprint: blueprint["damage_type"] } %>
+      <% end %>
     <% end %>
   </div>
 
@@ -68,17 +79,24 @@
     </div>
   </details>
 
-  <%# The live rules: the batch copies them when it is created. Short summary, so only enabled rules. %>
-  <% rules = character.gambits.select(&:enabled?) %>
-  <p class="sim-card__gambits">
-    <span class="sim-card__defenses-title">Gambits</span>
-    <%= tag.span class: "sim-card__gambits-rules text-body-secondary", title: (rules.map { |rule| "#{rule.position}. #{rule.label}" }.join(" · ") if rules.any?) do %>
-      <% if rules.any? %>
-        <%= safe_join(rules.map { |rule| safe_join([ tag.b("#{rule.position}."), " ", rule.label ]) }, " · ") %>
-      <% else %>
-        Ação aleatória
+  <% if monster %>
+    <p class="sim-card__weapons">
+      <span class="sim-card__defenses-title">Armas</span>
+      <span class="text-body-secondary"><%= sheet.attack_options.map { |option| weapon_line(option.weapon) }.join(" · ").presence || "nenhuma" %></span>
+    </p>
+  <% else %>
+    <%# The live rules: the batch copies them when it is created. Short summary, so only enabled rules. %>
+    <% rules = sheet.gambits.select(&:enabled?) %>
+    <p class="sim-card__gambits">
+      <span class="sim-card__defenses-title">Gambits</span>
+      <%= tag.span class: "sim-card__gambits-rules text-body-secondary", title: (rules.map { |rule| "#{rule.position}. #{rule.label}" }.join(" · ") if rules.any?) do %>
+        <% if rules.any? %>
+          <%= safe_join(rules.map { |rule| safe_join([ tag.b("#{rule.position}."), " ", rule.label ]) }, " · ") %>
+        <% else %>
+          Ação aleatória
+        <% end %>
       <% end %>
-    <% end %>
-    · <%= link_to "Editar gambits", player_character_gambits_path(character), class: "sim-card__gambits-link" %>
-  </p>
+      · <%= link_to "Editar gambits", player_character_gambits_path(sheet), class: "sim-card__gambits-link" %>
+    </p>
+  <% end %>
 </article>

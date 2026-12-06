@@ -26,18 +26,19 @@
             <span class="sim-side__count"><%= pluralize(party.size, "combatente") %></span>
           </header>
           <ul class="sim-roster">
-            <% party.each do |character| %>
-              <% settings = @simulation_batch.settings_for(character) %>
+            <% roster = party.tally %>
+            <% roster.each do |sheet, quantity| %>
+              <% settings = @simulation_batch.settings_for(sheet) %>
               <% defenses = settings["defenses"] || {} %>
               <%# The batch's own copy of the rules, taken when it was created. %>
-              <% rules = @simulation_batch.gambit_settings.fetch(character.combatant.id.to_s, []).sort_by { |rule| rule["position"] } %>
+              <% rules = @simulation_batch.gambit_settings.fetch(sheet.combatant.id.to_s, []).sort_by { |rule| rule["position"] } %>
               <% enabled = rules.count { |rule| rule["enabled"] } %>
               <li class="sim-roster__item">
                 <div class="sim-roster__head">
-                  <strong><%= character.name %></strong>
-                  <span><%= character.player_class.name %> · nível <%= character.level %></span>
+                  <strong><%= sheet.name %><%= " ×#{quantity}" if quantity > 1 %></strong>
+                  <span><%= combatant_meta(sheet) %></span>
                 </div>
-                <p class="sim-roster__stats"><%= combat_line(settings, character.max_hit_points) %></p>
+                <p class="sim-roster__stats"><%= combat_line(settings, sheet.max_hit_points) %></p>
                 <% if defenses.any? %>
                   <div class="sim-roster__defenses">
                     <% defenses.each do |type, flag| %>
@@ -48,7 +49,7 @@
                 <% if enabled.zero? %>
                   <p class="sim-roster__gambits"><strong>Gambits</strong> <span class="text-body-secondary">· Aleatório</span></p>
                 <% else %>
-                  <%= tag.details class: "sim-roster__gambits", open: party.size < 4 do %>
+                  <%= tag.details class: "sim-roster__gambits", open: roster.size < 4 do %>
                     <summary><strong>Gambits</strong> <span class="text-body-secondary">· <%= enabled %> de <%= rules.size %> ligadas</span></summary>
                     <ol class="gambit-summary">
                       <% rules.each do |rule| %>
