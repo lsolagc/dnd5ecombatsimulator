@@ -24,11 +24,12 @@ status: draft
 Phase 0 of the DDD refactor of the combat simulator (then `CombatSimulatorService`, since phase 3.5
 [Combat::Simulator](/architecture/combat-simulator.md), `Combat::GambitPolicy` and `Combat::TurnExecutor`):
 three checks over the same compositions, defined once in `CombatRegression::COMPOSITIONS`, on the
-content of `db/seeds` (Campeão, Cavaleiro Arcano, Mestre de Batalha, levels and choices adjusted per
-composition, every change rolled back). Six compositions × seeds 1–12 = 72 simulations: 1v1 and 2v1,
-random and gambit-driven, one cut at `max_rounds: 2`, and one (`defesas`) that gives the characters
-resistances, an immunity and a vulnerability, which no seed character has.[^compositions] Each
-character entry names a seed character (distinct within its composition) and may change only its
+content of `db/seeds` (Campeão, Cavaleiro Arcano, Mestre de Batalha and the Goblin, levels and choices adjusted per
+composition, every change rolled back). Seven compositions × seeds 1–12 = 84 simulations: 1v1 and 2v1,
+random and gambit-driven, one cut at `max_rounds: 2`, one (`defesas`) that gives the characters
+resistances, an immunity and a vulnerability, which no seed character has, and one against a
+[monster](/models/monster.md) (`campeao-vs-goblin`).[^compositions] Each
+entry names a seed character or monster (a monster as it is; distinct within its composition) and may change only its
 `level`, add `spells` to the seed's, replace its known `maneuvers`, give it `gambits` (in `add_rule!`'s
 shorthand: target enemy, condition any and Ataque unless given) and set its `defenses`
 (`CombatRegression.prepare!`).
@@ -39,7 +40,8 @@ shorthand: target enemy, condition any and Ataque unless given) and set its `def
   the set stops covering a critical hit, a maneuver rider (also on a crit), Distracting Strike's
   advantage, a spell turn, War Magic's bonus attack, Action Surge at random and by gambit, a Second
   Wind heal, a gambit entry, an idle entry, both outcomes, Eldritch Strike's disadvantage on a save
-  (counted by a spy on `Combat::ActionRunner.call`), and damage halved by a resistance, blocked by an
+  (counted by a spy on `Combat::ActionRunner.call`), an attack with each of the Goblin's two weapons and
+  a hit with one, and damage halved by a resistance, blocked by an
   immunity and doubled by a vulnerability (read off the log: damage rolled against HP lost).[^test]
 - **Query ceiling** (`queries.yml`): per composition, the most queries any seed runs (schema lookups
   aside) must stay within the baseline + 10%. In the suite: query counts are deterministic.[^test]
@@ -88,7 +90,8 @@ hash join on a table `SeedData` updates in place), and the harness had to pin th
 # Baseline (2026-10-13)
 
 Docker Desktop on WSL2 (Linux 6.18.54), AMD Ryzen 7 2700 (16 threads), Ruby 3.4.2 + YJIT, Rails 8.0.2,
-Postgres 16.15, 40 rounds. Re-record it (`RECORD=1`) whenever a composition is added, or the kernel
+Postgres 16.15, 40 rounds. **To re-record in Docker**: `campeao-vs-goblin` (2026-12-06, 13 queries/sim)
+has no time in `benchmark.yml` yet, and the task counts a composition with no base as over. Re-record it (`RECORD=1`) whenever a composition is added, or the kernel
 or Docker changes: a WSL kernel update alone moved absolute times by ~18%.
 
 | Composition | ms/sim | relative | queries/sim (max) |

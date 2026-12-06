@@ -1,7 +1,7 @@
 module Combat
   # One action the actor can take this turn (glossary: Action option); its fields: .okf/architecture/combat-simulator.md (Turn resolution)
-  ActionOption = Data.define(:type, :class_feature, :spell, :payload, :uses_remaining, :target, :gambit) do
-    def initialize(type:, class_feature: nil, spell: nil, payload: nil, uses_remaining: nil, target: nil, gambit: nil)
+  ActionOption = Data.define(:type, :weapon, :class_feature, :spell, :payload, :uses_remaining, :target, :gambit) do
+    def initialize(type:, weapon: nil, class_feature: nil, spell: nil, payload: nil, uses_remaining: nil, target: nil, gambit: nil)
       super
     end
 

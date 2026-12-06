@@ -90,7 +90,7 @@ module Combat
       # Hit and crit rules of a spell or weapon attack: .okf/architecture/combat-effect-pipeline.md
       def roll_attack(target)
         weapon = @effect.attack == "weapon"
-        roll = Dice.d20(modifier: weapon ? @actor.weapon_attack_bonus : @actor.spell_attack_bonus)
+        roll = Dice.d20(modifier: @effect.attack_bonus || (weapon ? @actor.weapon_attack_bonus : @actor.spell_attack_bonus))
         roll = roll.with_advantage if @advantage
         armor_class = target.armor_class
 

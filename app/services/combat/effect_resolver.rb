@@ -25,6 +25,9 @@ module Combat
     private
 
       def resolve_attack
+        weapon = @action.context[:weapon]
+        return [ EffectInstance.from_payload(weapon.effect_payload) ] if weapon
+
         actor = @action.actor
         modifier = actor.weapon_damage_modifier
         # RollExpression would read a malformed die ("oops") as an unknown variable worth 0, so a broken

@@ -6,7 +6,7 @@ module Combat
     delegate :name, :level, :max_hit_points, :initiative, :armor_class,
              :damage_dice, :damage_type, :attacks_per_action, :weapon_attack_bonus, :weapon_damage_modifier, :critical_hit_threshold,
              :proficiency_bonus, :spellcasting_feature, :spell_save_dc, :spell_attack_bonus, :spells, :gambits,
-             :passive_effect_payloads, :defenses,
+             :passive_effect_payloads, :defenses, :attack_options,
              *AbilityScores::ABILITY_SCORE_COLUMNS.map { |ability| :"#{ability}_modifier" },
              to: :character
 
@@ -75,7 +75,7 @@ module Combat
     # This turn's Combat::ActionOptions: .okf/architecture/combat-simulator.md (Participant)
     # In a fixed order: a seed's random pick depends on it.
     def action_options
-      options = [ ActionOption.new(type: :attack) ]
+      options = attack_options
 
       feature_book.unlocks.each do |unlock|
         feature = unlock.class_feature

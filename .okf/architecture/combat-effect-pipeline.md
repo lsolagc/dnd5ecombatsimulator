@@ -70,14 +70,16 @@ action = Combat::CombatAction.new(
 `source_type` is `:class_feature`, `:spell` or `:attack`; `source_id` the
 `ClassFeature`'s or `Spell`'s id (nil for `:attack`); `actor` the participant
 acting; `targets` an array (`Array(targets)`; empty for a self-targeted
-effect); `context` a hash nothing reads yet.
+effect); `context` a hash: an `:attack`'s `weapon`, the `MonsterFeature` of a
+monster's attack (nil or absent for a character's).
 
 **The Attack action — `source_type: :attack`.** `source_id` is nil: the
 `EffectResolver` derives the payload from the actor's equipped weapon —
 `kind: damage`, `roll: "<damage_dice> ± weapon_damage_modifier"`, the weapon's
 `damage_type`, `target: enemy`, `attack: weapon` — and raises `ArgumentError`
 on a malformed die instead of letting `RollExpression` read it as a variable
-worth 0. `Combat::ActionRunner.attack(action:, next_target:,
+worth 0. With a `context[:weapon]` ([monster](/models/monster.md)) the payload is
+that feature's `effect_payload` as it is, nothing of the sheet added. `Combat::ActionRunner.attack(action:, next_target:,
 advantage_against:, attacks:)` asks for `attacks` weapon attacks (at
 least one), by default `attacks_per_action` (Extra Attack; War Magic's bonus asks for 1), each
 with advantage when `advantage_against.(target)` says so; it returns every
@@ -161,7 +163,9 @@ natural 20 always hits, a natural 1 always misses, otherwise total >= AC —
 true)`, as above, never the flat modifier). A spell attack rolls with
 `PlayerCharacter#spell_attack_bonus` and crits on a natural 20; a weapon attack
 rolls with `#weapon_attack_bonus` (the sheet's final attack bonus, Archery
-included, + any passive `attack_bonus`) and crits at `#critical_hit_threshold` (19 for a Champion). `advantage:`
+included, + any passive `attack_bonus`) and crits at `#critical_hit_threshold` (19 for a Champion).
+A payload's own `attack_bonus` (a monster's stat block) replaces the sheet's
+bonus on either kind of attack. `advantage:`
 on `EffectExecutor.call` rolls the d20 twice and keeps the higher:
 `Dice::D20Roll#with_advantage`/`#with_disadvantage` roll one more d20 with the
 same modifier and keep the better/worse total (equal naturals, equal totals), and

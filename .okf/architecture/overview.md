@@ -67,7 +67,7 @@ aggregated into win rate, healing and damage metrics.
   types: %w[ PlayerCharacter Monster ]` (not a raw polymorphic association), so
   a new type of combatant needs no schema change on `combatants` — see
   [models/combatant.md](/models/combatant.md) and [models/monster.md](/models/monster.md)
-  (a Monster does not fight yet: the Monster epic's step G2).
+  (a Monster fights in the simulator; batches cannot pick one yet, the Monster epic's step G3).
 - **Service objects**: complex logic (combat orchestration) lives under
   `app/services/`, separate from models; the level-up service has since
   been removed (see [models/player-character.md](/models/player-character.md)).

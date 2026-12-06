@@ -197,6 +197,14 @@ class Combat::EffectExecutorTest < ActiveSupport::TestCase
     assert_equal [ 15, 0 ], [ result.attack_roll.total, result.attack_roll.armor_class ]
   end
 
+  test "an effect's own attack_bonus replaces the sheet's, 0 included" do
+    [ 0, 9 ].each do |attack_bonus|
+      roll = cast_spell_effect(attack: "spell", attack_bonus:, seed: 2).attack_roll
+
+      assert_equal attack_bonus, roll.total - roll.natural
+    end
+  end
+
   test "a spell attack that misses deals no damage" do
     result = cast_spell_effect(attack: "spell", target_armor_class: 100, seed: 2) # d20 = 9 (total 15)
 
@@ -253,7 +261,7 @@ class Combat::EffectExecutorTest < ActiveSupport::TestCase
   private
 
     # Casts a 1d10 damage effect from an Eldritch Knight (level 5: proficiency +3, INT 16 = +3).
-    def cast_spell_effect(attack: nil, save: nil, target_armor_class: 10, seed: nil)
+    def cast_spell_effect(attack: nil, attack_bonus: nil, save: nil, target_armor_class: 10, seed: nil)
       caster = PlayerCharacter.create!(
         name: "Caster", level: 5, player_class: player_classes(:fighter),
         martial_archetype: class_features(:fighter_eldritch_knight_archetype),
@@ -265,7 +273,7 @@ class Combat::EffectExecutorTest < ActiveSupport::TestCase
       player_characters(:aragorn_copy).combatant.update!(armor_class: target_armor_class)
       target = Combat::Participant.new(player_characters(:aragorn_copy))
 
-      effect = Combat::EffectInstance.new(kind: :damage, roll_expression: "1d10", target_type: "target", attack:, save:)
+      effect = Combat::EffectInstance.new(kind: :damage, roll_expression: "1d10", target_type: "target", attack:, attack_bonus:, save:)
       Random.srand(seed) if seed
       Combat::EffectExecutor.call(effect:, actor: Combat::Participant.new(caster), target:)
     end

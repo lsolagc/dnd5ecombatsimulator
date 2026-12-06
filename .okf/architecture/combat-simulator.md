@@ -91,8 +91,8 @@ result = Combat::Simulator.new(
 # }
 ```
 
-- `party_one` / `party_two`: non-empty arrays of character sheets
-  (`PlayerCharacter`); raises `ArgumentError` otherwise. Each fights as a
+- `party_one` / `party_two`: non-empty arrays of sheets
+  (`PlayerCharacter` or [Monster](/models/monster.md)); raises `ArgumentError` otherwise. Each fights as a
   `Combat::Participant` (see below) and the sheets are only read. The result's
   ids (`initiative[].actor_id`, each turn's `actor_id`, an attack's `target_id`)
   are **combatant ids**, `Combat::Participant#id` = `sheet.combatant.id`, never
@@ -128,8 +128,9 @@ that order), gets **one** action per turn. The rolls go to the result's
 recording them draws nothing extra. Turn results carry no human-readable
 `message` (removed 2026-10-17: the structured fields already say it all):
 
-1. **Attack** is always available: a `Combat::CombatAction(source_type:
-   :attack)` run by `Combat::ActionRunner.attack`, which makes
+1. **Attack** is always available (but to a monster with no weapon): a `Combat::CombatAction(source_type:
+   :attack)` with the sheet's one weapon or, for a [monster](/models/monster.md),
+   one option per weapon of its stat block, run by `Combat::ActionRunner.attack`, which makes
    `attacks_per_action` weapon attacks (War Magic's bonus: exactly one) and asks the turn executor for
    each attack's target (a random living enemy, the gambit's target, or War
    Magic's focus), so an attack after a kill goes to someone else. See
@@ -175,7 +176,8 @@ recording them draws nothing extra. Turn results carry no human-readable
    `hit`, `crit`). A weapon attack logs the same `attack_roll` (`armor_class` is the
    target's effective AC: the sheet's final AC, Fighting Style: Defense in it) and its damage as an
    effect does: `{ kind: :attack, target_id, target_name, advantage, riders, amount,
-   hp_before, hp_after, roll_outcome, attack_roll }`, `amount` 0 on a miss and
+   hp_before, hp_after, roll_outcome, attack_roll }`, plus `weapon_slug` and
+   `weapon_name` after `target_name` when the weapon is a monster's feature, `amount` 0 on a miss and
    `hp_before`/`hp_after` around the hit (before any maneuver rider); no `applied`,
    `success` or `damage`, which repeated `attack_roll.hit` and `amount`. Both kinds
    decide the hit with `Dice.hit?` (natural 20 always hits, natural 1 always misses),
@@ -200,7 +202,9 @@ a War Magic bonus, and a plain attack never grants a bonus attack.
 **Turn objects.** Each offered action is a `Combat::ActionOption` (an immutable
 `Data`: `type`, one of `:attack`, `:class_feature` (a maneuver included),
 `:cast_spell` and `:action_surge` (offered only to the gambit policy, from
-`Participant#action_surge_option`); `class_feature` for `:class_feature` and
+`Participant#action_surge_option`); `weapon`, the `MonsterFeature` a monster's
+`:attack` uses (nil for a character's), which travels to the resolver in the
+`CombatAction`'s `context`; `class_feature` for `:class_feature` and
 `:action_surge`; `spell` for `:cast_spell`; `payload`, the feature's action
 payload at the actor's level or the spell's `effect_payload`;
 `uses_remaining`, the uses left of the resource it spends (a maneuver's is the
@@ -340,15 +344,17 @@ owns what changes during the fight, and nothing writes the sheet:
 | rerolls | `rerolls_for(:saving_throw)`: `FeatureBook#rerolls` with a use left; `spend_rerolls!(saving_throw)`: a use of each reroll the save used. Both called only by `EffectExecutor#apply_save` (see [combat-effect-pipeline.md](/architecture/combat-effect-pipeline.md)), so a feature, a spell or a maneuver with a save reroll alike; the turn executor decides nothing about rerolls |
 | turn passives | `apply_turn_passives!(trigger:)` (see [passive-effect-triggers.md](/architecture/passive-effect-triggers.md)) |
 | statuses it carries | `statuses`, `add_status(status)` (renews one of the same kind and source), `take_statuses(kind, not_from:, from:)` (removes and returns them), `status?(kind, not_from:, from:)`, `expire_statuses!(source:, ends:)` and `shorten_statuses!(source:)` (called by `Encounter#start_turn`/`#end_turn`, see Statuses) |
-| what it can do | `feature_book`; `action_options`: this turn's `ActionOption`s, in a fixed order (a seed's pick depends on it) — the Attack action, each unlocked action feature with a use left (a known maneuver included), each spell with an `effect_payload` that is a cantrip or has a slot of its level left (moved from the simulator in phase 3.5); `action_surge_option`: Action Surge as an option when unlocked with a use left, for the policy's gambit action and the executor's random surge |
+| what it can do | `feature_book`; `action_options`: this turn's `ActionOption`s, in a fixed order (a seed's pick depends on it) — the sheet's `attack_options` (a character's one Attack action, a monster's one per weapon), each unlocked action feature with a use left (a known maneuver included), each spell with an `effect_payload` that is a cantrip or has a slot of its level left (moved from the simulator in phase 3.5); `action_surge_option`: Action Surge as an option when unlocked with a use left, for the policy's gambit action and the executor's random surge |
 
 Everything else it reads from the sheet through one explicit `delegate` list,
-the contract a future Monster has to meet: `id`, `name`, `level`,
+the contract `PlayerCharacter` and [Monster](/models/monster.md) meet (a Monster
+only what its attacks need: no `weapon_attack_bonus`, `weapon_damage_modifier`
+or spell numbers): `id`, `name`, `level`,
 `max_hit_points`, `initiative`, `armor_class`, `damage_dice`, `damage_type`,
 `attacks_per_action`, `weapon_attack_bonus`, `weapon_damage_modifier`,
 `critical_hit_threshold`, `proficiency_bonus`, `spellcasting_feature`,
 `spell_save_dc`, `spell_attack_bonus`, `spells`, `gambits`,
-`passive_effect_payloads`, `defenses` (a `Combatant::Defenses`) and the
+`passive_effect_payloads`, `defenses` (a `Combatant::Defenses`), `attack_options` and the
 six `*_modifier`s. Participants compare by identity, so a party lookup no longer
 compares records by id. Building one rolls any dice of a `uses_formula`, which is
 why they are built in party order inside the seeded block. Same RNG draws and
@@ -378,8 +384,8 @@ level (`PlayerCharacter#effect_payloads`; the vocabulary is
 name: renamed, every seed replays its golden file (phase 5.2). The book delegates to the character's cached lookups;
 its only state is the known-maneuver ids, read on the first maneuver it is asked
 about. No queries or RNG draws were added (golden files and query ceiling
-unchanged). It takes a `PlayerCharacter`; another kind of combatant gets its
-own way of building one when it arrives.
+unchanged). It takes any sheet: a [Monster](/models/monster.md), which has no
+unlocks, gets an empty one.
 
 # Lookup caching
 

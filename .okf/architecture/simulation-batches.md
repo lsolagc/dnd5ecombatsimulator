@@ -37,7 +37,7 @@ between two sides of `PlayerCharacter`s and aggregates the results.[^batch-model
 
 - **`SimulationBatch`**: `party_one_ids` / `party_two_ids` (Postgres bigint
   arrays of **Combatant ids**, `character.combatant.id`, never the sheet's:
-  a `PlayerCharacter` and a future Monster can share an id; since phase 5.1,
+  a `PlayerCharacter` and a Monster can share an id; since phase 5.1,
   2026-10-31; "Lado A" / "Lado B" in the UI), `requested_count` (1..1000),
   optional `seed`, `status` (`pending → running → completed | cancelled |
   failed`) and `error_message`. Validation: both sides non-empty, no

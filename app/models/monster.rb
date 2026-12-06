@@ -12,8 +12,9 @@ class Monster < ApplicationRecord
   behave_as_combatant
   delegate_ability_scores_to :combatant
   accepts_nested_attributes_for :combatant
+  delegate :proficiency_bonus, to: :combatant
 
-  # In a fixed order: the simulator's random picks will follow it.
+  # In a fixed order: the simulator's random picks follow it.
   has_many :monster_features, -> { order(:id) }, dependent: :destroy
 
   validates :name, presence: true, uniqueness: true
@@ -24,5 +25,22 @@ class Monster < ApplicationRecord
 
   def initialize_combatant
     self.combatant = Combatant.new(combatable: self)
+  end
+
+  # What a fight reads of its sheet (Combat::Participant, Combat::FeatureBook): .okf/models/monster.md (In combat)
+  def level = 1
+  def attacks_per_action = 1
+  def critical_hit_threshold = 20
+  def spellcasting_feature = nil
+  def spells = []
+  def spell_slots = {}
+  def gambits = []
+  def feature_unlocks = []
+  def effect_payloads = {}
+  def passive_effect_payloads(trigger:) = []
+
+  # One per weapon of the stat block, in monster_features' order.
+  def attack_options
+    monster_features.select(&:weapon_attack?).map { |weapon| Combat::ActionOption.new(type: :attack, weapon:) }
   end
 end

@@ -21,6 +21,17 @@ class MonsterFeatureTest < ActiveSupport::TestCase
     assert_equal [ "can't be blank" ], errors_for(nil)
   end
 
+  test "an attack, with a weapon or a spell, declares its attack_bonus" do
+    %w[ weapon spell ].each do |attack|
+      payload = { kind: "damage", attack:, roll: "1d4 + 2", target: "enemy" }
+
+      assert_equal [ "is missing attack_bonus" ], errors_for(payload)
+      assert_equal [ "is missing attack_bonus" ], errors_for(payload.deep_stringify_keys)
+      assert_empty errors_for(payload.merge(attack_bonus: 0))
+    end
+    assert_empty errors_for({ kind: "damage", roll: "1d4", target: "enemy" })
+  end
+
   test "a name and a slug unique within its monster" do
     payload = { kind: "damage", roll: "1d4", target: "enemy" }
     @monster.monster_features.create!(name: "Adaga", slug: "dagger", effect_payload: payload)

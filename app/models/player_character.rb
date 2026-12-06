@@ -150,6 +150,11 @@ class PlayerCharacter < ApplicationRecord
     class_progression&.attacks_per_action || 1
   end
 
+  # The Attack action, with the sheet's one weapon (Combat::EffectResolver).
+  def attack_options
+    [ Combat::ActionOption.new(type: :attack) ]
+  end
+
   def spellcasting_feature
     cached(:spellcasting_feature, [ player_class_id, martial_archetype_id, fighting_style_id ]) do
       feature = player_class.class_features.find_by(grants_spellcasting: true)

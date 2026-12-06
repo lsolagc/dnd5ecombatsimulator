@@ -119,6 +119,9 @@ class CombatRegressionTest < ActiveSupport::TestCase
         "max_rounds_reached" => results.any? { |result| result[:outcome] == :max_rounds_reached },
         "Eldritch Strike disadvantage on a save" => eldritch_saves.positive?,
         "Eldritch Strike rider on a hit" => attacks.any? { |attack| attack.dig(:attack_roll, :hit) && attack[:riders].any? { |rider| rider[:statuses] == [ "disadvantage_on_next_save" ] } },
+        "goblin's scimitar" => attacks.any? { |attack| attack[:weapon_slug] == "scimitar" },
+        "goblin's shortbow" => attacks.any? { |attack| attack[:weapon_slug] == "shortbow" },
+        "hit by a monster's weapon" => attacks.any? { |attack| attack[:weapon_slug] && attack.dig(:attack_roll, :hit) },
         "damage halved by a resistance" => damage.any? { |rolled, taken, _| rolled >= 2 && taken == rolled / 2 },
         "damage blocked by an immunity" => damage.any? { |_, taken, _| taken.zero? },
         "damage doubled by a vulnerability" => damage.any? { |rolled, taken, _| taken == rolled * 2 }

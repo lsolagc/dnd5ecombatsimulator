@@ -4,7 +4,7 @@ module CombatRegression
   DIR = Rails.root.join("test/fixtures/files/combat_regression")
   SEEDS = (1..12).to_a
 
-  # Each spec is a seed character (distinct per composition), changed only as prepare! reads it; gambits in add_rule!'s shorthand.
+  # Each spec is a seed character or monster (distinct per composition), changed only as prepare! reads it; gambits in add_rule!'s shorthand.
   COMPOSITIONS = {
     # 1v1, random: Champion crits, Second Wind, Action Surge on the random path, maneuvers at random.
     "campeao-vs-mestre" => {
@@ -52,6 +52,12 @@ module CombatRegression
       max_rounds: 2,
       party_one: [ { name: "Mestre de Batalha" } ],
       party_two: [ { name: "Cavaleiro Arcano" } ]
+    },
+    # 1v1, random: a monster, its weapons from its features.
+    "campeao-vs-goblin" => {
+      max_rounds: 20,
+      party_one: [ { name: "Campeão" } ],
+      party_two: [ { name: "Goblin" } ]
     }
   }.freeze
 
@@ -70,7 +76,7 @@ module CombatRegression
   # Applies the composition's changes to the seed characters (load_seeds! must have run).
   def prepare!(composition)
     characters(composition).each do |spec|
-      character = PlayerCharacter.find_by!(name: spec[:name])
+      character = sheet(spec)
       character.update!(level: spec[:level]) if spec[:level]
       Array(spec[:spells]).each { |slug| character.player_character_spells.find_or_create_by!(spell: Spell.find_by!(slug:)) }
       if spec[:maneuvers]
@@ -102,7 +108,7 @@ module CombatRegression
   # One simulation on fresh records (HP, spell slots and caches start over).
   def simulate(composition, seed)
     party_one, party_two = composition.values_at(:party_one, :party_two).map do |party|
-      party.map { |spec| PlayerCharacter.find_by!(name: spec[:name]) }
+      party.map { |spec| sheet(spec) }
     end
     yield Combat::Simulator.new(party_one:, party_two:, seed:, max_rounds: composition[:max_rounds])
   end
@@ -164,6 +170,8 @@ module CombatRegression
     yield
     Process.clock_gettime(Process::CLOCK_MONOTONIC, :float_millisecond) - started
   end
+
+  def sheet(spec) = PlayerCharacter.find_by(name: spec[:name]) || Monster.find_by!(name: spec[:name])
 
   def characters(composition) = composition.values_at(:party_one, :party_two).flatten
 
