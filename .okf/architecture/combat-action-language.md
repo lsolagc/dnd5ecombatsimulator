@@ -33,7 +33,7 @@ weapon path apply resistances with the wrong damage type (see below).
 
 - **The Attack action is one `CombatAction`**, with its multiattack inside
   it: `Combat::ActionRunner.attack` makes up to `attacks_per_action`
-  attacks.[^action-runner-rb] Each attack asks for its own target, so an
+  attacks, or one per weapon of a [monster](/models/monster.md)'s multiattack.[^action-runner-rb] Each attack asks for its own target, so an
   attack that follows a kill goes to another enemy instead of being lost;
   the action ends early only when no target is left.[^attack-action-test]
 - **Target choice stays in the orchestrator.** Gambit rules, War Magic's

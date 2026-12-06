@@ -4,7 +4,7 @@ Cartão de um combatente em Novo experimento: identidade, campos ajustáveis com
 
 - O consumidor fornece o personagem (nome, classe · nível · HP máx.) ou o monstro (nome, “Monstro · CR 1/4 · HP máx. 7”), os valores da ficha e os valores do experimento.
 - Campos: HP inicial (1…máx., com “/máx.”), CA, Ataque, Dano (`NdM`), Tipo de dano. Valores em `mono`.
-- Monstro: Quantidade (1…20, padrão 1), HP inicial e CA, em 3 colunas (`sim-card__stats--monster`), e as defesas. No lugar dos gambits, “Armas” só para leitura (“Cimitarra +4, 1d6 + 2 cortante · Arco Curto …”). Sem Ataque, Dano nem Tipo de dano.
+- Monstro: Quantidade (1…20, padrão 1), HP inicial e CA, em 3 colunas (`sim-card__stats--monster`), e as defesas. No lugar dos gambits, “Armas” só para leitura (“Cimitarra +4, 1d6 + 2 cortante · Arco Curto …”), ou, para quem tem ataque múltiplo, “Ataque múltiplo: Mordida +3, 1d4 + 1 perfurante + Lança …”, só com o que ele usa. Sem Ataque, Dano nem Tipo de dano.
 - A Quantidade não é valor da ficha: não conta em “N ajustes” e “Restaurar ficha” não mexe nela.
 - Campo diferente da ficha: `is-edited` — rótulo em `primary-text-emphasis` com “ •”, borda `primary`. O cabeçalho mostra a pílula “N ajustes” e “Restaurar ficha”.
 - Defesas num `details` com resumo (“nenhuma”, “R fogo · I veneno”) que abre os `DefenseChip`s.

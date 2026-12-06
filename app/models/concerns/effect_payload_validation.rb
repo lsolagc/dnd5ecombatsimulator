@@ -11,9 +11,11 @@ module EffectPayloadValidation
   private
 
     def effect_payload_fits_its_kind
+      return errors.add(:effect_payload, "must be an object") unless effect_payload.is_a?(Hash)
+
       payload = effect_payload.deep_stringify_keys
       spec = ClassFeatureUnlock::EFFECT_KINDS[payload["kind"]]
-      return errors.add(:effect_payload, "has an unknown kind: #{payload['kind'].inspect}") if spec.nil?
+      return errors.add(:effect_payload, "has an unknown kind: #{payload['kind'].inspect}") if spec.nil? || spec.fetch(:only, self.class.name) != self.class.name
 
       field_problems(payload.except("kind"), spec[:required], spec.fetch(:optional, {})).each { errors.add(:effect_payload, it) }
     end

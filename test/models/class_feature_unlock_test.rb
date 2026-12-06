@@ -48,6 +48,7 @@ class ClassFeatureUnlockTest < ActiveSupport::TestCase
     assert_empty error_for.({ kind: "extra_action" })
     assert_equal [ "has an unknown kind: \"teleport\"" ], error_for.({ kind: "teleport" })
     assert_equal [ "has an unknown kind: nil" ], error_for.({ roll: "1d6" })
+    assert_equal [ "has an unknown kind: \"multiattack\"" ], error_for.({ kind: "multiattack", attacks: %w[ bite ] }), "a monster's only"
     eldritch_strike = { kind: "rider", event: "weapon_hit", applies: "disadvantage_on_next_save", against: "own_spells", ends: "source_next_turn_end" }
     assert_empty error_for.(eldritch_strike)
     assert_equal [ "is missing against" ], error_for.(eldritch_strike.except(:against))

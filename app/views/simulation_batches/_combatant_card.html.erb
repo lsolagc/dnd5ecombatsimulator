@@ -80,9 +80,10 @@
   </details>
 
   <% if monster %>
+    <% attacks = sheet.attack_options.map(&:weapons) %>
     <p class="sim-card__weapons">
-      <span class="sim-card__defenses-title">Armas</span>
-      <span class="text-body-secondary"><%= sheet.attack_options.map { |option| weapon_line(option.weapon) }.join(" · ").presence || "nenhuma" %></span>
+      <span class="sim-card__defenses-title"><%= attacks.any?(&:many?) ? "Ataque múltiplo:" : "Armas" %></span>
+      <span class="text-body-secondary"><%= attacks.map { |weapons| weapons_line(weapons) }.join(" · ").presence || "nenhuma" %></span>
     </p>
   <% else %>
     <%# The live rules: the batch copies them when it is created. Short summary, so only enabled rules. %>

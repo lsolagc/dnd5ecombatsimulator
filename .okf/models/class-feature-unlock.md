@@ -77,7 +77,7 @@ lives in the concern `EffectPayloadValidation`
 (`app/models/concerns/effect_payload_validation.rb`), included by
 `ClassFeatureUnlock`, [Spell](/models/spell.md) and `MonsterFeature`
 ([Monster](/models/monster.md)), so all check the same table
-(it stays here, as `ClassFeatureUnlock::EFFECT_KINDS`).[^concern-rb] Each field
+(it stays here, as `ClassFeatureUnlock::EFFECT_KINDS`; a kind's `only` names the one model that takes it). A payload that is not an object is refused ("must be an object").[^concern-rb] Each field
 names the values it accepts (`EffectPayloadValidation#value_problems`): `nil` any
 value, an array one of its items, a class an instance of it, a range an integer
 inside it (`count`: `1..`, `save.dc`: `1..30`), `[ range, word, ... ]` an integer
@@ -99,6 +99,7 @@ never by its name (phase 5.2 of the DDD refactor).[^unlock-rb]
 | `rider` | `event` (`weapon_hit`), `applies` (`disadvantage_on_next_save` only, the one `Combat::Status::KINDS` kind the engine applies on a hit; another would validate and do nothing), `against` (`own_spells`), `ends` (when the status ends, from `Combat::Status::ENDS`; Eldritch Strike: `source_next_turn_end`) | — | Eldritch Strike: `FeatureBook#rider` |
 | `reroll` | `roll` (`saving_throw`), `when` (`failed`) | — | Indomitable: `FeatureBook#rerolls`, `Participant#rerolls_for`, every save in `EffectExecutor#apply_save`; uses in `uses` (since 2026-11-02; was `reroll_save`, features only, see [indomitable-spell-saves-impact.md](/architecture/indomitable-spell-saves-impact.md)) |
 | `resource_pool` | — | — | Combat Superiority: `PlayerCharacter#combat_superiority`, `PlayerCharacterManeuver`; maneuvers with its `resource_name` spend its uses |
+| `multiattack` | `attacks` (an array: the slugs of the monster's own weapons, in order, checked by `MonsterFeature`) | — | a [monster](/models/monster.md)'s turn: `Monster#attack_options`. `only: "MonsterFeature"` in the table: an unlock or a spell refuses it as an unknown kind (it would validate and do nothing) |
 
 No feature declares a `modifier` of `attack_bonus` or `armor_class`: the
 sheet holds the final to-hit bonus and AC ([PlayerCharacter](/models/player-character.md)),
@@ -108,7 +109,7 @@ engine still adds such a passive if one is declared.
 
 Only `heal` and `damage` without a `trigger` are turn actions
 (`#action_payload_at`); only a payload with a `trigger` is a passive. The last
-five kinds take no `trigger`, so they are neither. The rider names its moment
+six kinds take no `trigger`, so they are neither. The rider names its moment
 `event`, not `on`: YAML 1.1 reads a bare `on` as `true`.
 
 **Persisted vs. executed** — the model defines *what* a feature is;

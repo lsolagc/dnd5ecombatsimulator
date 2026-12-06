@@ -142,8 +142,8 @@ recording them draws nothing extra. Turn results carry no human-readable
 
 1. **Attack** is always available (but to a monster with no weapon): a `Combat::CombatAction(source_type:
    :attack)` with the sheet's one weapon or, for a [monster](/models/monster.md),
-   one option per weapon of its stat block, run by `Combat::ActionRunner.attack`, which makes
-   `attacks_per_action` weapon attacks (War Magic's bonus: exactly one) and asks the turn executor for
+   its multiattack or else one option per weapon of its stat block, run by `Combat::ActionRunner.attack`, which makes
+   `attacks_per_action` weapon attacks (War Magic's bonus: exactly one; a monster's: one per weapon of the option) and asks the turn executor for
    each attack's target (a random living enemy, the gambit's target, or War
    Magic's focus), so an attack after a kill goes to someone else. See
    [combat-action-language.md](/architecture/combat-action-language.md).
@@ -214,8 +214,9 @@ a War Magic bonus, and a plain attack never grants a bonus attack.
 **Turn objects.** Each offered action is a `Combat::ActionOption` (an immutable
 `Data`: `type`, one of `:attack`, `:class_feature` (a maneuver included),
 `:cast_spell` and `:action_surge` (offered only to the gambit policy, from
-`Participant#action_surge_option`); `weapon`, the `MonsterFeature` a monster's
-`:attack` uses (nil for a character's), which travels to the resolver in the
+`Participant#action_surge_option`); `weapons`, the `MonsterFeature`s a monster's
+`:attack` uses, one per attack in order (one weapon is a list of one, a multiattack
+the whole list; nil for a character's), which travel to the resolver in the
 `CombatAction`'s `context`; `class_feature` for `:class_feature` and
 `:action_surge`; `spell` for `:cast_spell`; `payload`, the feature's action
 payload at the actor's level or the spell's `effect_payload`;
@@ -356,7 +357,7 @@ owns what changes during the fight, and nothing writes the sheet:
 | rerolls | `rerolls_for(:saving_throw)`: `FeatureBook#rerolls` with a use left; `spend_rerolls!(saving_throw)`: a use of each reroll the save used. Both called only by `EffectExecutor#apply_save` (see [combat-effect-pipeline.md](/architecture/combat-effect-pipeline.md)), so a feature, a spell or a maneuver with a save reroll alike; the turn executor decides nothing about rerolls |
 | turn passives | `apply_turn_passives!(trigger:)` (see [passive-effect-triggers.md](/architecture/passive-effect-triggers.md)) |
 | statuses it carries | `statuses`, `add_status(status)` (renews one of the same kind and source), `take_statuses(kind, not_from:, from:)` (removes and returns them), `status?(kind, not_from:, from:)`, `expire_statuses!(source:, ends:)` and `shorten_statuses!(source:)` (called by `Encounter#start_turn`/`#end_turn`, see Statuses) |
-| what it can do | `feature_book`; `action_options`: this turn's `ActionOption`s, in a fixed order (a seed's pick depends on it) — the sheet's `attack_options` (a character's one Attack action, a monster's one per weapon), each unlocked action feature with a use left (a known maneuver included), each spell with an `effect_payload` that is a cantrip or has a slot of its level left (moved from the simulator in phase 3.5); `action_surge_option`: Action Surge as an option when unlocked with a use left, for the policy's gambit action and the executor's random surge |
+| what it can do | `feature_book`; `action_options`: this turn's `ActionOption`s, in a fixed order (a seed's pick depends on it) — the sheet's `attack_options` (a character's one Attack action, a monster's multiattack or one per weapon), each unlocked action feature with a use left (a known maneuver included), each spell with an `effect_payload` that is a cantrip or has a slot of its level left (moved from the simulator in phase 3.5); `action_surge_option`: Action Surge as an option when unlocked with a use left, for the policy's gambit action and the executor's random surge |
 
 **Copies.** A sheet listed more than once in the fight (a batch's "4 goblins") is
 one participant per time, each with its own state; the simulator numbers them

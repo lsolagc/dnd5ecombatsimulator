@@ -36,7 +36,7 @@ module Combat
     def run(actor:, option:, round:, turn:)
       case option.type
       when :attack
-        attack(actor:, round:, turn:, weapon: option.weapon, gambit: option.gambit)
+        attack(actor:, round:, turn:, weapons: option.weapons, gambit: option.gambit)
       when :class_feature
         if option.maneuver?
           attack(actor:, round:, turn:, maneuver: option, gambit: option.gambit)
@@ -133,9 +133,9 @@ module Combat
         record(actor:, round:, turn:, action: { type: :idle }, gambit: IDLE_GAMBIT)
       end
 
-      # weapon: a monster's (a MonsterFeature), nil for the sheet's; maneuver: a maneuver option, rider on the first hit; gambit, focus (War Magic) or neither (random) aims each attack.
+      # weapons: a monster's (MonsterFeatures, one per attack), nil for the sheet's; maneuver: a maneuver option, rider on the first hit; gambit, focus (War Magic) or neither (random) aims each attack.
       # Target and rider rules: .okf/architecture/combat-simulator.md (Turn resolution, Gambits)
-      def attack(actor:, round:, turn:, weapon: nil, maneuver: nil, gambit: nil, focus: nil, attacks: actor.attacks_per_action)
+      def attack(actor:, round:, turn:, weapons: nil, maneuver: nil, gambit: nil, focus: nil, attacks: actor.attacks_per_action)
         enemy_party = @encounter.enemies_of(actor)
         entries = []
         pending_maneuver = maneuver
@@ -149,8 +149,7 @@ module Combat
             @encounter.alive(enemy_party).sample(random: @rng)
           end
         end
-        action = CombatAction.new(source_type: :attack, source_id: nil, actor:, context: { weapon: })
-        weapon_log = weapon ? { weapon_slug: weapon.slug, weapon_name: weapon.name } : {}
+        action = CombatAction.new(source_type: :attack, source_id: nil, actor:, context: { weapons: })
 
         # Others' next_attack_advantage marks: .okf/architecture/combat-simulator.md (Statuses)
         advantage_against = ->(target) { target.take_statuses("next_attack_advantage", not_from: actor).any? }
@@ -168,6 +167,8 @@ module Combat
             end
           end
 
+          weapon = weapons&.fetch(entries.size)
+          weapon_log = weapon ? { weapon_slug: weapon.slug, weapon_name: weapon.name } : {}
           # Logged like any effect, minus kind and applied: .okf/architecture/combat-simulator.md (Turn resolution)
           effect = TurnRecord.serialize_results([ result ]).first.except(:kind, :applied)
           entries << { kind: :attack, target_id: target.id, target_name: target.name, **weapon_log, advantage:, riders: riders.map(&:to_h), **effect }

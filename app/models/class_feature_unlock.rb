@@ -42,7 +42,9 @@ class ClassFeatureUnlock < ApplicationRecord
     # Reroll a +roll+ (Indomitable: a saving_throw) +when+ it failed, one die of an advantage/disadvantage pair; its uses are the unlock's.
     "reroll" => { required: { "roll" => %w[saving_throw], "when" => %w[failed] } },
     # The pool whose uses every feature with the same resource_name spends (Combat Superiority's superiority dice).
-    "resource_pool" => { required: {} }
+    "resource_pool" => { required: {} },
+    # Every attack of a monster's turn, its weapons' slugs in order; only: the one model that takes this kind.
+    "multiattack" => { required: { "attacks" => Array }, only: "MonsterFeature" }
   }.freeze
 
   belongs_to :class_feature

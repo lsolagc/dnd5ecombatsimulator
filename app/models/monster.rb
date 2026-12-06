@@ -39,8 +39,10 @@ class Monster < ApplicationRecord
   def effect_payloads = {}
   def passive_effect_payloads(trigger:) = []
 
-  # One per weapon of the stat block, in monster_features' order.
+  # Its multiattack, else one per weapon, in monster_features' order; a multiattack of a weapon it lost raises KeyError.
   def attack_options
-    monster_features.select(&:weapon_attack?).map { |weapon| Combat::ActionOption.new(type: :attack, weapon:) }
+    weapons = monster_features.select(&:weapon_attack?)
+    multiattacks = monster_features.select(&:multiattack?).map { weapons.index_by(&:slug).fetch_values(*it.effect_payload["attacks"]) }
+    (multiattacks.presence || weapons.map { [ it ] }).map { |attacks| Combat::ActionOption.new(type: :attack, weapons: attacks) }
   end
 end

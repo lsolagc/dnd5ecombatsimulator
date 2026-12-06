@@ -1,0 +1,30 @@
+# Sahuagin, SRD 5.1 (regras de 2014). Formato: db/seeds/templates/monster.yml. Fora: .okf/models/monster.md (Seed)
+name: Sahuagin
+challenge_rating: 0.5
+size: medium
+creature_type: humanoid
+combatant:
+  armor_class: 12
+  max_hit_points: 22
+  speed: 30
+  proficiency_bonus: 2
+  strength: 13
+  dexterity: 11
+  constitution: 12
+  intelligence: 12
+  wisdom: 13
+  charisma: 9
+features:
+  - name: Mordida
+    slug: bite
+    effect_payload: { kind: damage, attack: weapon, attack_bonus: 3, roll: "1d4 + 1", damage_type: piercing, target: enemy }
+  - name: Garras
+    slug: claws
+    effect_payload: { kind: damage, attack: weapon, attack_bonus: 3, roll: "1d4 + 1", damage_type: slashing, target: enemy }
+  # Com duas mãos.
+  - name: Lança
+    slug: spear
+    effect_payload: { kind: damage, attack: weapon, attack_bonus: 3, roll: "1d8 + 1", damage_type: piercing, target: enemy }
+  - name: Ataque Múltiplo
+    slug: multiattack
+    effect_payload: { kind: multiattack, attacks: [bite, spear] }

@@ -70,18 +70,19 @@ action = Combat::CombatAction.new(
 `source_type` is `:class_feature`, `:spell` or `:attack`; `source_id` the
 `ClassFeature`'s or `Spell`'s id (nil for `:attack`); `actor` the participant
 acting; `targets` an array (`Array(targets)`; empty for a self-targeted
-effect); `context` a hash: an `:attack`'s `weapon`, the `MonsterFeature` of a
-monster's attack (nil or absent for a character's).
+effect); `context` a hash: an `:attack`'s `weapons`, the `MonsterFeature` of each
+of a monster's attacks in order (nil or absent for a character's).
 
 **The Attack action — `source_type: :attack`.** `source_id` is nil: the
 `EffectResolver` derives the payload from the actor's equipped weapon —
 `kind: damage`, `roll: "<damage_dice> ± weapon_damage_modifier"`, the weapon's
 `damage_type`, `target: enemy`, `attack: weapon` — and raises `ArgumentError`
 on a malformed die instead of letting `RollExpression` read it as a variable
-worth 0. With a `context[:weapon]` ([monster](/models/monster.md)) the payload is
-that feature's `effect_payload` as it is, nothing of the sheet added. `Combat::ActionRunner.attack(action:, next_target:,
-advantage_against:, attacks:)` asks for `attacks` weapon attacks (at
-least one), by default `attacks_per_action` (Extra Attack; War Magic's bonus asks for 1), each
+worth 0. With `context[:weapons]` ([monster](/models/monster.md)) it resolves one effect per
+weapon, each feature's `effect_payload` as it is, nothing of the sheet added (one
+weapon is a list of one, a multiattack the whole list). `Combat::ActionRunner.attack(action:, next_target:,
+advantage_against:, attacks:)` makes the action's effects, in order, `attacks` times over (at
+least once; a character has one effect, a monster `attacks_per_action` 1), by default `attacks_per_action` (Extra Attack; War Magic's bonus asks for 1), each
 with advantage when `advantage_against.(target)` says so; it returns every
 `[target, result, advantage]` made. Before each one it calls `next_target`, so an attack that follows a
 kill goes to another target and `nil` ends the action; the caller's block sees

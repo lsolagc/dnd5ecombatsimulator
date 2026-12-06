@@ -1,6 +1,6 @@
 ---
 environment:
-  recorded_at: '2026-12-06T20:59:43Z'
+  recorded_at: '2026-12-06T22:55:38Z'
   runs: 40
   seeds: 12
   host: Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
@@ -12,30 +12,34 @@ environment:
   postgres: 16.15 (Debian 16.15-1.pgdg13+2)
 compositions:
   campeao-vs-mestre:
-    ms_per_sim: 36.04
-    relative: 1.019
+    ms_per_sim: 33.13
+    relative: 0.947
     queries_per_sim: 29
   mestre-cavaleiro-vs-campeao-gambits:
-    ms_per_sim: 54.85
-    relative: 1.573
+    ms_per_sim: 49.61
+    relative: 1.469
     queries_per_sim: 43
   cavaleiro-vs-campeao:
-    ms_per_sim: 37.96
-    relative: 1.074
-    queries_per_sim: 26
+    ms_per_sim: 33.16
+    relative: 0.971
+    queries_per_sim: 27
   campeao-cavaleiro-vs-mestre:
-    ms_per_sim: 52.49
-    relative: 1.478
+    ms_per_sim: 46.62
+    relative: 1.356
     queries_per_sim: 41
   defesas:
-    ms_per_sim: 65.2
-    relative: 1.881
+    ms_per_sim: 59.2
+    relative: 1.709
     queries_per_sim: 46
   mestre-vs-cavaleiro-curto:
-    ms_per_sim: 31.13
-    relative: 0.869
+    ms_per_sim: 28.77
+    relative: 0.817
     queries_per_sim: 28
   campeao-vs-goblin:
-    ms_per_sim: 14.93
-    relative: 0.422
+    ms_per_sim: 13.03
+    relative: 0.383
+    queries_per_sim: 13
+  campeao-vs-sahuagin:
+    ms_per_sim: 15.53
+    relative: 0.453
     queries_per_sim: 13

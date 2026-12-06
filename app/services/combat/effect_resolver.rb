@@ -25,8 +25,8 @@ module Combat
     private
 
       def resolve_attack
-        weapon = @action.context[:weapon]
-        return [ EffectInstance.from_payload(weapon.effect_payload) ] if weapon
+        weapons = @action.context[:weapons]
+        return weapons.map { |weapon| EffectInstance.from_payload(weapon.effect_payload) } if weapons
 
         actor = @action.actor
         modifier = actor.weapon_damage_modifier

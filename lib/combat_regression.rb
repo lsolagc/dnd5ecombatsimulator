@@ -58,6 +58,12 @@ module CombatRegression
       max_rounds: 20,
       party_one: [ { name: "Campeão" } ],
       party_two: [ { name: "Goblin" } ]
+    },
+    # 1v1, random: a monster's multiattack.
+    "campeao-vs-sahuagin" => {
+      max_rounds: 20,
+      party_one: [ { name: "Campeão" } ],
+      party_two: [ { name: "Sahuagin" } ]
     }
   }.freeze
 

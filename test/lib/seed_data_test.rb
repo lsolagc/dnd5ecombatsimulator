@@ -42,6 +42,26 @@ class SeedDataTest < ActiveSupport::TestCase
     assert goblin.monster_features.all?(&:valid?)
   end
 
+  test "loads the sahuagin with the SRD 5.1 stat block, its multiattack the bite and the spear" do
+    SeedData.load_all
+
+    sahuagin = Monster.find_by!(name: "Sahuagin")
+    assert_equal [ 0.5, "medium", "humanoid" ], [ sahuagin.challenge_rating, sahuagin.size, sahuagin.creature_type ]
+    stats = sahuagin.combatant.slice(*%w[ armor_class max_hit_points speed proficiency_bonus ], *AbilityScores::ABILITY_SCORE_COLUMNS)
+    assert_equal({ "armor_class" => 12, "max_hit_points" => 22, "speed" => 30, "proficiency_bonus" => 2, "strength" => 13, "dexterity" => 11,
+                   "constitution" => 12, "intelligence" => 12, "wisdom" => 13, "charisma" => 9 }, stats)
+    assert_empty sahuagin.defenses.to_h
+
+    weapon = ->(roll, damage_type) { { "kind" => "damage", "attack" => "weapon", "attack_bonus" => 3, "roll" => roll, "damage_type" => damage_type, "target" => "enemy" } }
+    assert_equal [
+      [ "Mordida", "bite", weapon.("1d4 + 1", "piercing") ],
+      [ "Garras", "claws", weapon.("1d4 + 1", "slashing") ],
+      [ "Lança", "spear", weapon.("1d8 + 1", "piercing") ],
+      [ "Ataque Múltiplo", "multiattack", { "kind" => "multiattack", "attacks" => %w[ bite spear ] } ]
+    ], sahuagin.monster_features.map { [ it.name, it.slug, it.effect_payload ] }
+    assert sahuagin.monster_features.all?(&:valid?)
+  end
+
   test "a monster is created once; its features are updated in place" do
     SeedData.load_all
     goblin = Monster.find_by!(name: "Goblin")

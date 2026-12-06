@@ -1,7 +1,7 @@
 require "test_helper"
 require "minitest/mock"
 
-# A Monster in a fight (the seeded Goblin): .okf/models/monster.md (In combat)
+# A Monster in a fight (the seeded Goblin and Sahuagin): .okf/models/monster.md (In combat)
 class Combat::MonsterCombatTest < ActiveSupport::TestCase
   ATTACK = Combat::ActionOption.new(type: :attack)
 
@@ -28,7 +28,7 @@ class Combat::MonsterCombatTest < ActiveSupport::TestCase
 
     options = Combat::Participant.new(@goblin.reload).action_options
 
-    assert_equal [ [ :attack, "Cimitarra" ], [ :attack, "Arco Curto" ] ], options.map { |option| [ option.type, option.weapon.name ] }
+    assert_equal [ [ :attack, "Cimitarra" ], [ :attack, "Arco Curto" ] ], options.map { |option| [ option.type, option.weapons.sole.name ] }
   end
 
   test "at random it uses either weapon, against a living enemy" do
@@ -119,6 +119,90 @@ class Combat::MonsterCombatTest < ActiveSupport::TestCase
     assert_equal [ :damage, attack[:hp_after], rider[:hp_before] - rider[:amount] ], rider.values_at(:kind, :hp_before, :hp_after)
   end
 
+  test "the sahuagin's only option is its multiattack, the bite and then the spear" do
+    option = Combat::Participant.new(sahuagin).action_options.sole
+
+    assert_equal [ :attack, %w[ bite spear ] ], [ option.type, option.weapons.map(&:slug) ]
+  end
+
+  test "every turn of a sahuagin, in any fight, is one entry with the bite and then the spear, or the bite alone once it ends the fight" do
+    SeedData.load_all
+    alone = 0
+    [ [ "Campeão" ], [ "Campeão", "Mestre de Batalha" ] ].product((1..15).to_a).each do |names, seed|
+      fight = -> { Combat::Simulator.new(party_one: names.map { PlayerCharacter.find_by!(name: it) }, party_two: [ sahuagin ] * 3, seed:).call }
+      result = fight.call
+      assert_equal result, fight.call, "seed #{seed}"
+
+      turns = result[:round_log].flat_map { |round| round[:turns].map { |turn| [ round[:round], turn ] } }
+      turns.select { |_, turn| turn[:actor_party] == :party_two }.each do |round, turn|
+        assert_equal [ { type: :attack }, "aleatório", 1 ], [ turn[:action], turn[:gambit], turns.count { |r, other| r == round && other[:actor_id] == turn[:actor_id] } ]
+        weapons = turn[:results].pluck(:weapon_slug)
+        next assert_equal(%w[ bite spear ], weapons) if weapons.size > 1
+
+        alone += 1
+        assert_equal [ %w[ bite ], turn, :party_two ], [ weapons, turns.last.last, result[:winning_party] ]
+        assert_equal 0, turn[:results].sole[:hp_after]
+      end
+    end
+    assert_operator alone, :positive?
+  end
+
+  test "each attack of the multiattack picks its own living target: the spear goes to whoever the bite left standing" do
+    enemies = [ player_characters(:aragorn), player_characters(:merlin) ]
+    targets = lambda do |seed, hit_points|
+      encounter = build_encounter(party_one: [ sahuagin ], party_two: enemies, hit_points: enemies.to_h { [ it.combatant.id, hit_points ] })
+      executor = build_turn_executor(encounter, rng: Random.new(seed))
+      with_d20(19, 19) { executor.take_turn(encounter.party_one.sole, round: 1, turn: 1) }.sole.results.pluck(:target_name)
+    end
+
+    assert_equal %w[ Aragorn Merlin ].product(%w[ Aragorn Merlin ]).to_set, (1..20).map { targets.(it, 1000) }.to_set
+    assert_equal [ %w[ Aragorn Merlin ], %w[ Merlin Aragorn ] ], (1..20).map { targets.(it, 1) }.uniq.sort
+  end
+
+  test "each attack of the multiattack rolls d20 + 3 and its own weapon's damage, a critical hit doubling that attack's dice only" do
+    { [ 12, 19 ] => [ [ "1d4" ], [ "1d8" ] ], [ 20, 12 ] => [ [ "2d4" ], [ "1d8" ] ], [ 12, 20 ] => [ [ "1d4" ], [ "2d8" ] ] }.each do |naturals, dice|
+      attacks = sahuagin_attacks(*naturals)
+
+      assert_equal %w[ bite spear ], attacks.pluck(:weapon_slug)
+      assert_equal naturals.map { { natural: it, total: it + 3, armor_class: 15, hit: true, crit: it == 20 } }, attacks.pluck(:attack_roll)
+      assert_equal dice, attacks.map { it.dig(:roll_outcome, :dice) }
+      attacks.each do |attack|
+        assert_equal attack.dig(:roll_outcome, :rolls).sum + 1, attack[:amount]
+        assert_equal attack[:amount], attack[:hp_before] - attack[:hp_after]
+      end
+    end
+    assert_equal [ [ false, 0 ], [ true, true ] ], sahuagin_attacks(11, 12).then { |bite, spear| [ [ bite.dig(:attack_roll, :hit), bite[:amount] ], [ spear.dig(:attack_roll, :hit), spear[:amount].positive? ] ] }
+  end
+
+  test "each attack of the multiattack has its own weapon's damage type and reads like any monster's in the log" do
+    sahuagin.monster_features.find_by!(slug: "bite").then { it.update!(effect_payload: it.effect_payload.merge("damage_type" => "fire")) }
+    player_characters(:aragorn).combatant.update!(defenses: { "piercing" => "I" })
+    bite, spear = attacks = sahuagin_attacks(15, 15)
+
+    assert_equal [ bite[:amount], 0 ], attacks.map { it[:hp_before] - it[:hp_after] }
+    assert_equal [ [ "bite", "Mordida" ], [ "spear", "Lança" ] ], attacks.map { it.values_at(:weapon_slug, :weapon_name) }
+    assert_equal [ %i[ kind target_id target_name weapon_slug weapon_name advantage riders amount hp_before hp_after roll_outcome attack_roll ] ], attacks.map(&:keys).uniq
+    assert_operator spear[:amount], :positive?
+  end
+
+  test "a multiattack's turns load its features once, and one of a weapon the monster lost fails out loud" do
+    encounter, executor = fight(sahuagin, player_characters(:aragorn))
+    turn = -> { executor.take_turn(encounter.party_one.sole, round: 1, turn: 1) }
+    turn.call
+    assert_equal 0, CombatRegression.count_queries { 5.times { turn.call } }
+
+    MonsterFeature.where(slug: "spear").delete_all
+    error = assert_raises(KeyError) { Combat::Simulator.new(party_one: [ player_characters(:aragorn) ], party_two: [ sahuagin ], seed: 1, hit_points: { sahuagin.combatant.id => 1000 }).call }
+    assert_match(/spear/, error.message)
+  end
+
+  test "a multiattack may repeat a weapon" do
+    sahuagin.monster_features.find_by!(slug: "multiattack").update!(effect_payload: { kind: "multiattack", attacks: %w[ claws bite claws ] })
+    encounter, executor = fight(sahuagin, player_characters(:aragorn))
+
+    assert_equal %w[ claws bite claws ], executor.take_turn(encounter.party_one.sole, round: 1, turn: 1).sole.results.pluck(:weapon_slug)
+  end
+
   # .okf/architecture/combat-simulator.md (Participant, copies)
   test "copies of a sheet are numbered in name and id, everywhere in the result; a sheet that fights once is not" do
     thorin, id = player_characters(:thorin), @goblin.combatant.id
@@ -191,8 +275,21 @@ class Combat::MonsterCombatTest < ActiveSupport::TestCase
       target.combatant.update!(armor_class: 15)
       encounter, executor = fight(@goblin, target)
       actor = participant_of(encounter, @goblin)
-      option = actor.action_options.find { |candidate| candidate.weapon.slug == slug }
+      option = actor.action_options.find { |candidate| candidate.weapons.sole.slug == slug }
       with_d20(natural) { executor.run(actor:, option:, round: 1, turn: 1) }.results.sole
+    end
+
+    # Fresh from the database.
+    def sahuagin
+      Monster.find_by(name: "Sahuagin") || SeedData.load_monster(SeedData::ROOT.join("monsters/sahuagin.yml")).then { Monster.find_by!(name: "Sahuagin") }
+    end
+
+    # A sahuagin's turn on an AC 15 target, as logged.
+    def sahuagin_attacks(*naturals)
+      target = player_characters(:aragorn)
+      target.combatant.update!(armor_class: 15)
+      encounter, executor = fight(sahuagin, target)
+      with_d20(*naturals) { executor.take_turn(encounter.party_one.sole, round: 1, turn: 1) }.sole.results
     end
 
     # Each Dice.d20 call takes the next natural.

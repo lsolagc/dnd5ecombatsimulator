@@ -1,7 +1,7 @@
 ---
 type: Model
 title: Monster
-description: A creature from an SRD 5.1 stat block (name, challenge rating, size, creature type), the second kind of Combatant, with its actions and traits as MonsterFeatures in the effect vocabulary; seeded (the Goblin); fights in Combat::Simulator with the stat block's weapons, and in experiments, up to 20 copies of it.
+description: A creature from an SRD 5.1 stat block (name, challenge rating, size, creature type), the second kind of Combatant, with its actions and traits as MonsterFeatures in the effect vocabulary; seeded (the Goblin and the Sahuagin); fights in Combat::Simulator with the stat block's weapons or multiattack, and in experiments, up to 20 copies of it.
 resource: app/models/monster.rb
 tags: [persistence, combat]
 generated:
@@ -50,26 +50,37 @@ they read of a sheet.[^monster-rb]
 | Reading | Monster's answer |
 |---|---|
 | `level` | 1 (a monster has no level) |
-| `attacks_per_action` | 1 (Multiattack is S1) |
+| `attacks_per_action` | 1 (a multiattack is a list of weapons, below) |
 | `critical_hit_threshold` | 20 |
 | `proficiency_bonus` | the Combatant's column |
 | `spellcasting_feature`, `spells`, `spell_slots` | nil, none, none |
 | `feature_unlocks`, `effect_payloads`, `passive_effect_payloads(trigger:)` | none: it has no class features, uses, rerolls or passives |
 | `gambits` | none, until S3: it always picks at random |
-| `attack_options` | one Attack option per weapon |
+| `attack_options` | its multiattack, else one Attack option per weapon |
 
 - **Turn options**: one `:attack` `Combat::ActionOption` per feature that is a
   weapon attack (`MonsterFeature#weapon_attack?`: `kind: damage` and `attack:
-  weapon`), in `monster_features`' order, the option's `weapon` being the
+  weapon`), in `monster_features`' order, the option's `weapons` being that one
   feature. Any other feature (Nimble Escape) is ignored. The Goblin picks the
   Cimitarra or the Arco Curto with equal odds, against a random living enemy;
   a monster with no weapon does nothing on its turn.
+- **Multiattack** (since S1): a monster with a `multiattack` feature
+  (`MonsterFeature#multiattack?`) has that one option instead, its `weapons` the
+  features its `attacks` name, in that order: it always uses it, never a weapon
+  alone. Each attack draws its own living target, as a character's Extra Attack
+  does, so one that follows a kill goes to whoever is left, and the turn ends when
+  no enemy is. The Sahuagin's is the Mordida, then the Lança; the Garras are on the
+  sheet and unused until S3 (gambits). A weapon the list names and the monster no
+  longer has raises `KeyError`, in the fight and on the experiment's screen: never
+  fewer attacks in silence. Several `multiattack` features would be one option
+  each, picked at random.
 - **To hit and damage** are the stat block's final values: the d20 adds the
   payload's `attack_bonus`, the damage is its `roll` and `damage_type`, and no
   ability modifier is added to either (a critical hit, natural 20 only, doubles
   the dice).
 - **Log**: each attack of a monster carries `weapon_slug` and `weapon_name`
-  after `target_name`; a character's attack has neither key.
+  after `target_name`; a character's attack has neither key. A multiattack is one
+  turn (`action: { type: :attack }`) with one entry of `results` per attack made.
 - The features are loaded once per sheet; a turn or an attack queries
   nothing.[^monster-combat-test]
 
@@ -78,7 +89,8 @@ they read of a sheet.[^monster-rb]
 The experiment's screen offers it apart from the characters, as "Goblin — CR 1/4"
 (the CR as a fraction). Its card sets a quantity (1 to 20 identical copies, on one
 side), the starting HP (1 to the stat block's), the AC and the defenses, for every
-copy and for that experiment only; its weapons are read-only. In the fight and the
+copy and for that experiment only; what it attacks with is read-only: "Armas", or
+"Ataque múltiplo:" and only the weapons in it. In the fight and the
 log the copies are "Goblin 1" (`"7-1"`), "Goblin 2"…; one alone is "Goblin", with
 the Integer combatant id.
 
@@ -109,19 +121,31 @@ random picks follow it.
   modifier in it. The Goblin's Cimitarra: `{ kind: damage, attack: weapon,
   attack_bonus: 4, roll: "1d6 + 2", damage_type: slashing, target: enemy }`.
   A `MonsterFeature` with `attack` and no `attack_bonus` is invalid ("is missing
-  attack_bonus"): there is no fallback to the ability scores.
+  attack_bonus"): there is no fallback to the ability scores. Only for a weapon
+  attack, `MonsterFeature` also requires `target: enemy`, a `roll` of one die term
+  and an optional number (`WEAPON_ROLL`: `"1d6"`, `"1d6 + 2"`, `"1d6 - 1"`) and,
+  if it has a `save`, a `dc` that is a number (not `spell`). Plain on purpose, to
+  be loosened when a monster needs it.
+- A multiattack is `{ kind: multiattack, attacks: [bite, spear] }`: the slugs (not
+  ids: it comes from the seed) of one or more weapon attacks **of the same
+  monster**, in the order it attacks, repeats allowed (`[claw, claw]`); anything
+  else is invalid. So in a seed it comes after its weapons. No other model takes
+  this kind.
 - Nimble Escape is a `grants_activity` of one of a list, with no `after`:
   `{ kind: grants_activity, activity: [disengage, hide], count: 1, as:
   bonus_action }`.
 
-The engine reads the first (see In combat), not the second (`disengage`, `hide`).
+The engine reads the weapons and the multiattack (see In combat), not Nimble
+Escape (`disengage`, `hide`).
 
 # Seed
 
 `db/seeds/monsters/*.yml` (format in `db/seeds/templates/monster.yml`), loaded
 by `SeedData.load_monster` after the characters; see
-[dev-setup.md](/ops/dev-setup.md#seed-data).[^seed-data] Today only the Goblin
-(SRD 5.1, CR 1/4).
+[dev-setup.md](/ops/dev-setup.md#seed-data).[^seed-data] Today the Goblin
+(SRD 5.1, CR 1/4) and the Sahuagin (SRD 5.1, CR 1/2), whose Limited
+Amphibiousness, Shark Telepathy and swimming speed are left out, as is the spear in
+one hand or thrown (the Lança is the two-handed one, 1d8); Blood Frenzy is S2.
 
 [^monster-rb]: Source: `app/models/monster.rb`
 

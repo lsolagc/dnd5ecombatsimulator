@@ -29,12 +29,12 @@ class CombatRegressionTest < ActiveSupport::TestCase
     assert_empty missing_coverage(results, eldritch_saves:), "the regression set no longer exercises these"
   end
 
-  # The spells and unlocks are read in a fixed order (PlayerCharacter#spells, #feature_unlocks), not in the
-  # tables' physical order: reversed here (near enough: each UPDATE writes a new row version), the seeds still replay.
-  test "a seed replays the same whatever the physical order of the spells and unlocks" do
+  # The spells, unlocks and monster features are read in a fixed order (PlayerCharacter#spells, #feature_unlocks, Monster#monster_features), not
+  # in the tables' physical order: reversed here (near enough: each UPDATE writes a new row version), the seeds still replay.
+  test "a seed replays the same whatever the physical order of the spells, unlocks and monster features" do
     skip "write mode" if WRITE
 
-    tables = %w[spells player_character_spells class_features class_feature_unlocks]
+    tables = %w[spells player_character_spells class_features class_feature_unlocks monster_features]
     tables.each { |table| reverse_physical_order!(table) }
 
     CombatRegression::COMPOSITIONS.each do |name, composition|
@@ -121,6 +121,7 @@ class CombatRegressionTest < ActiveSupport::TestCase
         "Eldritch Strike rider on a hit" => attacks.any? { |attack| attack.dig(:attack_roll, :hit) && attack[:riders].any? { |rider| rider[:statuses] == [ "disadvantage_on_next_save" ] } },
         "goblin's scimitar" => attacks.any? { |attack| attack[:weapon_slug] == "scimitar" },
         "goblin's shortbow" => attacks.any? { |attack| attack[:weapon_slug] == "shortbow" },
+        "sahuagin's multiattack" => entries.any? { |entry| entry[:results].pluck(:weapon_slug) == %w[bite spear] },
         "hit by a monster's weapon" => attacks.any? { |attack| attack[:weapon_slug] && attack.dig(:attack_roll, :hit) },
         "damage halved by a resistance" => damage.any? { |rolled, taken, _| rolled >= 2 && taken == rolled / 2 },
         "damage blocked by an immunity" => damage.any? { |_, taken, _| taken.zero? },

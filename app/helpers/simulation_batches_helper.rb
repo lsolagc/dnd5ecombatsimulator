@@ -39,10 +39,12 @@ module SimulationBatchesHelper
     "CR #{rating.denominator == 1 ? rating.to_i : rating}"
   end
 
-  # "Cimitarra +4, 1d6 + 2 cortante"
-  def weapon_line(weapon)
-    payload = weapon.effect_payload
-    "#{weapon.name} #{format("%+d", payload["attack_bonus"])}, #{payload["roll"]} #{damage_type_labels[payload["damage_type"]].to_s.downcase}".strip
+  # "Cimitarra +4, 1d6 + 2 cortante"; a multiattack's, "Mordida +3, 1d4 + 1 perfurante + Lança +3, 1d8 + 1 perfurante"
+  def weapons_line(weapons)
+    weapons.map do |weapon|
+      payload = weapon.effect_payload
+      "#{weapon.name} #{format("%+d", payload["attack_bonus"])}, #{payload["roll"]} #{damage_type_labels[payload["damage_type"]].to_s.downcase}".strip
+    end.join(" + ")
   end
 
   # "HP 12/12 · CA 16 · +5 · 1d8 cortante"; a monster's, whose settings have no weapon, "HP 7/7 · CA 15"

@@ -10,13 +10,13 @@ module Combat
       end
     end
 
-    # The Attack action: up to +attacks+ weapon attacks, each at next_target's pick (nil ends it), yielding and returning
-    # each [target, result, advantage]. See .okf/architecture/combat-effect-pipeline.md (Contract)
+    # The Attack action: up to +attacks+ times each of the action's weapons, every attack at next_target's pick (nil ends it),
+    # yielding and returning each [target, result, advantage]. See .okf/architecture/combat-effect-pipeline.md (Contract)
     def self.attack(action:, next_target:, advantage_against: ->(_target) { false }, attacks: action.actor.attacks_per_action)
-      effect = EffectResolver.call(action:).first
+      effects = EffectResolver.call(action:)
       made = []
 
-      [ attacks.to_i, 1 ].max.times do
+      (effects * [ attacks.to_i, 1 ].max).each do |effect|
         target = next_target.call
         break if target.nil?
 

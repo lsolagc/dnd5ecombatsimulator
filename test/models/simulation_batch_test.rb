@@ -381,9 +381,9 @@ class SimulationBatchTest < ActiveSupport::TestCase
   # .okf/architecture/combat-simulator.md (Only the seed decides)
   test "only the seed decides an experiment with copies: the sides, the cards' order and the run change nothing" do
     aragorn, thorin = player_characters(:aragorn), player_characters(:thorin)
-    cards = { aragorn => {}, goblin => { quantity: "3", current_hit_points: "6" }, thorin => {}, kobold => { quantity: "2" } }
+    cards = { aragorn => {}, goblin => { quantity: "3", current_hit_points: "6" }, thorin => {}, sahuagin => { quantity: "2" } }
     story = lambda do |order, swapped, seed|
-      sides = { aragorn => 0, kobold => 0, thorin => 1, goblin => 1 }
+      sides = { aragorn => 0, sahuagin => 0, thorin => 1, goblin => 1 }
       record = SimulationBatch.create!(seed:, combatants: order.to_h do |sheet|
         [ sheet.combatant.id, form_entry(%w[ party_one party_two ][swapped ? 1 - sides[sheet] : sides[sheet]], **cards[sheet]) ]
       end)
@@ -421,10 +421,24 @@ class SimulationBatchTest < ActiveSupport::TestCase
     assert_equal [ [ id, "Goblin" ] ], turns.map { |turn| turn.values_at("actor_id", "actor_name") }.uniq
   end
 
+  test "the log has a multiattack as one turn with each attack's own weapon" do
+    record = monster_batch(monsters: [ sahuagin ], current_hit_points: "22", seed: 1)
+    SimulationRunJob.perform_now(record)
+    turn = JSON.parse(record.reload.logs_json).dig("simulations", 0, "round_log").flat_map { |round| round["turns"] }.find { |entry| entry["actor_name"] == "Sahuagin" }
+
+    assert_equal({ "type" => "attack" }, turn["action"])
+    assert_equal [ [ "bite", "Mordida" ], [ "spear", "Lança" ] ], turn["results"].map { it.values_at("weapon_slug", "weapon_name") }
+    turn["results"].each { assert_equal %w[ kind target_id target_name weapon_slug weapon_name advantage riders ], it.keys.first(7) }
+  end
+
   private
 
     def goblin
       @goblin ||= Monster.find_by(name: "Goblin") || SeedData.load_monster(SeedData::ROOT.join("monsters/goblin.yml")).then { Monster.find_by!(name: "Goblin") }
+    end
+
+    def sahuagin
+      @sahuagin ||= Monster.find_by(name: "Sahuagin") || SeedData.load_monster(SeedData::ROOT.join("monsters/sahuagin.yml")).then { Monster.find_by!(name: "Sahuagin") }
     end
 
     def kobold

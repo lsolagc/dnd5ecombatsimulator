@@ -151,6 +151,16 @@ class SimulationBatchesControllerTest < ActionDispatch::IntegrationTest
     assert_select "template[data-combatant-id='#{player_characters(:aragorn).combatant.id}'] input[name$='[quantity]']", count: 0
   end
 
+  test "a card with a multiattack shows it, and not the weapons it leaves out" do
+    SeedData.load_monster(SeedData::ROOT.join("monsters/sahuagin.yml"))
+
+    get new_simulation_batch_url
+
+    assert_select "template[data-combatant-id='#{Monster.find_by!(name: "Sahuagin").combatant.id}'] .sim-card__weapons" do |weapons|
+      assert_equal "Ataque múltiplo: Mordida +3, 1d4 + 1 perfurante + Lança +3, 1d8 + 1 perfurante", weapons.text.squish
+    end
+  end
+
   test "new queries the same with more monsters" do
     create_goblin
     count = -> { CombatRegression.count_queries { get new_simulation_batch_url } }
