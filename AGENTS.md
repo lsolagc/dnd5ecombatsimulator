@@ -100,6 +100,11 @@ Single-context. Onde uma skill disser `GLOSSARY.md`, use `.okf/ubiquitous-langua
 `docs/adr/`, use um conceito `type: Decision` em `.okf/architecture/`. Não crie `GLOSSARY.md` nem `docs/adr/`.
 Ver `docs/agents/domain.md`.
 
+### Code review
+
+Quando uma skill `mattpocock-skills:*` mandar chamar `code-review`, chame `mattpocock-skills:code-review`, não
+o `code-review` nativo do Claude Code.
+
 ## Para inicializadores de IA específicos
 
 Este arquivo é a fonte única de contexto. Arquivos como `CLAUDE.md` ou
