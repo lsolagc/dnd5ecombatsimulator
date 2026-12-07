@@ -18,7 +18,7 @@ module Combat
     end
 
     # The unlock of the feature whose effect at the character's level is of +kind+, or nil: the simulator runs
-    # "extra_action" (Action Surge) by a rule of its own, spending the unlock's uses.
+    # "extra_action" (Action Surge) by a rule of its own, spending the feature's uses.
     def unlock_with(kind)
       unlocks.find { |unlock| effects[unlock.class_feature_id]&.dig("kind") == kind }
     end
@@ -59,22 +59,22 @@ module Combat
       maneuver?(feature) ? @character.combat_superiority.id : feature.id
     end
 
-    # { class_feature_id => uses } at the start of combat, for features with limited uses: the unlock's
-    # fixed uses, else its uses_formula (Combat::RollExpression, floored). A formula with dice rolls them.
+    # { class_feature_id => uses } at the start of combat, for features with limited uses (ClassFeature#uses_at
+    # the character's level; a uses_formula by Combat::RollExpression, floored). A formula with dice rolls them.
     def initial_uses
       unlocks.each_with_object({}) do |unlock, uses|
-        value = initial_uses_of(unlock)
+        value = initial_uses_of(unlock.class_feature)
         uses[unlock.class_feature_id] = value unless value.nil?
       end
     end
 
     private
 
-      def initial_uses_of(unlock)
-        return unlock.uses if unlock.uses.present?
-        return if unlock.uses_formula.blank?
+      def initial_uses_of(feature)
+        uses = feature.uses_at(@character.level)
+        return uses unless uses.is_a?(String)
 
-        Combat::RollExpression.new(expression: unlock.uses_formula).resolve(context: Combat::RollContext.new(actor: @character)).total.to_f.floor
+        Combat::RollExpression.new(expression: uses).resolve(context: Combat::RollContext.new(actor: @character)).total.to_f.floor
       end
 
       def effects

@@ -81,6 +81,13 @@ class Combat::FeatureBookTest < ActiveSupport::TestCase
     assert_same 8, Combat::FeatureBook.new(fighter).initial_uses[class_features(:fighter_second_wind).id], "an Integer: the simulator counts down only Integer uses"
   end
 
+  test "initial_uses: an unlock without uses inherits the previous one's" do
+    surge = class_features(:fighter_action_surge) # level 2: one use
+    surge.class_feature_unlocks.create!(level: 10, description: "Test: only a new description.")
+
+    assert_equal 1, Combat::FeatureBook.new(player_characters(:eldritch_knight_ten)).initial_uses[surge.id]
+  end
+
   test "the queries never draw from the RNG" do
     # They run on every turn and attack; a draw would desync every seeded simulation.
     book = Combat::FeatureBook.new(player_characters(:eldritch_knight_ten))

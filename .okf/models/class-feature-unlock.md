@@ -6,7 +6,7 @@ resource: app/models/class_feature_unlock.rb
 tags: [class, feature, combat, persistence, passive]
 generated:
   by: claude-code/claude-opus-5-5
-  at: 2026-11-01T00:00:00Z
+  at: 2026-12-07T00:00:00Z
 verified: { by: human:lsolagc, at: 2026-10-11T21:06:51Z }
 sources:
   - id: unlock-rb
@@ -47,6 +47,12 @@ only when the simulator can choose it as a turn action (heal or damage, no
 `trigger`). The simulator, `Combat::EffectResolver`, gambit validation, the
 gambits screen and the passives all read it, so a seed only repeats the payload
 on the level where the effect changes (`db/seeds/templates/class.yml`).
+
+Uses inherit the same way: those in force at a level are the `uses` (or, without
+it, the `uses_formula`) of the highest unlock at or below it that has either
+(`ClassFeature#uses_at(level)`, read by `Combat::FeatureBook#initial_uses`). With
+none, the feature is unlimited (an `extra_action` is then never offered); a level
+cannot make a limited one unlimited again.
 
 Beyond the active-use shape, `effect_payload` also carries an optional
 `trigger` (`"always"`, `"turn_start"`, `"turn_end"`) and `conditions` map —
@@ -126,8 +132,8 @@ in an encounter. `CombatAction`, `EffectInstance`, executor results, and
 | level | integer | 1-20 |
 | action_type | enum | Optional override |
 | recharge_type | enum | Optional override |
-| uses | integer | Fixed uses at this level |
-| uses_formula | string | Variable-use formula |
+| uses | integer | Fixed uses from this level on (see Inheritance) |
+| uses_formula | string | Variable-use formula, from this level on too |
 | resource_name | string | Optional override |
 | description | text | Level-specific description |
 | notes | text | Optional |

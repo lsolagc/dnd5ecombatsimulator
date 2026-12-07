@@ -6,7 +6,7 @@ resource: app/services/combat/simulator.rb
 tags: [combat, evolution]
 generated:
   by: claude-code/claude-opus-5-5
-  at: 2026-12-06T00:00:00Z
+  at: 2026-12-07T00:00:00Z
 verified: { by: human:lsolagc, at: 2026-10-11T19:06:20Z }
 sources:
   - id: combat-simulator-rb
@@ -425,8 +425,9 @@ cache.
 # Resource tracking
 
 At encounter start, each combatant's usable features get an initial use
-count (`FeatureBook#initial_uses`): a fixed `unlock.uses` if present, otherwise
-`unlock.uses_formula` resolved through `Combat::RollExpression`/`Combat::RollContext`
+count (`FeatureBook#initial_uses`, from `ClassFeature#uses_at` the character's level,
+[inherited](/models/class-feature-unlock.md) from lower unlocks): a fixed `uses` if present, otherwise
+the `uses_formula` resolved through `Combat::RollExpression`/`Combat::RollContext`
 and floored — e.g. a formula of `proficiency_bonus` becomes an
 integer use count. Each participant keeps its counts left (`uses_left`). Each
 class-feature action decrements the actor's remaining uses for that feature by 1,

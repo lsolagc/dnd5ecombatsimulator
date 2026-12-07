@@ -36,6 +36,12 @@ class ClassFeature < ApplicationRecord
                          .max_by(&:level)&.effect_payload&.deep_stringify_keys
   end
 
+  # The uses in force at +level+, inherited like the effect: a number, a uses_formula or nil (unlimited).
+  def uses_at(level)
+    class_feature_unlocks.select { |unlock| unlock.level <= level }.sort_by(&:level)
+                         .filter_map { |unlock| unlock.uses || unlock.uses_formula.presence }.last
+  end
+
   # The effect at +level+ if the simulator can choose it as a turn action: a heal or damage with no
   # passive trigger. Nil otherwise.
   def action_payload_at(level = nil)
