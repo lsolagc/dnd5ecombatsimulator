@@ -21,6 +21,11 @@ class MonsterFeature < ApplicationRecord
     effect_payload.is_a?(Hash) && effect_payload["kind"] == "multiattack"
   end
 
+  # The vocabulary has one advantage so far: Blood Frenzy's.
+  def blood_frenzy?
+    effect_payload.is_a?(Hash) && effect_payload["kind"] == "advantage"
+  end
+
   private
 
     def attack_has_its_bonus

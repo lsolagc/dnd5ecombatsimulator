@@ -100,6 +100,7 @@ never by its name (phase 5.2 of the DDD refactor).[^unlock-rb]
 | `reroll` | `roll` (`saving_throw`), `when` (`failed`) | — | Indomitable: `FeatureBook#rerolls`, `Participant#rerolls_for`, every save in `EffectExecutor#apply_save`; uses in `uses` (since 2026-11-02; was `reroll_save`, features only, see [indomitable-spell-saves-impact.md](/architecture/indomitable-spell-saves-impact.md)) |
 | `resource_pool` | — | — | Combat Superiority: `PlayerCharacter#combat_superiority`, `PlayerCharacterManeuver`; maneuvers with its `resource_name` spend its uses |
 | `multiattack` | `attacks` (an array: the slugs of the monster's own weapons, in order, checked by `MonsterFeature`) | — | a [monster](/models/monster.md)'s turn: `Monster#attack_options`. `only: "MonsterFeature"` in the table: an unlock or a spell refuses it as an unknown kind (it would validate and do nothing) |
+| `advantage` | `roll` (`weapon_attack`), `when` (`target_wounded`: the target is below its maximum HP) | — | a [monster](/models/monster.md)'s Blood Frenzy: `Monster#advantage_on_wounded?`. `only: "MonsterFeature"` too |
 
 No feature declares a `modifier` of `attack_bonus` or `armor_class`: the
 sheet holds the final to-hit bonus and AC ([PlayerCharacter](/models/player-character.md)),
@@ -109,7 +110,7 @@ engine still adds such a passive if one is declared.
 
 Only `heal` and `damage` without a `trigger` are turn actions
 (`#action_payload_at`); only a payload with a `trigger` is a passive. The last
-six kinds take no `trigger`, so they are neither. The rider names its moment
+seven kinds take no `trigger`, so they are neither. The rider names its moment
 `event`, not `on`: YAML 1.1 reads a bare `on` as `true`.
 
 **Persisted vs. executed** — the model defines *what* a feature is;

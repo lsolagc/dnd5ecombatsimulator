@@ -40,7 +40,7 @@ shorthand: target enemy, condition any and Ataque unless given) and set its `def
   the set stops covering a critical hit, a maneuver rider (also on a crit), Distracting Strike's
   advantage, a spell turn, War Magic's bonus attack, Action Surge at random and by gambit, a Second
   Wind heal, a gambit entry, an idle entry, both outcomes, Eldritch Strike's disadvantage on a save
-  (counted by a spy on `Combat::ActionRunner.call`), an attack with each of the Goblin's two weapons, the Sahuagin's multiattack and
+  (counted by a spy on `Combat::ActionRunner.call`), an attack with each of the Goblin's two weapons, the Sahuagin's multiattack and Blood Frenzy, and
   a hit with one, and damage halved by a resistance, blocked by an
   immunity and doubled by a vulnerability (read off the log: damage rolled against HP lost).[^test]
 - **Query ceiling** (`queries.yml`): per composition, the most queries any seed runs (schema lookups

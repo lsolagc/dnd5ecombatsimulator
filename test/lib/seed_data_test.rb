@@ -57,7 +57,8 @@ class SeedDataTest < ActiveSupport::TestCase
       [ "Mordida", "bite", weapon.("1d4 + 1", "piercing") ],
       [ "Garras", "claws", weapon.("1d4 + 1", "slashing") ],
       [ "Lança", "spear", weapon.("1d8 + 1", "piercing") ],
-      [ "Ataque Múltiplo", "multiattack", { "kind" => "multiattack", "attacks" => %w[ bite spear ] } ]
+      [ "Ataque Múltiplo", "multiattack", { "kind" => "multiattack", "attacks" => %w[ bite spear ] } ],
+      [ "Blood Frenzy", "blood-frenzy", { "kind" => "advantage", "roll" => "weapon_attack", "when" => "target_wounded" } ]
     ], sahuagin.monster_features.map { [ it.name, it.slug, it.effect_payload ] }
     assert sahuagin.monster_features.all?(&:valid?)
   end

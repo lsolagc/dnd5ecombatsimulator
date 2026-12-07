@@ -61,6 +61,7 @@ feature's name. Besides `heal`, `damage` and `modifier`:
 | **Reroll** (Rerolagem) | `kind: reroll`, `Combat::Reroll` | Roll a `roll` (`saving_throw`) again `when` it `failed` (Indomitable), spending a use; with advantage or disadvantage only one die is rerolled (`Dice::D20Roll#reroll_lower_die`). One rule for every source, applied wherever a save is rolled. |
 | **Resource pool** | `kind: resource_pool` | A shared pool of uses: every feature with the same `resource_name` spends it (Combat Superiority's superiority dice, paid by the maneuvers). |
 | **Multiattack** (ataque múltiplo) | `kind: multiattack`, only in a `MonsterFeature` | The weapons a **monster** attacks with in its turn, one attack each, in a fixed order (`attacks: [bite, spear]`), each at its own target. A monster that has it always uses it. Not Extra Attack (`attacks_per_action`), a character's. |
+| **Advantage** (effect kind) | `kind: advantage`, only in a `MonsterFeature` | Rolls a `roll` (`weapon_attack`) with advantage `when` a condition holds: Blood Frenzy's, against a **wounded** target. |
 | **Turn record** | `Combat::TurnRecord` | One entry of a round's turns in the `round_log`: who acted, the action, its effects and the gambit behind it. |
 
 # Conditions, status and criteria
@@ -71,6 +72,7 @@ and the test in a [gambit](/models/gambit.md) rule.
 | Term | In code | Meaning |
 |---|---|---|
 | **Condition** (condição) | `immunities["conditions"]` (also in `resistances`/`vulnerabilities`) | Only the 15 official 5e conditions: poisoned, stunned, paralyzed, and so on. Nothing applies a condition yet. |
+| **Wounded** (ferido) | `Combat::Participant#wounded?` | Below the maximum HP, by any amount. Not the 2024 rules' Bloodied (half the HP or less). |
 | **Status** | `Combat::Status` (`kind`, `source`, `ends`), carried by the participant it is on (`Participant#add_status`, `#take_statuses`, `#status?`, `#expire_statuses!`, `#shorten_statuses!`); kinds in `Combat::Status::KINDS`; a maneuver payload's `statuses` | Anything on a combatant that lasts for a duration: a condition, a buff or debuff that is not a condition (Bless), the Distracting Strike or Eldritch Strike mark. A condition is one kind of status. Today two kinds: `next_attack_advantage` (Distracting Strike, `ends: source_turn_start`) and `disadvantage_on_next_save` (Eldritch Strike, `ends: source_next_turn_end`: until the end of the source's next turn, used up by the source's next spell at the carrier that calls for a save). One per kind and source on a carrier: the same source applying it again renews it. Conditions, durations in rounds and a gambit criterion on a status are issue #45. |
 | **Criterion** (critério) | `Gambit#condition` today, to be renamed `criterion`[^issue-43] | The test in a gambit rule: `any`, `hp_below`, `marked`, `resource_at_least`, and so on. |
 

@@ -316,7 +316,7 @@ validated against) is one of:
   today).
 - nil: no end of its own, only used up (no seed declares it since 2026-11-02).
 
-A carrier holds **at most one per A carrier holds **at most one per
+A carrier holds **at most one per
 kind and source**: the same source applying it again renews it
 (`Participant#add_status`). Two kinds:
 
@@ -325,7 +325,8 @@ kind and source**: the same source applying it again renews it
   with advantage and uses up **every** such mark that applies to that attacker
   (`take_statuses(kind, not_from: attacker)`), since advantage does not stack
   (5e): marks from two Battle Masters give one attack advantage once. The
-  attacker's own mark stays. Weapon attacks only; spell attacks ignore marks.
+  attacker's own mark stays. A [monster](/models/monster.md)'s Blood Frenzy gives its
+  attacks on a wounded target advantage too, and the mark is used up all the same. Weapon attacks only; spell attacks ignore marks.
   Weapon attacks have no disadvantage yet (issue #48), so nothing cancels it.
 - `disadvantage_on_next_save` (Eldritch Strike, applied on every hit by a
   feature whose `rider` `applies` it, with the rider's `ends`:
@@ -375,7 +376,7 @@ or spell numbers): `level`,
 `attacks_per_action`, `weapon_attack_bonus`, `weapon_damage_modifier`,
 `critical_hit_threshold`, `proficiency_bonus`, `spellcasting_feature`,
 `spell_save_dc`, `spell_attack_bonus`, `spells`, `gambits`,
-`passive_effect_payloads`, `defenses` (a `Combatant::Defenses`), `attack_options` and the
+`passive_effect_payloads`, `defenses` (a `Combatant::Defenses`), `attack_options`, `advantage_on_wounded?` and the
 six `*_modifier`s. Participants compare by identity, so a party lookup no longer
 compares records by id. Building one rolls any dice of a `uses_formula`, which is
 why they are built in combatant id order inside the seeded block. Same RNG draws and

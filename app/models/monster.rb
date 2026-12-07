@@ -38,6 +38,7 @@ class Monster < ApplicationRecord
   def feature_unlocks = []
   def effect_payloads = {}
   def passive_effect_payloads(trigger:) = []
+  def advantage_on_wounded? = monster_features.any?(&:blood_frenzy?)
 
   # Its multiattack, else one per weapon, in monster_features' order; a multiattack of a weapon it lost raises KeyError.
   def attack_options

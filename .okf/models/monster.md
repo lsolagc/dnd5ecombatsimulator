@@ -57,6 +57,7 @@ they read of a sheet.[^monster-rb]
 | `feature_unlocks`, `effect_payloads`, `passive_effect_payloads(trigger:)` | none: it has no class features, uses, rerolls or passives |
 | `gambits` | none, until S3: it always picks at random |
 | `attack_options` | its multiattack, else one Attack option per weapon |
+| `advantage_on_wounded?` | whether it has an `advantage` feature (Blood Frenzy); a character never does |
 
 - **Turn options**: one `:attack` `Combat::ActionOption` per feature that is a
   weapon attack (`MonsterFeature#weapon_attack?`: `kind: damage` and `attack:
@@ -74,6 +75,13 @@ they read of a sheet.[^monster-rb]
   longer has raises `KeyError`, in the fight and on the experiment's screen: never
   fewer attacks in silence. Several `multiattack` features would be one option
   each, picked at random.
+- **Blood Frenzy** (since S2): with an `advantage` feature, each of its attacks
+  against a **wounded** target (`Combat::Participant#wounded?`: current HP below the
+  maximum, by 1 or more) rolls with advantage. Checked at each attack, so the spear
+  has it once the bite hurt that target; a target that starts the experiment below
+  its maximum is wounded from the first turn, one healed back to it no longer is.
+  Every weapon counts: the engine does not tell melee from ranged. The log's
+  `advantage` is true, with no reason.
 - **To hit and damage** are the stat block's final values: the d20 adds the
   payload's `attack_bonus`, the damage is its `roll` and `damage_type`, and no
   ability modifier is added to either (a critical hit, natural 20 only, doubles
@@ -131,11 +139,13 @@ random picks follow it.
   monster**, in the order it attacks, repeats allowed (`[claw, claw]`); anything
   else is invalid. So in a seed it comes after its weapons. No other model takes
   this kind.
+- Blood Frenzy is `{ kind: advantage, roll: weapon_attack, when: target_wounded }`,
+  the only `roll` and `when` so far. No other model takes this kind.
 - Nimble Escape is a `grants_activity` of one of a list, with no `after`:
   `{ kind: grants_activity, activity: [disengage, hide], count: 1, as:
   bonus_action }`.
 
-The engine reads the weapons and the multiattack (see In combat), not Nimble
+The engine reads the weapons, the multiattack and the advantage (see In combat), not Nimble
 Escape (`disengage`, `hide`).
 
 # Seed
@@ -145,7 +155,7 @@ by `SeedData.load_monster` after the characters; see
 [dev-setup.md](/ops/dev-setup.md#seed-data).[^seed-data] Today the Goblin
 (SRD 5.1, CR 1/4) and the Sahuagin (SRD 5.1, CR 1/2), whose Limited
 Amphibiousness, Shark Telepathy and swimming speed are left out, as is the spear in
-one hand or thrown (the Lança is the two-handed one, 1d8); Blood Frenzy is S2.
+one hand or thrown (the Lança is the two-handed one, 1d8).
 
 [^monster-rb]: Source: `app/models/monster.rb`
 

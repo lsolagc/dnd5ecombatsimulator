@@ -6,7 +6,7 @@ module Combat
     delegate :level, :max_hit_points, :initiative, :armor_class,
              :damage_dice, :damage_type, :attacks_per_action, :weapon_attack_bonus, :weapon_damage_modifier, :critical_hit_threshold,
              :proficiency_bonus, :spellcasting_feature, :spell_save_dc, :spell_attack_bonus, :spells, :gambits,
-             :passive_effect_payloads, :defenses, :attack_options,
+             :passive_effect_payloads, :defenses, :attack_options, :advantage_on_wounded?,
              *AbilityScores::ABILITY_SCORE_COLUMNS.map { |ability| :"#{ability}_modifier" },
              to: :character
 
@@ -31,6 +31,8 @@ module Combat
     end
 
     def dead? = current_hit_points <= 0
+
+    def wounded? = current_hit_points < max_hit_points
 
     # After the defenses: an immunity takes nothing, a resistance halves (rounded down), a vulnerability doubles.
     def take_damage(amount:, damage_type:)

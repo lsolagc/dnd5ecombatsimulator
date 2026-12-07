@@ -59,6 +59,7 @@ class SpellTest < ActiveSupport::TestCase
     assert_empty error_for.(burst)
     assert_equal [ "has an unknown kind: \"teleport\"" ], error_for.({ kind: "teleport" })
     assert_equal [ "has an unknown kind: \"multiattack\"" ], error_for.({ kind: "multiattack", attacks: %w[ bite ] }), "a monster's only"
+    assert_equal [ "has an unknown kind: \"advantage\"" ], error_for.({ kind: "advantage", roll: "weapon_attack", when: "target_wounded" }), "a monster's only"
     assert_equal [ "is missing save.ability" ], error_for.(burst.merge(save: burst[:save].except(:ability)))
     assert_equal [ "is missing save.dc" ], error_for.(burst.merge(save: burst[:save].except(:dc)))
     assert_equal [ "is missing save.on_success" ], error_for.(burst.merge(save: burst[:save].except(:on_success)))

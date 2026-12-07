@@ -28,3 +28,6 @@ features:
   - name: Ataque Múltiplo
     slug: multiattack
     effect_payload: { kind: multiattack, attacks: [bite, spear] }
+  - name: Blood Frenzy
+    slug: blood-frenzy
+    effect_payload: { kind: advantage, roll: weapon_attack, when: target_wounded }

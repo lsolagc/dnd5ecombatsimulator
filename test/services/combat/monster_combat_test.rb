@@ -152,7 +152,7 @@ class Combat::MonsterCombatTest < ActiveSupport::TestCase
     targets = lambda do |seed, hit_points|
       encounter = build_encounter(party_one: [ sahuagin ], party_two: enemies, hit_points: enemies.to_h { [ it.combatant.id, hit_points ] })
       executor = build_turn_executor(encounter, rng: Random.new(seed))
-      with_d20(19, 19) { executor.take_turn(encounter.party_one.sole, round: 1, turn: 1) }.sole.results.pluck(:target_name)
+      with_d20(*[ 19 ] * 4) { executor.take_turn(encounter.party_one.sole, round: 1, turn: 1) }.sole.results.pluck(:target_name) # up to two each: Blood Frenzy
     end
 
     assert_equal %w[ Aragorn Merlin ].product(%w[ Aragorn Merlin ]).to_set, (1..20).map { targets.(it, 1000) }.to_set
@@ -201,6 +201,58 @@ class Combat::MonsterCombatTest < ActiveSupport::TestCase
     encounter, executor = fight(sahuagin, player_characters(:aragorn))
 
     assert_equal %w[ claws bite claws ], executor.take_turn(encounter.party_one.sole, round: 1, turn: 1).sole.results.pluck(:weapon_slug)
+  end
+
+  test "Blood Frenzy: the sahuagin attacks whoever is below their maximum HP with advantage, checked at each attack" do
+    # [ advantage, natural ] of the bite and of the spear: without advantage an attack takes one d20, with it the best of two.
+    { [ 100, [ 2, 3 ] ] => [ [ false, 2 ], [ false, 3 ] ],          # unhurt, and both miss
+      [ 100, [ 15, 3, 16 ] ] => [ [ false, 15 ], [ true, 16 ] ],    # the bite hurts them: the spear has it
+      [ 99, [ 4, 17, 18, 5 ] ] => [ [ true, 17 ], [ true, 18 ] ],   # one HP missing from the start
+      [ 1000, [ 2, 3 ] ] => [ [ false, 2 ], [ false, 3 ] ] }.each do |(hit_points, naturals), expected| # above the maximum
+      assert_equal expected, frenzied_attacks(hit_points:, naturals:).map { [ it[:advantage], it.dig(:attack_roll, :natural) ] }, [ hit_points, naturals ].inspect
+    end
+  end
+
+  test "Blood Frenzy: only against the copy that is wounded, whichever the turn's other attack aimed at" do
+    @goblin.combatant.update!(max_hit_points: 100)
+    seen = (1..20).map do |seed|
+      encounter = build_encounter(party_one: [ sahuagin ], party_two: [ @goblin ] * 2)
+      encounter.party_two.first.take_damage(amount: 1, damage_type: :slashing)
+      executor = build_turn_executor(encounter, rng: Random.new(seed))
+      turn = with_d20(*[ 2 ] * 4) { executor.take_turn(encounter.party_one.sole, round: 1, turn: 1) }.sole # every attack misses
+      turn.results.map { [ it[:hp_before], it[:advantage] ] }
+    end
+
+    assert_equal [ [ 99, true ], [ 100, false ] ].repeated_permutation(2).to_set, seen.to_set
+  end
+
+  test "Blood Frenzy: healed back to the maximum, the target no longer gives advantage" do
+    attacks = frenzied_attacks(hit_points: 90, naturals: [ 2, 3 ]) { it.heal(10) }
+
+    assert_equal [ false, false ], attacks.pluck(:advantage)
+  end
+
+  test "Blood Frenzy on a target with a mark gives one advantage and uses up the mark" do
+    target = nil
+    attacks = frenzied_attacks(hit_points: 90, naturals: [ 2, 17, 3, 18 ]) do |participant|
+      target = participant
+      target.add_status(Combat::Status.new(kind: "next_attack_advantage", source: target, ends: nil))
+    end
+
+    assert_equal [ [ true, 17 ], [ true, 18 ] ], attacks.map { [ it[:advantage], it.dig(:attack_roll, :natural) ] }
+    assert_empty target.statuses
+  end
+
+  test "Blood Frenzy is the sahuagin's: neither a goblin nor a character attacks the wounded with advantage" do
+    merlin = player_characters(:merlin)
+    [ @goblin, player_characters(:aragorn) ].each do |sheet|
+      encounter = build_encounter(party_one: [ sheet ], party_two: [ merlin ], hit_points: { merlin.combatant.id => 1 })
+      option = encounter.party_one.sole.action_options.first
+      attacks = with_d20(2, 2) { build_turn_executor(encounter).run(actor: encounter.party_one.sole, option:, round: 1, turn: 1) }.results
+
+      assert encounter.party_two.sole.wounded?
+      assert_equal [ false ], attacks.pluck(:advantage).uniq, sheet.name
+    end
   end
 
   # .okf/architecture/combat-simulator.md (Participant, copies)
@@ -290,6 +342,15 @@ class Combat::MonsterCombatTest < ActiveSupport::TestCase
       target.combatant.update!(armor_class: 15)
       encounter, executor = fight(sahuagin, target)
       with_d20(*naturals) { executor.take_turn(encounter.party_one.sole, round: 1, turn: 1) }.sole.results
+    end
+
+    # A sahuagin's turn on an AC 15 target with 100 maximum HP, as logged; the block gets the target first.
+    def frenzied_attacks(hit_points:, naturals:)
+      target = player_characters(:aragorn)
+      target.combatant.update!(armor_class: 15, max_hit_points: 100)
+      encounter = build_encounter(party_one: [ sahuagin ], party_two: [ target ], hit_points: { target.combatant.id => hit_points })
+      yield encounter.party_two.sole if block_given?
+      with_d20(*naturals) { build_turn_executor(encounter).take_turn(encounter.party_one.sole, round: 1, turn: 1) }.sole.results
     end
 
     # Each Dice.d20 call takes the next natural.

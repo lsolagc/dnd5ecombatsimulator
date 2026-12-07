@@ -151,8 +151,8 @@ module Combat
         end
         action = CombatAction.new(source_type: :attack, source_id: nil, actor:, context: { weapons: })
 
-        # Others' next_attack_advantage marks: .okf/architecture/combat-simulator.md (Statuses)
-        advantage_against = ->(target) { target.take_statuses("next_attack_advantage", not_from: actor).any? }
+        # Others' next_attack_advantage marks, used up either way, or Blood Frenzy: .okf/architecture/combat-simulator.md (Statuses)
+        advantage_against = ->(target) { target.take_statuses("next_attack_advantage", not_from: actor).any? || (actor.advantage_on_wounded? && target.wounded?) }
         ActionRunner.attack(action:, next_target:, attacks:, advantage_against:) do |target, result, advantage|
           riders = []
           if result.attack_roll.hit

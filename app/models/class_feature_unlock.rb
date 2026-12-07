@@ -44,7 +44,9 @@ class ClassFeatureUnlock < ApplicationRecord
     # The pool whose uses every feature with the same resource_name spends (Combat Superiority's superiority dice).
     "resource_pool" => { required: {} },
     # Every attack of a monster's turn, its weapons' slugs in order; only: the one model that takes this kind.
-    "multiattack" => { required: { "attacks" => Array }, only: "MonsterFeature" }
+    "multiattack" => { required: { "attacks" => Array }, only: "MonsterFeature" },
+    # Advantage on a +roll+ +when+ its condition holds (Blood Frenzy: a weapon attack on a target below its maximum HP).
+    "advantage" => { required: { "roll" => %w[weapon_attack], "when" => %w[target_wounded] }, only: "MonsterFeature" }
   }.freeze
 
   belongs_to :class_feature

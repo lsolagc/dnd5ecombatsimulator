@@ -68,6 +68,15 @@ class MonsterFeatureTest < ActiveSupport::TestCase
     assert_not MonsterFeature.new(name: "x", slug: "x", effect_payload: { kind: "multiattack", attacks: %w[ bite ] }).valid?
   end
 
+  test "an advantage names its roll and when it applies" do
+    blood_frenzy = { kind: "advantage", roll: "weapon_attack", when: "target_wounded" }
+
+    assert_empty errors_for(blood_frenzy)
+    assert_equal [ "is missing when" ], errors_for(blood_frenzy.except(:when))
+    assert_equal [ "roll must be one of weapon_attack" ], errors_for(blood_frenzy.merge(roll: "saving_throw"))
+    assert_equal [ "when must be one of target_wounded" ], errors_for(blood_frenzy.merge(when: "always"))
+  end
+
   test "a name and a slug unique within its monster" do
     payload = { kind: "damage", roll: "1d4", target: "enemy" }
     @monster.monster_features.create!(name: "Adaga", slug: "dagger", effect_payload: payload)

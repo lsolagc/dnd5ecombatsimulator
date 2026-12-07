@@ -155,6 +155,9 @@ class PlayerCharacter < ApplicationRecord
     [ Combat::ActionOption.new(type: :attack) ]
   end
 
+  # Only a monster's Blood Frenzy so far.
+  def advantage_on_wounded? = false
+
   def spellcasting_feature
     cached(:spellcasting_feature, [ player_class_id, martial_archetype_id, fighting_style_id ]) do
       feature = player_class.class_features.find_by(grants_spellcasting: true)
