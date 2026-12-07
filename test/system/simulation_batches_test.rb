@@ -276,7 +276,7 @@ class SimulationBatchesTest < ApplicationSystemTestCase
     assert_selector "[data-side-count=party_two]", text: "4 combatentes"
   end
 
-  test "builds Campeão against 2 sahuagins, whose card shows the multiattack, and runs it to the end" do
+  test "builds Campeão against 2 sahuagins, whose card shows the multiattacks and the rules, and runs it to the end" do
     SeedData.load_all
     champion, sahuagin = PlayerCharacter.find_by!(name: "Campeão"), Monster.find_by!(name: "Sahuagin")
     visit new_simulation_batch_url
@@ -285,8 +285,9 @@ class SimulationBatchesTest < ApplicationSystemTestCase
     find("select[data-side=party_two] option", text: "Sahuagin — CR 1/2").select_option
     within ".sim-card[data-combatant-id='#{sahuagin.combatant.id}']" do
       assert_text "Monstro · CR 1/2 · HP máx. 22"
-      assert_text "Ataque múltiplo: Mordida +3, 1d4 + 1 perfurante + Lança +3, 1d8 + 1 perfurante"
-      assert_no_text "Garras"
+      assert_text "Ataque múltiplo: Mordida +3, 1d4 + 1 perfurante + Lança +3, 1d8 + 1 perfurante · Mordida +3, 1d4 + 1 perfurante + Garras +3, 1d4 + 1 cortante"
+      assert_text "1. Inimigo: HP < 100% → Mordida + Lança · 2. Inimigo: qualquer → Mordida + Lança"
+      assert_no_link "Editar gambits"
       assert_no_text "Armas"
       fill_in "Quantidade", with: 2
     end
@@ -299,9 +300,11 @@ class SimulationBatchesTest < ApplicationSystemTestCase
 
     assert SimulationBatch.last.completed?
     turns = download_json(find_link("Baixar logs (JSON)")[:href])["simulations"].flat_map { |simulation| simulation["round_log"].flat_map { |round| round["turns"] } }
-    attacks = turns.select { |turn| turn["actor_name"].start_with?("Sahuagin") }.map { |turn| turn["results"].pluck("weapon_slug") }
+    sahuagin_turns = turns.select { |turn| turn["actor_name"].start_with?("Sahuagin") }
+    attacks = sahuagin_turns.map { |turn| turn["results"].pluck("weapon_slug") }
     assert_includes attacks, %w[ bite spear ]
     assert_empty attacks - [ %w[ bite spear ], %w[ bite ] ]
+    assert_empty sahuagin_turns.map { |turn| turn["gambit"]["position"] } - [ 1, 2 ]
   end
 
   private

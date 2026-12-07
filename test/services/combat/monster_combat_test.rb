@@ -119,10 +119,48 @@ class Combat::MonsterCombatTest < ActiveSupport::TestCase
     assert_equal [ :damage, attack[:hp_after], rider[:hp_before] - rider[:amount] ], rider.values_at(:kind, :hp_before, :hp_after)
   end
 
-  test "the sahuagin's only option is its multiattack, the bite and then the spear" do
-    option = Combat::Participant.new(sahuagin).action_options.sole
+  test "the sahuagin's only options are its multiattacks: the bite, then the spear or the claws" do
+    options = Combat::Participant.new(sahuagin).action_options
 
-    assert_equal [ :attack, %w[ bite spear ] ], [ option.type, option.weapons.map(&:slug) ]
+    assert_equal [ [ :attack, "multiattack", %w[ bite spear ] ], [ :attack, "multiattack-claws", %w[ bite claws ] ] ],
+                 options.map { [ it.type, it.monster_feature.slug, it.weapons.map(&:slug) ] }
+  end
+
+  test "without rules the sahuagin picks either multiattack at random" do
+    picks = (1..20).map do |seed|
+      encounter = build_encounter(party_one: [ sahuagin ], party_two: [ player_characters(:aragorn) ], hit_points: { player_characters(:aragorn).combatant.id => 1000 })
+      turn = build_turn_executor(encounter, rng: Random.new(seed), gambits: {}).take_turn(encounter.party_one.sole, round: 1, turn: 1).sole
+      [ turn.gambit, turn.results.pluck(:weapon_slug) ]
+    end
+
+    assert_equal [ [ "aleatório", %w[ bite claws ] ], [ "aleatório", %w[ bite spear ] ] ], picks.uniq.sort
+  end
+
+  test "the sahuagin's rules: the first wounded enemy in initiative, else the first of all, each attack aiming again and drawing nothing" do
+    aragorn, merlin = enemies = [ player_characters(:aragorn), player_characters(:merlin) ]
+    any, wounded = { position: 2, rule: "Inimigo: qualquer → Mordida + Lança" }, { position: 1, rule: "Inimigo: HP < 100% → Mordida + Lança" }
+    unhurt = enemies.to_h { [ it.combatant.id, it.max_hit_points ] }
+
+    # The HP they start with, the two attacks' naturals (two per attack with Blood Frenzy's advantage) => the rule and both targets.
+    { [ {}, [ 2, 2 ] ] => [ any, %w[ Aragorn Aragorn ] ],
+      [ { merlin.combatant.id => merlin.max_hit_points - 1 }, [ 2 ] * 4 ] => [ wounded, %w[ Merlin Merlin ] ],
+      [ { merlin.combatant.id => 1 }, [ 19 ] * 3 ] => [ wounded, %w[ Merlin Aragorn ] ] }.each do |(hit_points, naturals), expected|
+      encounter = build_encounter(party_one: [ sahuagin ], party_two: enemies, hit_points: unhurt.merge(hit_points))
+      rng = Random.new(1)
+      turn = with_d20(*naturals) { build_turn_executor(encounter, rng:).take_turn(encounter.party_one.sole, round: 1, turn: 1) }.sole
+
+      assert_equal [ expected, %w[ bite spear ] ], [ [ turn.gambit, turn.results.pluck(:target_name) ], turn.results.pluck(:weapon_slug) ], hit_points.inspect
+      assert_equal Random.new(1), rng
+    end
+  end
+
+  test "a rule picks the multiattack it names, or a lone weapon of a monster without one" do
+    { sahuagin => [ "multiattack-claws", %w[ bite claws ] ], @goblin => [ "shortbow", %w[ shortbow ] ] }.each do |monster, (slug, weapons)|
+      monster.replace_gambits([ { target: :enemy, condition: :any, action_kind: :monster_feature, monster_feature: monster.monster_features.find_by!(slug:) } ])
+      encounter, executor = fight(monster, player_characters(:aragorn))
+
+      assert_equal weapons, executor.take_turn(encounter.party_one.sole, round: 1, turn: 1).sole.results.pluck(:weapon_slug)
+    end
   end
 
   test "every turn of a sahuagin, in any fight, is one entry with the bite and then the spear, or the bite alone once it ends the fight" do
@@ -135,7 +173,7 @@ class Combat::MonsterCombatTest < ActiveSupport::TestCase
 
       turns = result[:round_log].flat_map { |round| round[:turns].map { |turn| [ round[:round], turn ] } }
       turns.select { |_, turn| turn[:actor_party] == :party_two }.each do |round, turn|
-        assert_equal [ { type: :attack }, "aleatório", 1 ], [ turn[:action], turn[:gambit], turns.count { |r, other| r == round && other[:actor_id] == turn[:actor_id] } ]
+        assert_equal [ { type: :attack }, true, 1 ], [ turn[:action], turn[:gambit][:position].in?([ 1, 2 ]), turns.count { |r, other| r == round && other[:actor_id] == turn[:actor_id] } ]
         weapons = turn[:results].pluck(:weapon_slug)
         next assert_equal(%w[ bite spear ], weapons) if weapons.size > 1
 
@@ -147,11 +185,11 @@ class Combat::MonsterCombatTest < ActiveSupport::TestCase
     assert_operator alone, :positive?
   end
 
-  test "each attack of the multiattack picks its own living target: the spear goes to whoever the bite left standing" do
+  test "at random, each attack of the multiattack picks its own living target: the spear goes to whoever the bite left standing" do
     enemies = [ player_characters(:aragorn), player_characters(:merlin) ]
     targets = lambda do |seed, hit_points|
       encounter = build_encounter(party_one: [ sahuagin ], party_two: enemies, hit_points: enemies.to_h { [ it.combatant.id, hit_points ] })
-      executor = build_turn_executor(encounter, rng: Random.new(seed))
+      executor = build_turn_executor(encounter, rng: Random.new(seed), gambits: {})
       with_d20(*[ 19 ] * 4) { executor.take_turn(encounter.party_one.sole, round: 1, turn: 1) }.sole.results.pluck(:target_name) # up to two each: Blood Frenzy
     end
 
@@ -218,7 +256,7 @@ class Combat::MonsterCombatTest < ActiveSupport::TestCase
     seen = (1..20).map do |seed|
       encounter = build_encounter(party_one: [ sahuagin ], party_two: [ @goblin ] * 2)
       encounter.party_two.first.take_damage(amount: 1, damage_type: :slashing)
-      executor = build_turn_executor(encounter, rng: Random.new(seed))
+      executor = build_turn_executor(encounter, rng: Random.new(seed), gambits: {})
       turn = with_d20(*[ 2 ] * 4) { executor.take_turn(encounter.party_one.sole, round: 1, turn: 1) }.sole # every attack misses
       turn.results.map { [ it[:hp_before], it[:advantage] ] }
     end

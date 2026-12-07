@@ -70,7 +70,9 @@
           :armor_class: 17
           :hit: false
           :crit: false
-      :gambit: aleatório
+      :gambit:
+        :position: 2
+        :rule: 'Inimigo: qualquer → Mordida + Lança'
     - :round: 1
       :turn: 2
       :actor_id: Campeão
@@ -215,7 +217,9 @@
           :armor_class: 17
           :hit: true
           :crit: false
-      :gambit: aleatório
+      :gambit:
+        :position: 2
+        :rule: 'Inimigo: qualquer → Mordida + Lança'
     - :round: 2
       :turn: 2
       :actor_id: Campeão
@@ -345,7 +349,9 @@
           :armor_class: 17
           :hit: true
           :crit: false
-      :gambit: aleatório
+      :gambit:
+        :position: 2
+        :rule: 'Inimigo: qualquer → Mordida + Lança'
     - :round: 1
       :turn: 2
       :actor_id: Campeão
@@ -490,7 +496,9 @@
           :armor_class: 17
           :hit: false
           :crit: false
-      :gambit: aleatório
+      :gambit:
+        :position: 2
+        :rule: 'Inimigo: qualquer → Mordida + Lança'
     - :round: 2
       :turn: 2
       :actor_id: Campeão
@@ -826,7 +834,9 @@
           :armor_class: 17
           :hit: true
           :crit: false
-      :gambit: aleatório
+      :gambit:
+        :position: 2
+        :rule: 'Inimigo: qualquer → Mordida + Lança'
     - :round: 1
       :turn: 2
       :actor_id: Campeão
@@ -971,7 +981,9 @@
           :armor_class: 17
           :hit: true
           :crit: false
-      :gambit: aleatório
+      :gambit:
+        :position: 2
+        :rule: 'Inimigo: qualquer → Mordida + Lança'
     - :round: 2
       :turn: 2
       :actor_id: Campeão
@@ -1184,7 +1196,9 @@
           :armor_class: 17
           :hit: true
           :crit: false
-      :gambit: aleatório
+      :gambit:
+        :position: 2
+        :rule: 'Inimigo: qualquer → Mordida + Lança'
   - :round: 2
     :turns:
     - :round: 2
@@ -1399,7 +1413,9 @@
           :armor_class: 17
           :hit: true
           :crit: false
-      :gambit: aleatório
+      :gambit:
+        :position: 2
+        :rule: 'Inimigo: qualquer → Mordida + Lança'
   - :round: 2
     :turns:
     - :round: 2
@@ -1507,7 +1523,9 @@
           :armor_class: 17
           :hit: false
           :crit: false
-      :gambit: aleatório
+      :gambit:
+        :position: 2
+        :rule: 'Inimigo: qualquer → Mordida + Lança'
     - :round: 1
       :turn: 2
       :actor_id: Campeão
@@ -1652,7 +1670,9 @@
           :armor_class: 17
           :hit: false
           :crit: false
-      :gambit: aleatório
+      :gambit:
+        :position: 2
+        :rule: 'Inimigo: qualquer → Mordida + Lança'
     - :round: 2
       :turn: 2
       :actor_id: Campeão
@@ -1758,7 +1778,9 @@
           :armor_class: 17
           :hit: false
           :crit: false
-      :gambit: aleatório
+      :gambit:
+        :position: 2
+        :rule: 'Inimigo: qualquer → Mordida + Lança'
     - :round: 1
       :turn: 2
       :actor_id: Campeão
@@ -2004,7 +2026,9 @@
           :armor_class: 17
           :hit: false
           :crit: false
-      :gambit: aleatório
+      :gambit:
+        :position: 2
+        :rule: 'Inimigo: qualquer → Mordida + Lança'
   - :round: 2
     :turns:
     - :round: 2
@@ -2196,7 +2220,9 @@
           :armor_class: 17
           :hit: true
           :crit: false
-      :gambit: aleatório
+      :gambit:
+        :position: 2
+        :rule: 'Inimigo: qualquer → Mordida + Lança'
   - :round: 2
     :turns:
     - :round: 2
@@ -2312,7 +2338,9 @@
           :armor_class: 17
           :hit: false
           :crit: false
-      :gambit: aleatório
+      :gambit:
+        :position: 1
+        :rule: 'Inimigo: HP < 100% → Mordida + Lança'
   - :round: 3
     :turns:
     - :round: 3
@@ -2504,7 +2532,9 @@
           :armor_class: 17
           :hit: true
           :crit: false
-      :gambit: aleatório
+      :gambit:
+        :position: 2
+        :rule: 'Inimigo: qualquer → Mordida + Lança'
   - :round: 2
     :turns:
     - :round: 2
@@ -2620,7 +2650,9 @@
           :armor_class: 17
           :hit: true
           :crit: false
-      :gambit: aleatório
+      :gambit:
+        :position: 1
+        :rule: 'Inimigo: HP < 100% → Mordida + Lança'
   - :round: 3
     :turns:
     - :round: 3
@@ -2736,7 +2768,9 @@
           :armor_class: 17
           :hit: true
           :crit: false
-      :gambit: aleatório
+      :gambit:
+        :position: 1
+        :rule: 'Inimigo: HP < 100% → Mordida + Lança'
   - :round: 4
     :turns:
     - :round: 4

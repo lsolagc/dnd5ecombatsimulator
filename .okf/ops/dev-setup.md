@@ -52,11 +52,14 @@ migration.[^seed-data]
 
 Monsters (`db/seeds/monsters/*.yml`, format in `db/seeds/templates/monster.yml`,
 `SeedData::MONSTER_KEYS`: `name`, `challenge_rating`, `size`, `creature_type`,
-`combatant`, `features`) load last, through `SeedData.load_monster`, with the
+`combatant`, `features`, `gambits`) load last, through `SeedData.load_monster`, with the
 characters' rule: a monster is created once by `name` (with its `combatant`
 attributes) and never updated; its `features` (`name`, `slug`,
 `effect_payload`) are updated in place by monster and `slug`, in the file's
-order (`Monster#monster_features` keeps it). See [Monster](/models/monster.md).
+order (`Monster#monster_features` keeps it). Its `gambits` (priority order; `target`,
+`condition`, `condition_value`, and `action`, an attack's slug) **replace** the monster's
+rules on every run; a file without the key leaves them alone. Issue #55 (a screen to edit
+them) has to change that. See [Monster](/models/monster.md).
 
 # Always-on stack (Docker Compose)
 

@@ -1,7 +1,7 @@
 ---
 type: Model
 title: Monster
-description: A creature from an SRD 5.1 stat block (name, challenge rating, size, creature type), the second kind of Combatant, with its actions and traits as MonsterFeatures in the effect vocabulary; seeded (the Goblin and the Sahuagin); fights in Combat::Simulator with the stat block's weapons or multiattack, and in experiments, up to 20 copies of it.
+description: A creature from an SRD 5.1 stat block (name, challenge rating, size, creature type), the second kind of Combatant, with its actions and traits as MonsterFeatures in the effect vocabulary; seeded (the Goblin and the Sahuagin); fights in Combat::Simulator with the stat block's weapons or multiattacks, by its own gambits or at random, and in experiments, up to 20 copies of it.
 resource: app/models/monster.rb
 tags: [persistence, combat]
 generated:
@@ -55,26 +55,31 @@ they read of a sheet.[^monster-rb]
 | `proficiency_bonus` | the Combatant's column |
 | `spellcasting_feature`, `spells`, `spell_slots` | nil, none, none |
 | `feature_unlocks`, `effect_payloads`, `passive_effect_payloads(trigger:)` | none: it has no class features, uses, rerolls or passives |
-| `gambits` | none, until S3: it always picks at random |
-| `attack_options` | its multiattack, else one Attack option per weapon |
+| `gambits` | its own ([Gambit](/models/gambit.md), through `GambitOwner`), since S3; none is a random pick |
+| `attack_options` | one Attack option per multiattack, else one per weapon (`attack_features`) |
 | `advantage_on_wounded?` | whether it has an `advantage` feature (Blood Frenzy); a character never does |
 
 - **Turn options**: one `:attack` `Combat::ActionOption` per feature that is a
   weapon attack (`MonsterFeature#weapon_attack?`: `kind: damage` and `attack:
   weapon`), in `monster_features`' order, the option's `weapons` being that one
-  feature. Any other feature (Nimble Escape) is ignored. The Goblin picks the
+  feature (also the option's `monster_feature`). Any other feature (Nimble Escape) is ignored. The Goblin picks the
   Cimitarra or the Arco Curto with equal odds, against a random living enemy;
   a monster with no weapon does nothing on its turn.
 - **Multiattack** (since S1): a monster with a `multiattack` feature
-  (`MonsterFeature#multiattack?`) has that one option instead, its `weapons` the
-  features its `attacks` name, in that order: it always uses it, never a weapon
+  (`MonsterFeature#multiattack?`) has one option per `multiattack` instead, its `weapons` the
+  features its `attacks` name, in that order: it always uses one, never a weapon
   alone. Each attack draws its own living target, as a character's Extra Attack
   does, so one that follows a kill goes to whoever is left, and the turn ends when
-  no enemy is. The Sahuagin's is the Mordida, then the Lança; the Garras are on the
-  sheet and unused until S3 (gambits). A weapon the list names and the monster no
+  no enemy is. The Sahuagin has two: the Mordida, then the Lança or the Garras
+  (with the Garras it hits for less, 7 against 9 on average: no seeded rule uses them). A weapon the list names and the monster no
   longer has raises `KeyError`, in the fight and on the experiment's screen: never
-  fewer attacks in silence. Several `multiattack` features would be one option
-  each, picked at random.
+  fewer attacks in silence. At random, it draws one of its multiattacks.
+- **Gambits** (since S3): a monster with an enabled rule follows its rules like a
+  character ([Gambits](/architecture/combat-simulator.md#gambits-ffxii-style-turn-ai)),
+  every copy of it the same ones. A rule's action is one of its `attack_features`. The
+  Sahuagin's: 1. `Inimigo: HP < 100% → Mordida + Lança`, 2. `Inimigo: qualquer → Mordida
+  + Lança`; the Goblin has none. Measured effect:
+  [monster-gambits-impact.md](/architecture/monster-gambits-impact.md).
 - **Blood Frenzy** (since S2): with an `advantage` feature, each of its attacks
   against a **wounded** target (`Combat::Participant#wounded?`: current HP below the
   maximum, by 1 or more) rolls with advantage. Checked at each attack, so the spear
@@ -98,7 +103,7 @@ The experiment's screen offers it apart from the characters, as "Goblin — CR 1
 (the CR as a fraction). Its card sets a quantity (1 to 20 identical copies, on one
 side), the starting HP (1 to the stat block's), the AC and the defenses, for every
 copy and for that experiment only; what it attacks with is read-only: "Armas", or
-"Ataque múltiplo:" and only the weapons in it. In the fight and the
+"Ataque múltiplo:" and only the multiattacks; so are its gambits (or "Ação aleatória"). In the fight and the
 log the copies are "Goblin 1" (`"7-1"`), "Goblin 2"…; one alone is "Goblin", with
 the Integer combatant id.
 

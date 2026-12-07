@@ -1,4 +1,4 @@
-# Anything holding a gambit list (PlayerCharacter, GambitPreset): .okf/models/gambit.md
+# Anything holding a gambit list (PlayerCharacter, Monster, GambitPreset): .okf/models/gambit.md
 # Positions stay 1..n, and every write of them runs in with_gambits_locked.
 module GambitOwner
   extend ActiveSupport::Concern

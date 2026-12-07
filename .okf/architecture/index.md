@@ -9,6 +9,7 @@
 * [Passive effect triggers (always / turn_start / turn_end)](passive-effect-triggers.md) - The trigger + conditions extension to effect_payload behind passives like Champion's improved critical.
 * [Gambits — design decisions](gambits-decisions.md) - The design decisions behind the FFXII-style gambits, grouped by subject, each with its reason; reviewed by the user.
 * [Gambits — mechanics impact](gambits-impact.md) - What the gambits changed in combat, how it was validated, and the measured effect on Brenna x Corwin.
+* [Monster gambits — mechanics impact](monster-gambits-impact.md) - The Sahuagin's gambits make a group focus one enemy at a time: the measured effect against the three seed characters, and why its first rule rarely matters.
 * [War Magic — mechanics impact](war-magic-impact.md) - War Magic's bonus cut from a whole Attack action to one weapon attack: the proof on the golden files and the measured effect on the Eldritch Knight.
 * [Critical hits roll twice the dice — mechanics impact](critical-hit-dice-impact.md) - A critical hit rolls twice the dice instead of doubling one roll, one attack_roll shape for weapon and spell attacks, and the download's key order: proof on the golden files and measured effect.
 * [Indomitable against spell saves — mechanics impact](indomitable-spell-saves-impact.md) - Indomitable rerolls a failed save against any effect, Fireball included, one die of an advantage/disadvantage pair: proof on the golden files and measured effect.

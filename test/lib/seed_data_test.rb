@@ -2,7 +2,7 @@ require "test_helper"
 
 class SeedDataTest < ActiveSupport::TestCase
   MODELS = [ PlayerClass, ClassLevelProgression, ClassFeature, ClassFeatureUnlock, Spell, SpellSlotProgression,
-             PlayerCharacter, PlayerCharacterSpell, PlayerCharacterManeuver, Monster, MonsterFeature, Combatant ].freeze
+             PlayerCharacter, PlayerCharacterSpell, PlayerCharacterManeuver, Monster, MonsterFeature, Gambit, Combatant ].freeze
 
   test "loads the classes, progressions, features, spells and characters from db/seeds" do
     SeedData.load_all
@@ -42,7 +42,7 @@ class SeedDataTest < ActiveSupport::TestCase
     assert goblin.monster_features.all?(&:valid?)
   end
 
-  test "loads the sahuagin with the SRD 5.1 stat block, its multiattack the bite and the spear" do
+  test "loads the sahuagin with the SRD 5.1 stat block, its multiattacks and its gambits" do
     SeedData.load_all
 
     sahuagin = Monster.find_by!(name: "Sahuagin")
@@ -57,10 +57,28 @@ class SeedDataTest < ActiveSupport::TestCase
       [ "Mordida", "bite", weapon.("1d4 + 1", "piercing") ],
       [ "Garras", "claws", weapon.("1d4 + 1", "slashing") ],
       [ "Lança", "spear", weapon.("1d8 + 1", "piercing") ],
-      [ "Ataque Múltiplo", "multiattack", { "kind" => "multiattack", "attacks" => %w[ bite spear ] } ],
+      [ "Mordida + Lança", "multiattack", { "kind" => "multiattack", "attacks" => %w[ bite spear ] } ],
+      [ "Mordida + Garras", "multiattack-claws", { "kind" => "multiattack", "attacks" => %w[ bite claws ] } ],
       [ "Blood Frenzy", "blood-frenzy", { "kind" => "advantage", "roll" => "weapon_attack", "when" => "target_wounded" } ]
     ], sahuagin.monster_features.map { [ it.name, it.slug, it.effect_payload ] }
     assert sahuagin.monster_features.all?(&:valid?)
+    assert_equal [ "Inimigo: HP < 100% → Mordida + Lança", "Inimigo: qualquer → Mordida + Lança" ], sahuagin.gambits.map(&:label)
+    assert sahuagin.gambits.all?(&:enabled?)
+  end
+
+  test "a monster's gambits are replaced by its file's, and left alone when it has none" do
+    SeedData.load_all
+    sahuagin, goblin = Monster.find_by!(name: "Sahuagin"), Monster.find_by!(name: "Goblin")
+    assert_empty goblin.gambits
+    sahuagin.gambits.first.update!(enabled: false, condition_value: 10)
+    sahuagin.gambits.last.destroy!
+    rule = goblin.add_gambit(target: :enemy, condition: :lowest_hp, action_kind: :monster_feature, monster_feature: goblin.monster_features.first)
+    assert rule.persisted?
+
+    SeedData.load_all
+
+    assert_equal [ [ 1, "HP < 100%", true ], [ 2, "qualquer", true ] ], sahuagin.reload.gambits.map { [ it.position, it.condition_label, it.enabled ] }
+    assert_equal [ rule ], goblin.reload.gambits
   end
 
   test "a monster is created once; its features are updated in place" do
@@ -97,7 +115,8 @@ class SeedDataTest < ActiveSupport::TestCase
 
     assert_equal [ 3 ], ClassFeature.find_by!(slug: "conjuracao-da-subclasse").spell_slot_progressions.pluck(:level)
     assert_equal "Personagem de Exemplo", PlayerCharacter.last.name
-    assert_equal %w[ bite fuga-agil ], Monster.find_by!(name: "Monstro de Exemplo").monster_features.map(&:slug)
+    example = Monster.find_by!(name: "Monstro de Exemplo")
+    assert_equal [ %w[ bite fuga-agil ], 2 ], [ example.monster_features.map(&:slug), example.gambits.size ]
   end
 
   test "an unknown key is rejected instead of silently ignored" do

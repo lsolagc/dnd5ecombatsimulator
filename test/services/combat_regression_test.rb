@@ -123,6 +123,7 @@ class CombatRegressionTest < ActiveSupport::TestCase
         "goblin's shortbow" => attacks.any? { |attack| attack[:weapon_slug] == "shortbow" },
         "sahuagin's multiattack" => entries.any? { |entry| entry[:results].pluck(:weapon_slug) == %w[bite spear] },
         "sahuagin's Blood Frenzy" => attacks.any? { |attack| attack[:advantage] && attack[:weapon_slug] },
+        "a monster's gambit at the wounded" => entries.any? { |entry| entry[:actor_name] == "Sahuagin" && entry[:gambit].is_a?(Hash) && entry[:gambit][:rule].include?("HP < 100%") },
         "hit by a monster's weapon" => attacks.any? { |attack| attack[:weapon_slug] && attack.dig(:attack_roll, :hit) },
         "damage halved by a resistance" => damage.any? { |rolled, taken, _| rolled >= 2 && taken == rolled / 2 },
         "damage blocked by an immunity" => damage.any? { |_, taken, _| taken.zero? },

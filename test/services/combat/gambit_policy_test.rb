@@ -38,6 +38,22 @@ class Combat::GambitPolicyTest < ActiveSupport::TestCase
     assert_equal enemy, policy.target(actor:, gambit:)
   end
 
+  test "hp_below 100 fires on any HP missing, at the first of them in initiative" do
+    actor, first, second = player_characters(:thorin), player_characters(:merlin), player_characters(:aragorn)
+    gambit = actor.gambits.build(position: 1, target: :enemy, condition: :hp_below, condition_value: 100, action_kind: :attack)
+    encounter = build_encounter(party_one: [ actor ], party_two: [ first, second ])
+    actor, first, second = [ actor, first, second ].map { participant_of(encounter, it) }
+    policy = Combat::GambitPolicy.new(encounter:)
+
+    assert_nil policy.target(actor:, gambit:)
+
+    second.take_damage(amount: 1, damage_type: "force")
+    assert_equal second, policy.target(actor:, gambit:)
+
+    first.take_damage(amount: 1, damage_type: "force")
+    assert_equal first, policy.target(actor:, gambit:)
+  end
+
   test "a copy of the rules stands in for the actor's own: enabled ones by position, logged with the copy's label" do
     actor = player_characters(:aragorn)
     actor.gambits.build(position: 1, target: :enemy, condition: :any, action_kind: :attack) # its own rule

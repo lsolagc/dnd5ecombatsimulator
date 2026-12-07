@@ -89,7 +89,7 @@ the Monster epic's G3) and aggregates the results.[^batch-model]
   the entry's HP, AC and defenses. No rolled HP, no variants of one monster
   ([issue #54](https://github.com/lsolagc/dnd5ecombatsimulator/issues/54)).
 - **`gambit_settings`** (jsonb, keyed by combatant id): a copy of each
-  character's [gambits](/models/gambit.md) taken when the batch is created, empty for a monster
+  combatant's [gambits](/models/gambit.md) taken when the batch is created, a monster's for all its copies
   (missing keys only, never rewritten); every run is simulated from it and the
   log's header lists it per combatant, so editing a character later never
   changes an old log. `rerun` takes the current rules. Each rule is copied with
@@ -172,9 +172,9 @@ card edits the settings above; fields that differ from the sheet get an
 `is-edited` marker and a per-card "N ajustes" count with "Restaurar ficha",
 a "×" removes the card, and defenses are R/I/V chips inside a `<details>`
 (summary "R fogo · I veneno"). A read-only gambits line
-lists the character's *enabled* rules as they are now (the copy above is taken
+lists the combatant's *enabled* rules as they are now (the copy above is taken
 on create, also for `?from=` reruns), or "Ação aleatória" when none is on, with
-an "Editar gambits" link to the character's gambits screen; with 4+ cards on a
+for a character only, an "Editar gambits" link to the gambits screen; with 4+ cards on a
 side, each line collapses to one ellipsized row (full text in `title`). Both
 screens follow the [design system](/ui/design-system.md) (SidePanel, CombatantCard, GambitSummary,
 RunBar, Roster, RunProgress, WinBar, MetricTile). A run bar (sticky on

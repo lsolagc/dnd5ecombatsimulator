@@ -142,7 +142,7 @@ recording them draws nothing extra. Turn results carry no human-readable
 
 1. **Attack** is always available (but to a monster with no weapon): a `Combat::CombatAction(source_type:
    :attack)` with the sheet's one weapon or, for a [monster](/models/monster.md),
-   its multiattack or else one option per weapon of its stat block, run by `Combat::ActionRunner.attack`, which makes
+   one option per multiattack of its stat block or else per weapon, run by `Combat::ActionRunner.attack`, which makes
    `attacks_per_action` weapon attacks (War Magic's bonus: exactly one; a monster's: one per weapon of the option) and asks the turn executor for
    each attack's target (a random living enemy, the gambit's target, or War
    Magic's focus), so an attack after a kill goes to someone else. See
@@ -217,7 +217,7 @@ a War Magic bonus, and a plain attack never grants a bonus attack.
 `Participant#action_surge_option`); `weapons`, the `MonsterFeature`s a monster's
 `:attack` uses, one per attack in order (one weapon is a list of one, a multiattack
 the whole list; nil for a character's), which travel to the resolver in the
-`CombatAction`'s `context`; `class_feature` for `:class_feature` and
+`CombatAction`'s `context`; `monster_feature`, the multiattack or weapon the option stands for, which a monster's gambit names; `class_feature` for `:class_feature` and
 `:action_surge`; `spell` for `:cast_spell`; `payload`, the feature's action
 payload at the actor's level or the spell's `effect_payload`;
 `uses_remaining`, the uses left of the resource it spends (a maneuver's is the
@@ -238,7 +238,7 @@ and the effects in `results` are still hashes.
 
 An actor with enabled gambits never samples: its rules are walked by
 `position` (1 first). A rule wins when its action is in `Participant#action_options`
-(attack always; a feature with uses, a known maneuver, a spell with a slot) and
+(attack always; a feature with uses, a known maneuver, a spell with a slot; a monster's multiattack or weapon) and
 its condition finds a target among the living combatants of the rule's side
 (`self`, `ally` = own party with the actor, `enemy`), **walked in initiative
 order** (`Combat::Encounter#initiative_order`) — `any` takes the first, `hp_below`/`hp_above`

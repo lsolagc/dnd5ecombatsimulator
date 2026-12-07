@@ -2,6 +2,7 @@
 class Monster < ApplicationRecord
   include AbilityScores
   include CombatantBehavior
+  include GambitOwner
 
   CHALLENGE_RATINGS = [ 0, 0.125, 0.25, 0.5, *1..30 ].freeze
 
@@ -34,16 +35,22 @@ class Monster < ApplicationRecord
   def spellcasting_feature = nil
   def spells = []
   def spell_slots = {}
-  def gambits = []
   def feature_unlocks = []
   def effect_payloads = {}
   def passive_effect_payloads(trigger:) = []
   def advantage_on_wounded? = monster_features.any?(&:blood_frenzy?)
 
-  # Its multiattack, else one per weapon, in monster_features' order; a multiattack of a weapon it lost raises KeyError.
+  # What it can attack with, and so name in a gambit: its multiattacks, else its weapons, in monster_features' order.
+  def attack_features
+    monster_features.select(&:multiattack?).presence || monster_features.select(&:weapon_attack?)
+  end
+
+  # One per attack_features; a multiattack of a weapon it lost raises KeyError.
   def attack_options
-    weapons = monster_features.select(&:weapon_attack?)
-    multiattacks = monster_features.select(&:multiattack?).map { weapons.index_by(&:slug).fetch_values(*it.effect_payload["attacks"]) }
-    (multiattacks.presence || weapons.map { [ it ] }).map { |attacks| Combat::ActionOption.new(type: :attack, weapons: attacks) }
+    weapons = monster_features.select(&:weapon_attack?).index_by(&:slug)
+    attack_features.map do |feature|
+      attacks = feature.multiattack? ? weapons.fetch_values(*feature.effect_payload["attacks"]) : [ feature ]
+      Combat::ActionOption.new(type: :attack, weapons: attacks, monster_feature: feature)
+    end
   end
 end

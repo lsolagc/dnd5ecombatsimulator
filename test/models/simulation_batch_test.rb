@@ -169,12 +169,27 @@ class SimulationBatchTest < ActiveSupport::TestCase
     assert_equal [], record.gambit_settings[player_characters(:merlin).combatant.id.to_s]
     assert_equal [
       { "position" => 1, "enabled" => true, "target" => "self", "condition" => "any", "condition_value" => nil, "action_kind" => "class_feature",
-        "class_feature_id" => class_features(:fighter_second_wind).id, "spell_id" => nil,
+        "class_feature_id" => class_features(:fighter_second_wind).id, "spell_id" => nil, "monster_feature_id" => nil,
         "target_label" => "Self", "condition_label" => "qualquer", "action_label" => "Second Wind", "label" => "Self: qualquer → Second Wind" },
       { "position" => 2, "enabled" => false, "target" => "enemy", "condition" => "hp_below", "condition_value" => 50, "action_kind" => "attack",
-        "class_feature_id" => nil, "spell_id" => nil,
+        "class_feature_id" => nil, "spell_id" => nil, "monster_feature_id" => nil,
         "target_label" => "Inimigo", "condition_label" => "HP < 50%", "action_label" => "Ataque", "label" => "Inimigo: HP < 50% → Ataque" }
     ], SimulationBatch.find(record.id).gambit_settings[aragorn.combatant.id.to_s]
+  end
+
+  test "a monster's rules are copied too, and every one of its copies follows them, whatever the rules become" do
+    SeedData.load_monster(SeedData::ROOT.join("monsters/sahuagin.yml"))
+    sahuagin, aragorn = Monster.find_by!(name: "Sahuagin"), player_characters(:aragorn)
+    record = SimulationBatch.create!(requested_count: 1, party_one_ids: [ aragorn.combatant.id ], party_two_ids: [ sahuagin.combatant.id ],
+                                     combatant_settings: { sahuagin.combatant.id.to_s => SimulationBatch.blueprint_settings(sahuagin).merge("quantity" => 3) })
+    sahuagin.gambits.destroy_all
+
+    turns = Combat::Simulator.new(party_one: record.party_one, party_two: record.party_two, seed: 1, gambits: record.gambit_settings).call[:round_log]
+      .flat_map { |round| round[:turns] }.select { |turn| turn[:actor_party] == :party_two }
+
+    assert_operator turns.pluck(:actor_name).uniq.size, :>, 1
+    assert_empty turns.map { |turn| turn[:gambit][:rule] } - [ "Inimigo: HP < 100% → Mordida + Lança", "Inimigo: qualquer → Mordida + Lança" ]
+    assert_empty turns.map { |turn| turn[:results].pluck(:weapon_slug) } - [ %w[ bite spear ], %w[ bite ] ]
   end
 
   test "the gambits copy is never rewritten by later saves, even after the character's rules change" do

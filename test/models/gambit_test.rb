@@ -80,6 +80,27 @@ class GambitTest < ActiveSupport::TestCase
     assert_raises(ActiveRecord::StatementInvalid) { gambit.update_column(:spell_id, spells(:fire_bolt).id) }
   end
 
+  test "a monster's action is one of its attacks, at an enemy: a multiattack if it has one, else a weapon" do
+    sahuagin, goblin = %w[ sahuagin goblin ].map do |name|
+      SeedData.load_monster(SeedData::ROOT.join("monsters/#{name}.yml"))
+      Monster.find_by!(name: name.capitalize).tap { it.gambits.destroy_all }
+    end
+    feature = ->(monster, slug) { monster.monster_features.find_by!(slug:) }
+    rule = ->(owner, monster_feature, **attributes) { build_gambit(owner:, action_kind: :monster_feature, monster_feature:, **attributes) }
+
+    valid = [ [ sahuagin, "multiattack", "Mordida + Lança" ], [ sahuagin, "multiattack-claws", "Mordida + Garras" ], [ goblin, "shortbow", "Arco Curto" ] ]
+    valid.each { |owner, slug, label| assert_equal [ true, "Inimigo: qualquer → #{label}" ], rule.(owner, feature.(owner, slug)).then { [ it.valid?, it.label ] } }
+
+    assert_not rule.(sahuagin, feature.(sahuagin, "bite")).valid?, "a weapon alone, with a multiattack"
+    assert_not rule.(sahuagin, feature.(sahuagin, "blood-frenzy")).valid?
+    assert_not rule.(sahuagin, feature.(goblin, "scimitar")).valid?, "another monster's"
+    assert_not rule.(sahuagin, nil).valid?
+    assert_not build_gambit(owner: sahuagin).valid?, "the characters' Ataque"
+    assert_not rule.(goblin, feature.(goblin, "scimitar"), target: :self).valid?
+    assert_not rule.(goblin, feature.(goblin, "scimitar"), condition: :resource_at_least, condition_value: 1).valid?
+    [ player_characters(:aragorn), GambitPreset.new(name: "Preset") ].each { assert_not rule.(it, feature.(goblin, "scimitar")).valid? }
+  end
+
   test "the target must fit the action's natural target" do
     second_wind = class_features(:fighter_second_wind)
     precision = class_features(:fighter_battle_master_maneuver_precision_attack)
@@ -138,11 +159,11 @@ class GambitTest < ActiveSupport::TestCase
     assert_not rule.(level_one, :enemy).valid?
   end
 
-  test "condition_value is required within 1..99 for hp_below and blank otherwise" do
+  test "condition_value is required within 1..100 for hp_below and blank otherwise" do
     assert_not build_gambit(condition: :hp_below).valid?
     assert_not build_gambit(condition: :hp_below, condition_value: 0).valid?
-    assert_not build_gambit(condition: :hp_below, condition_value: 100).valid?
-    assert build_gambit(condition: :hp_below, condition_value: 99).valid?
+    assert_not build_gambit(condition: :hp_below, condition_value: 101).valid?
+    assert build_gambit(condition: :hp_below, condition_value: 100).valid?
     assert_not build_gambit(condition: :lowest_hp, condition_value: 50).valid?
     assert build_gambit(condition: :lowest_hp).valid?
   end

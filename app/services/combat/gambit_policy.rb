@@ -72,6 +72,7 @@ module Combat
         when "attack" then option.type == :attack
         when "class_feature" then option.class_feature&.id == gambit.class_feature_id
         when "spell" then option.spell? && option.spell.id == gambit.spell_id
+        when "monster_feature" then option.monster_feature&.id == gambit.monster_feature_id
         end
       end
 

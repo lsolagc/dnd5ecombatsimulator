@@ -25,10 +25,10 @@ Phase 0 of the DDD refactor of the combat simulator (then `CombatSimulatorServic
 [Combat::Simulator](/architecture/combat-simulator.md), `Combat::GambitPolicy` and `Combat::TurnExecutor`):
 three checks over the same compositions, defined once in `CombatRegression::COMPOSITIONS`, on the
 content of `db/seeds` (Campeão, Cavaleiro Arcano, Mestre de Batalha, the Goblin and the Sahuagin, levels and choices adjusted per
-composition, every change rolled back). Eight compositions × seeds 1–12 = 96 simulations: 1v1 and 2v1,
+composition, every change rolled back). Nine compositions × seeds 1–12 = 108 simulations: 1v1 and 2v1,
 random and gambit-driven, one cut at `max_rounds: 2`, one (`defesas`) that gives the characters
-resistances, an immunity and a vulnerability, which no seed character has, and two against a
-[monster](/models/monster.md) (`campeao-vs-goblin`, `campeao-vs-sahuagin`).[^compositions] Each
+resistances, an immunity and a vulnerability, which no seed character has, and three against a
+[monster](/models/monster.md) (`campeao-vs-goblin`, random; `campeao-vs-sahuagin` and `campeao-mestre-vs-sahuagin`, by its gambits).[^compositions] Each
 entry names a seed character or monster (a monster as it is; distinct within its composition) and may change only its
 `level`, add `spells` to the seed's, replace its known `maneuvers`, give it `gambits` (in `add_rule!`'s
 shorthand: target enemy, condition any and Ataque unless given) and set its `defenses`
@@ -40,7 +40,7 @@ shorthand: target enemy, condition any and Ataque unless given) and set its `def
   the set stops covering a critical hit, a maneuver rider (also on a crit), Distracting Strike's
   advantage, a spell turn, War Magic's bonus attack, Action Surge at random and by gambit, a Second
   Wind heal, a gambit entry, an idle entry, both outcomes, Eldritch Strike's disadvantage on a save
-  (counted by a spy on `Combat::ActionRunner.call`), an attack with each of the Goblin's two weapons, the Sahuagin's multiattack and Blood Frenzy, and
+  (counted by a spy on `Combat::ActionRunner.call`), an attack with each of the Goblin's two weapons, the Sahuagin's multiattack, Blood Frenzy and rule at the wounded, and
   a hit with one, and damage halved by a resistance, blocked by an
   immunity and doubled by a vulnerability (read off the log: damage rolled against HP lost).[^test]
 - **Query ceiling** (`queries.yml`): per composition, the most queries any seed runs (schema lookups
@@ -87,7 +87,7 @@ unlocks and a monster's features. The first two load in a fixed order since phas
 test reorders the rows and checks it. Before that they loaded with no `ORDER BY` (the spells through a
 hash join on a table `SeedData` updates in place), and the harness had to pin the order itself.
 
-# Baseline (2026-12-06)
+# Baseline (2026-12-07 UTC)
 
 Docker Desktop on WSL2 (Linux 6.18.58), AMD Ryzen 7 2700 (16 threads), Ruby 3.4.2 + YJIT, Rails 8.0.2,
 Postgres 16.15, 40 rounds. Re-record it (`RECORD=1`) whenever a composition is added (the task counts one
@@ -95,14 +95,15 @@ with no base as over), or the kernel or Docker changes: a WSL kernel update alon
 
 | Composition | ms/sim | relative | queries/sim (max) |
 |---|---|---|---|
-| campeao-vs-mestre | 33.13 | 0.947 | 29 |
-| mestre-cavaleiro-vs-campeao-gambits | 49.61 | 1.469 | 43 |
-| cavaleiro-vs-campeao | 33.16 | 0.971 | 27 |
-| campeao-cavaleiro-vs-mestre | 46.62 | 1.356 | 41 |
-| defesas | 59.20 | 1.709 | 46 |
-| mestre-vs-cavaleiro-curto | 28.77 | 0.817 | 28 |
-| campeao-vs-goblin | 13.03 | 0.383 | 13 |
-| campeao-vs-sahuagin | 15.53 | 0.453 | 13 |
+| campeao-vs-mestre | 32.59 | 1.008 | 29 |
+| mestre-cavaleiro-vs-campeao-gambits | 49.46 | 1.553 | 43 |
+| cavaleiro-vs-campeao | 33.13 | 1.030 | 27 |
+| campeao-cavaleiro-vs-mestre | 45.48 | 1.456 | 41 |
+| defesas | 58.85 | 1.818 | 46 |
+| mestre-vs-cavaleiro-curto | 27.49 | 0.859 | 28 |
+| campeao-vs-goblin | 13.49 | 0.423 | 14 |
+| campeao-vs-sahuagin | 17.30 | 0.532 | 16 |
+| campeao-mestre-vs-sahuagin | 26.68 | 0.814 | 29 |
 
 Indomitable runs on real content since 2026-11-02: Fireball against the Campeão (9) and the Mestre de Batalha (15) in `cavaleiro-vs-campeao` and `campeao-cavaleiro-vs-mestre` (see [indomitable-spell-saves-impact.md](/architecture/indomitable-spell-saves-impact.md)); the coverage check does not count it (the log does not record saves).
 

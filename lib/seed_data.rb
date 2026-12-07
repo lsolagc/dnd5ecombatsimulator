@@ -3,7 +3,7 @@ module SeedData
   ROOT = Rails.root.join("db/seeds")
   CLASS_KEYS = %w[ name hit_die description spellcasting_modifier progression features ].freeze
   CHARACTER_KEYS = %w[ name level class fighting_style martial_archetype combatant spells maneuvers ].freeze
-  MONSTER_KEYS = %w[ name challenge_rating size creature_type combatant features ].freeze
+  MONSTER_KEYS = %w[ name challenge_rating size creature_type combatant features gambits ].freeze
 
   module_function
 
@@ -54,6 +54,11 @@ module SeedData
       m.combatant_attributes = data["combatant"] if data["combatant"]
     end
     Array(data["features"]).each { save(monster.monster_features.find_or_initialize_by(slug: it.fetch("slug")), it) }
+    return unless data["gambits"]
+
+    monster.replace_gambits(data["gambits"].map do |rule|
+      rule.except("action").merge("action_kind" => "monster_feature", "monster_feature" => monster.monster_features.find_by!(slug: rule.fetch("action")))
+    end)
   end
 
   # A feature's `subclass_features` are its subclass_progression children: the feature is their marker.

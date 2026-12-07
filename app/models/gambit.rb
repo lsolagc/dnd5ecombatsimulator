@@ -15,6 +15,7 @@ class Gambit < ApplicationRecord
   belongs_to :owner, polymorphic: true
   belongs_to :class_feature, optional: true
   belongs_to :spell, optional: true
+  belongs_to :monster_feature, optional: true
 
   # Messages are whole pt-BR sentences: the gambits screen shows them as they are (errors.map(&:message)).
   # validate: makes a tampered enum value a validation error instead of an ArgumentError.
@@ -22,11 +23,13 @@ class Gambit < ApplicationRecord
   # Append new conditions with new values; never renumber (stored as integers).
   enum :condition, { any: 0, hp_below: 1, lowest_hp: 2, hp_above: 3, highest_hp: 4, marked: 5, unmarked: 6, resource_at_least: 7 },
                     prefix: true, validate: { message: "Condição inválida" }
-  enum :action_kind, { attack: 0, class_feature: 1, spell: 2 }, prefix: :action, validate: { message: "Ação inválida" }
+  enum :action_kind, { attack: 0, class_feature: 1, spell: 2, monster_feature: 3 }, prefix: :action, validate: { message: "Ação inválida" }
 
   validates :position, presence: true, inclusion: { in: 1..MAX_PER_OWNER, message: "A posição vai de 1 a #{MAX_PER_OWNER}" }
+  validates :condition_value, numericality: { only_integer: true, in: 1..100, message: "O valor da condição vai de 1 a 100 (%)" },
+                              if: :condition_hp_below? # 100: wounded, any HP missing
   validates :condition_value, numericality: { only_integer: true, in: 1..99, message: "O valor da condição vai de 1 a 99 (%)" },
-                              if: -> { condition_hp_below? || condition_hp_above? }
+                              if: :condition_hp_above?
   validates :condition_value, numericality: { only_integer: true, in: 1..20, message: "O valor do recurso vai de 1 a 20" },
                               if: :condition_resource_at_least?
   validates :condition_value, absence: { message: "Esta condição não usa valor" }, unless: -> { condition.in?(CONDITIONS_WITH_VALUE) }
@@ -36,7 +39,7 @@ class Gambit < ApplicationRecord
   validate :owner_has_room
 
   # The attributes a SimulationBatch copies (and the simulator rebuilds unsaved gambits from).
-  SNAPSHOT_ATTRIBUTES = %w[position enabled target condition condition_value action_kind class_feature_id spell_id].freeze
+  SNAPSHOT_ATTRIBUTES = %w[position enabled target condition condition_value action_kind class_feature_id spell_id monster_feature_id].freeze
 
   # The rule as copied into a batch: its attributes plus the readable texts at copy time, so the log
   # never depends on the database (a renamed feature or spell, an edited rule).
@@ -81,10 +84,11 @@ class Gambit < ApplicationRecord
     when "attack" then "Ataque"
     when "class_feature" then class_feature&.name
     when "spell" then spell&.name
+    when "monster_feature" then monster_feature&.name
     end
   end
 
-  # The action as one select value ("attack", "class_feature:ID", "spell:ID"), the encoding of
+  # A character's action as one select value ("attack", "class_feature:ID", "spell:ID"), the encoding of
   # GambitsHelper#gambit_action_options and GambitsController.
   def action_choice
     action_attack? ? "attack" : "#{action_kind}:#{class_feature_id || spell_id}"
@@ -93,7 +97,7 @@ class Gambit < ApplicationRecord
   # The action's natural target ("self", "ally" or "enemy"); nil when it has no active effect.
   def action_target
     case action_kind
-    when "attack" then "enemy"
+    when "attack", "monster_feature" then "enemy"
     when "class_feature" then action_surge? ? "self" : active_feature_payload&.dig("target")
     when "spell" then spell&.effect_payload&.dig("target")
     end
@@ -130,10 +134,16 @@ class Gambit < ApplicationRecord
         errors.add(:spell, "Escolha a magia da ação") if spell.nil?
         errors.add(:class_feature, "Uma ação de magia não leva feature") if class_feature_id
       end
+
+      if action_monster_feature?
+        errors.add(:monster_feature, "Escolha um dos ataques do monstro") unless owner.is_a?(Monster) && owner.attack_features.include?(monster_feature)
+      elsif owner.is_a?(Monster)
+        errors.add(:base, "A ação de um monstro é um dos ataques dele")
+      end
     end
 
     def target_fits_the_action
-      return if target.nil? || %i[base class_feature spell].any? { |attribute| errors.include?(attribute) }
+      return if target.nil? || %i[base class_feature spell monster_feature].any? { |attribute| errors.include?(attribute) }
 
       natural = action_target
       if natural.nil?
@@ -143,11 +153,11 @@ class Gambit < ApplicationRecord
       end
     end
 
-    # Ataque and cantrips spend nothing, so "recurso ≥ X" has nothing to measure.
+    # Ataque, a monster's attacks and cantrips spend nothing, so "recurso ≥ X" has nothing to measure.
     def resource_condition_has_a_resource
       return unless condition_resource_at_least?
 
-      errors.add(:condition, "\"Recurso no mínimo\" precisa de uma ação que gaste recurso") if action_attack? || (action_spell? && spell&.cantrip?)
+      errors.add(:condition, "\"Recurso no mínimo\" precisa de uma ação que gaste recurso") if action_attack? || action_monster_feature? || (action_spell? && spell&.cantrip?)
     end
 
     def owner_has_room

@@ -146,29 +146,38 @@ class SimulationBatchesControllerTest < ActionDispatch::IntegrationTest
       assert_select "input[name$='[current_hit_points]'][value='7'][max='7']"
       assert_select "input[name$='[armor_class]'][value='15']"
       assert_select ".sim-card__weapons", text: /Armas\s+Cimitarra \+4, 1d6 \+ 2 cortante · Arco Curto \+4, 1d6 \+ 2 perfurante/
+      assert_select ".sim-card__gambits", text: /\AGambits\s+Ação aleatória\z/
       assert_select "[name$='[attack_bonus]'], [name$='[damage_dice]'], [name$='[damage_type]'], a", count: 0
     end
     assert_select "template[data-combatant-id='#{player_characters(:aragorn).combatant.id}'] input[name$='[quantity]']", count: 0
   end
 
-  test "a card with a multiattack shows it, and not the weapons it leaves out" do
+  test "a card with multiattacks shows them, not the weapons alone, and its rules, read-only" do
     SeedData.load_monster(SeedData::ROOT.join("monsters/sahuagin.yml"))
 
     get new_simulation_batch_url
 
-    assert_select "template[data-combatant-id='#{Monster.find_by!(name: "Sahuagin").combatant.id}'] .sim-card__weapons" do |weapons|
-      assert_equal "Ataque múltiplo: Mordida +3, 1d4 + 1 perfurante + Lança +3, 1d8 + 1 perfurante", weapons.text.squish
+    assert_select "template[data-combatant-id='#{Monster.find_by!(name: "Sahuagin").combatant.id}']" do
+      assert_select ".sim-card__weapons" do |weapons|
+        assert_equal "Ataque múltiplo: Mordida +3, 1d4 + 1 perfurante + Lança +3, 1d8 + 1 perfurante · Mordida +3, 1d4 + 1 perfurante + Garras +3, 1d4 + 1 cortante", weapons.text.squish
+      end
+      assert_select ".sim-card__gambits" do |gambits|
+        assert_equal "Gambits 1. Inimigo: HP < 100% → Mordida + Lança · 2. Inimigo: qualquer → Mordida + Lança", gambits.text.squish
+      end
+      assert_select "a", count: 0
     end
   end
 
   test "new queries the same with more monsters" do
-    create_goblin
+    rule = ->(monster) { monster.add_gambit(target: :enemy, condition: :any, action_kind: :monster_feature, monster_feature: monster.monster_features.first).persisted? or flunk }
+    rule.(create_goblin)
     count = -> { CombatRegression.count_queries { get new_simulation_batch_url } }
     count.call # warm up
     before = count.call
     3.times do |n|
       ogre = Monster.create!(name: "Ogro #{n}", challenge_rating: 2, size: "large", creature_type: "giant")
       ogre.monster_features.create!(name: "Clava", slug: "club", effect_payload: { kind: "damage", attack: "weapon", attack_bonus: 6, roll: "2d8 + 4", damage_type: "bludgeoning", target: "enemy" })
+      rule.(ogre)
     end
 
     assert_equal before, count.call

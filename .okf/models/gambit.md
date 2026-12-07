@@ -1,7 +1,7 @@
 ---
 type: Model
 title: "Gambit"
-description: One FFXII-style turn rule (target + condition → action) owned by a PlayerCharacter or a GambitPreset, up to 6 per owner, evaluated by position in Combat::GambitPolicy.
+description: One FFXII-style turn rule (target + condition → action) owned by a PlayerCharacter, a Monster or a GambitPreset, up to 6 per owner, evaluated by position in Combat::GambitPolicy.
 resource: app/models/gambit.rb
 tags: [combat, gambits]
 generated:
@@ -28,23 +28,21 @@ A `Gambit` belongs to a polymorphic `owner` ([PlayerCharacter](/models/player-ch
 [Combat::GambitPolicy](/architecture/combat-simulator.md) evaluates the
 enabled ones top to bottom.[^gambit-rb]
 
-Caveat: now that [Monster](/models/monster.md) exists (no gambits of its own
-yet: they come after the sahuagin, issue #56), the owner could be the
-[Combatant](/models/combatant.md) instead of the `PlayerCharacter`, since
-`Combatant` is already the supertype of everything that fights (a monster
-would be another `combatable` type). The polymorphic owner does not require
-it, and a monster's actions need a new `action_kind` either way;
-[issue #46](https://github.com/lsolagc/dnd5ecombatsimulator/issues/46) weighs
-it, not planned soon.[^issue-46]
+A [Monster](/models/monster.md) owns its gambits too (epic Monster, S3), seeded from
+its YAML file: no screen edits them (issue #55). The owner is the sheet, not the
+[Combatant](/models/combatant.md): [issue #46](https://github.com/lsolagc/dnd5ecombatsimulator/issues/46)
+weighed it and was closed, since the polymorphic owner already serves.[^issue-46]
 
 - `target`: `self` / `ally` / `enemy` (prefixed: `target_self?`).
-- `condition` (enum in code, prefixed `condition_*`): `any`, `hp_below` /
-  `hp_above` (`condition_value` 1..99 %), `lowest_hp`, `highest_hp`, `marked`,
-  `unmarked`, `resource_at_least` (`condition_value` 1..20; rejected with Ataque
-  and cantrips). New values are appended, never renumbered.
-- Action: `action_kind` `attack` (no record) / `class_feature` (FK) / `spell` (FK).
+- `condition` (enum in code, prefixed `condition_*`): `any`, `hp_below`
+  (`condition_value` 1..100 %; 100 is "wounded", any HP missing), `hp_above` (1..99 %), `lowest_hp`, `highest_hp`, `marked`,
+  `unmarked`, `resource_at_least` (`condition_value` 1..20; rejected with Ataque,
+  a monster's attacks and cantrips). New values are appended, never renumbered.
+- Action: `action_kind` `attack` (no record) / `class_feature` (FK) / `spell` (FK) /
+  `monster_feature` (FK): a monster's rule takes only this last kind, with one of its
+  `Monster#attack_features` (a multiattack, or a weapon if it has none), and no other owner takes it.
   A DB check constraint keeps the FKs consistent with the kind.
-- The target must fit the action's natural target (attack → enemy; payload
+- The target must fit the action's natural target (attack and a monster's attacks → enemy; payload
   `self`/`enemy` → same; `ally` → ally or self), read from the feature's effect at the
   owner's level (`ClassFeature#action_payload_at`, the same function the simulator uses): a
   character's rule at the character's level, a preset's (no level) at the feature's highest
@@ -55,13 +53,13 @@ it, not planned soon.[^issue-46]
   constraint **deferrable initially deferred** lets a reorder permute positions inside one
   transaction.[^gambit-test]
 - The list rules live in the `GambitOwner` concern (`app/models/concerns/gambit_owner.rb`, included by
-  `PlayerCharacter` and `GambitPreset`, which also declares `has_many :gambits, -> { order(:position) },
+  `PlayerCharacter`, `Monster` and `GambitPreset`, which also declares `has_many :gambits, -> { order(:position) },
   as: :owner`): positions stay contiguous 1..n and every write of them runs in `with_gambits_locked`
   (one transaction holding a row lock on the owner). `add_gambit(attributes)` (next position; returns
   the gambit, saved or with errors), `move_gambit(gambit, :up/:down)` (nothing moves at either end),
   `reorder_gambits(ids)` (false, changing nothing, unless an exact permutation of the owner's ids),
   `remove_gambit(gambit)` (compacts the rest; another owner's rule raises `RecordNotFound`), `replace_gambits(list_of_attributes)` (used by
-  `lib/gambit_setups.rb`) and `copy_gambits_from(other)`. `GambitsController` keeps only the HTTP
+  `lib/gambit_setups.rb` and the monsters' seeds) and `copy_gambits_from(other)`. `GambitsController` keeps only the HTTP
   format checks (direction, ids) and calls these.
 - `to.copy_gambits_from(from)` is the only copy (preset save, overwrite and apply): deletes `to`'s
   rules and creates new rows from `from`'s in priority order, positions 1..n. Returns false, changing

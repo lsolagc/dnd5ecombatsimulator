@@ -1,6 +1,6 @@
 <% content_for :title, "Novo experimento" %>
 <% characters = PlayerCharacter.includes(:player_class, :combatant, gambits: %i[class_feature spell]).order(:name) %>
-<% monsters = Monster.includes(:combatant, :monster_features).order(:name) %>
+<% monsters = Monster.includes(:combatant, :monster_features, gambits: :monster_feature).order(:name) %>
 <% sheets = characters + monsters %>
 <% selected = sheets.index_by { |sheet| sheet.combatant.id } %>
 

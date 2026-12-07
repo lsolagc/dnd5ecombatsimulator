@@ -25,9 +25,15 @@ features:
   - name: Lança
     slug: spear
     effect_payload: { kind: damage, attack: weapon, attack_bonus: 3, roll: "1d8 + 1", damage_type: piercing, target: enemy }
-  - name: Ataque Múltiplo
+  - name: Mordida + Lança
     slug: multiattack
     effect_payload: { kind: multiattack, attacks: [bite, spear] }
+  - name: Mordida + Garras
+    slug: multiattack-claws
+    effect_payload: { kind: multiattack, attacks: [bite, claws] }
   - name: Blood Frenzy
     slug: blood-frenzy
     effect_payload: { kind: advantage, roll: weapon_attack, when: target_wounded }
+gambits:
+  - { target: enemy, condition: hp_below, condition_value: 100, action: multiattack }
+  - { target: enemy, condition: any, action: multiattack }
