@@ -83,6 +83,23 @@ Ao contrário das skills, executam fora do modelo:
   `git commit-tree`, alias de git e `--no-verify`. Editar `.claude/hooks/` e `.claude/settings.json`
   pelas ferramentas Edit/Write é negado por `permissions.deny`.
 
+## Agent skills
+
+### Issue tracker
+
+Issues e specs ficam no GitHub Issues, via `gh`. Ver `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Os cinco nomes padrão (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`).
+Ver `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context. Onde uma skill disser `GLOSSARY.md`, use `.okf/ubiquitous-language.md`; onde disser ADR ou
+`docs/adr/`, use um conceito `type: Decision` em `.okf/architecture/`. Não crie `GLOSSARY.md` nem `docs/adr/`.
+Ver `docs/agents/domain.md`.
+
 ## Para inicializadores de IA específicos
 
 Este arquivo é a fonte única de contexto. Arquivos como `CLAUDE.md` ou
