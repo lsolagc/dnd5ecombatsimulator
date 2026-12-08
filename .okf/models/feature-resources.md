@@ -1,7 +1,7 @@
 ---
 type: Guide
 title: Feature resources
-description: Read before adding or changing a class's features. How a class feature says what it spends (own uses, a shared pool, nothing), worked cases from classes not built yet (Lay on Hands, Ki, Divine Smite), and what the engine cannot run yet.
+description: Read before adding or changing a class's features. How a class feature says what it spends (uses of its own, limited or not, or a shared pool), worked cases from classes not built yet (Lay on Hands, Ki, Divine Smite), and what the engine cannot run yet.
 tags: [class, feature, combat]
 generated:
   by: claude-code/claude-opus-5-5
@@ -32,7 +32,7 @@ resource pool says its size. The size is a number from 1 up, or unlimited.
 |---|---|---|
 | uses only it spends | its own `uses` or `uses_formula` | Second Wind |
 | a resource that several features spend | a `resource_pool` feature with the size; each spender has the pool's `resource_name` and no uses | Combat Superiority and its maneuvers |
-| nothing | `uses: unlimited` | War Magic |
+| uses of its own, without a limit | `uses: unlimited` | War Magic |
 | spell slots | not supported yet (refused without uses) | Divine Smite |
 
 A pool's spender need not be an attack; the pool belongs to the same class and is in
@@ -58,13 +58,16 @@ None is built yet; each was discussed while refining issue #59.
 
 # What the engine cannot run yet
 
-Most of these fail without an error. Solve each with the first class that needs it.
+Most of these fail without an error. Solve each with the first feature that needs it.
 
 | A feature that | What happens today |
 |---|---|
 | spends a pool and is not a maneuver | It is taken for a maneuver the character has not learned, so it is never offered.[^feature-book-rb] |
 | spends the second pool of a character | Only the first pool is found, so the feature is unlimited.[^player-character-rb] |
 | spends more than 1 point at a time | Each activation spends exactly 1. |
+| has an unknown variable in its `uses_formula` | The variable counts as 0. Agreed for then: the variable is refused, and a formula gives at least 1 use. |
+| has uses per turn or round (Sneak Attack) | `recharge_type` is ignored: the uses are per fight. |
+| belongs to a monster and is limited (a breath that recharges, spells per day) | A `MonsterFeature` has no uses. |
 | has a formula with a multiplication | Anything but `+` and `-` is dropped: `5 * actor_level` is worth 5.[^roll-expression-rb] |
 
 [^issue-59]: Source: GitHub issue #59: class features declare their uses

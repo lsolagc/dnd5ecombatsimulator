@@ -1,7 +1,7 @@
 ---
 type: Glossary
 title: Ubiquitous language
-description: The project's agreed vocabulary in one place (action, Attack action, attack, effect, rider, action cost, feature book, combatant, monster, participant, encounter, simulator, gambit policy, turn executor; voluntary and automatic features; effect kinds; condition, status, criterion), with each term's name in code and its meaning, so code, UI and docs use the same words.
+description: The project's agreed vocabulary in one place (action, Attack action, attack, effect, rider, action cost, feature book, combatant, monster, participant, encounter, simulator, gambit policy, turn executor; voluntary and automatic features; effect kinds; resource, use; condition, status, criterion), with each term's name in code and its meaning, so code, UI and docs use the same words.
 tags: [combat, gambits]
 generated:
   by: claude-code/claude-opus-5-5
@@ -74,10 +74,22 @@ feature's name. Besides `heal`, `damage` and `modifier`:
 | **Grants activity** | `kind: grants_activity` | `count` activities (`activity`: `weapon_attack`, `disengage`, `hide`, or a list to choose one from) at an **action cost** (`as`), optionally only once the turn's action did something (`after: { cast_with_action: cantrip \| any_spell }`): War Magic, Improved War Magic; Nimble Escape (`[disengage, hide]`, no `after`). |
 | **Rider** (effect kind) | `kind: rider` | See **Rider** above: declared with `event`, `applies`, `against` and `ends`. |
 | **Reroll** (Rerolagem) | `kind: reroll`, `Combat::Reroll` | Roll a `roll` (`saving_throw`) again `when` it `failed` (Indomitable), spending a use; with advantage or disadvantage only one die is rerolled (`Dice::D20Roll#reroll_lower_die`). One rule for every source, applied wherever a save is rolled. |
-| **Resource pool** | `kind: resource_pool` | A shared pool of uses: every feature with the same `resource_name` spends it (Combat Superiority's superiority dice, paid by the maneuvers). |
+| **Resource pool** | `kind: resource_pool` | A shared pool of uses: every feature with the same `resource_name` spends it, each as often as it likes until the pool runs out, and has no uses of its own (Combat Superiority's superiority dice, paid by the maneuvers). |
 | **Multiattack** (ataque múltiplo) | `kind: multiattack`, only in a `MonsterFeature` | The weapons a **monster** attacks with in its turn, one attack each, in a fixed order (`attacks: [bite, spear]`), each at its own target. A monster may have several; with any, it always uses one, picked by its gambits or at random. Not Extra Attack (`attacks_per_action`), a character's. |
 | **Advantage** (effect kind) | `kind: advantage`, only in a `MonsterFeature` | Rolls a `roll` (`weapon_attack`) with advantage `when` a condition holds: Blood Frenzy's, against a **wounded** target. |
 | **Turn record** | `Combat::TurnRecord` | One entry of a round's turns in the `round_log`: who acted, the action, its effects and the gambit behind it. |
+
+# Resources and uses
+
+Agreed on 2026-12-07. How a class feature declares its resource:
+[Feature resources](/models/feature-resources.md).
+
+| Term | In code | Meaning |
+|---|---|---|
+| **Resource** (recurso) | the `resource_at_least` **criterion** | What a **combatant** turns to (a que recorre) to use a **voluntary feature** or cast a spell. It has a maximum, a number or unlimited: the Barbarian's level 20 Rage is an unlimited resource, not the lack of one. The Attack action, cantrips and **automatic features** spend none. The word is for all of them at once; a sentence names the resource itself: two uses of Action Surge, four superiority dice, three spell slots. |
+| **Use** (uso) | `uses` / `uses_formula` / `unlimited_uses` of an unlock (`ClassFeature#uses_at`) | A feature's resource: one time it can be used within an interval. At the table the interval is usually a short or long rest; in the simulator it is one fight, the only one it counts today, though some features have a shorter one (Sneak Attack: one turn). |
+| **Spell slot** (espaço de magia) | `Combat::Participant#available_spell_slots` | What casting a spell that is not a cantrip spends. Not a use: a monster's spells per day (Rakshasa, not built yet) will have uses instead of slots. |
+| **Maximum, starting, left** (máximo, inicial, restante) | maximum: `ClassFeature#uses_at`, `PlayerCharacter#spell_slots`; left: `Combat::Participant#uses_left`, `#available_spell_slots` | The three amounts of a resource: the most the sheet allows, what the participant starts the fight with, what it still has. Starting equals the maximum today; an experiment will be able to set it lower, down to none, as it does with HP ([issue #60](https://github.com/lsolagc/dnd5ecombatsimulator/issues/60)). |
 
 # Conditions, status and criteria
 
