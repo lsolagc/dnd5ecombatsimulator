@@ -88,6 +88,13 @@ class Combat::FeatureBookTest < ActiveSupport::TestCase
     assert_equal 1, Combat::FeatureBook.new(player_characters(:eldritch_knight_ten)).initial_uses[surge.id]
   end
 
+  test "initial_uses: a level that makes a limited feature unlimited leaves it out" do
+    surge = class_features(:fighter_action_surge) # level 2: one use
+    surge.class_feature_unlocks.create!(level: 10, description: "Test", uses: "unlimited")
+
+    assert_not Combat::FeatureBook.new(player_characters(:eldritch_knight_ten)).initial_uses.key?(surge.id)
+  end
+
   test "the queries never draw from the RNG" do
     # They run on every turn and attack; a draw would desync every seeded simulation.
     book = Combat::FeatureBook.new(player_characters(:eldritch_knight_ten))

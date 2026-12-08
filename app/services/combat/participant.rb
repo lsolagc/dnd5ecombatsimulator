@@ -105,11 +105,13 @@ module Combat
     end
 
     # Action Surge as an option (Combat::GambitPolicy's gambit action, Combat::TurnExecutor's random surge):
-    # unlocked and with a use left, else nil.
+    # unlocked and with a use left or unlimited, else nil.
     def action_surge_option
       unlock = feature_book.unlock_with("extra_action")
-      uses = unlock && uses_left(unlock.class_feature_id)
-      ActionOption.new(type: :action_surge, class_feature: unlock.class_feature, uses_remaining: uses) if uses.is_a?(Integer) && uses.positive?
+      return unless unlock
+
+      uses = uses_left(unlock.class_feature_id)
+      ActionOption.new(type: :action_surge, class_feature: unlock.class_feature, uses_remaining: uses) unless uses&.<=(0)
     end
 
     # Runs the self-targeted heal and damage passives of the trigger ("turn_start", "turn_end") whose HP

@@ -50,10 +50,14 @@ on the level where the effect changes (`db/seeds/templates/class.yml`).
 
 Uses inherit the same way: those in force at a level are the `uses` (or, without
 it, the `uses_formula`) of the highest unlock at or below it that has either
-(`ClassFeature#uses_at(level)`, read by `Combat::FeatureBook#initial_uses`). With
-none, the feature is unlimited (an `extra_action` is then never offered); a level
-cannot make a limited one unlimited again. What a feature should declare:
-[Feature resources](/models/feature-resources.md).
+(`ClassFeature#uses_at(level)`, read by `Combat::FeatureBook#initial_uses`). `uses`
+is a number from 1 up or, in a seed, `unlimited`: the writer `#uses=` stores that in
+`unlimited_uses`, a number and unlimited replacing each other. So a level can make a
+limited feature unlimited, and it is inherited like the number.
+
+An unlock whose level has a voluntary effect or a `resource_pool` in force and no uses
+is refused (`#declares_its_uses`, issue #59), unless the voluntary feature spends a pool
+(`ClassFeature#spends_a_pool_at?`): [Feature resources](/models/feature-resources.md).
 
 Beyond the active-use shape, `effect_payload` also carries an optional
 `trigger` (`"always"`, `"turn_start"`, `"turn_end"`) and `conditions` map —
@@ -75,6 +79,12 @@ exactly a `kind` (`Combat::Status::KINDS`) and an `ends`
 rounds stay with [issue #45](https://github.com/lsolagc/dnd5ecombatsimulator/issues/45).[^issue-45]
 
 # Effect vocabulary
+
+Each kind also says whether it is `voluntary`, that is, whether the player decides to
+use it ([voluntary feature](/ubiquitous-language.md)); a test fails on a kind that does
+not. `ClassFeatureUnlock.voluntary?(payload)` reads it: a payload with a `trigger` never
+is. Voluntary: `heal`, `damage`, `extra_action`, `grants_activity`, `reroll` and the
+monsters' `multiattack`.
 
 Every `effect_payload` is validated against one table,
 `ClassFeatureUnlock::EFFECT_KINDS` (enumerable, the base of a future wizard for
@@ -133,7 +143,8 @@ in an encounter. `CombatAction`, `EffectInstance`, executor results, and
 | level | integer | 1-20 |
 | action_type | enum | Optional override |
 | recharge_type | enum | Optional override |
-| uses | integer | Fixed uses from this level on (see Inheritance) |
+| uses | integer | Fixed uses from this level on, 1 or more (see Inheritance) |
+| unlimited_uses | boolean | Unlimited from this level on; set by `uses: unlimited` |
 | uses_formula | string | Variable-use formula, from this level on too |
 | resource_name | string | Optional override |
 | description | text | Level-specific description |

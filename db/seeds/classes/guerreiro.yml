@@ -443,6 +443,7 @@ features:
         notes: "Implementado em Combat::TurnExecutor#war_magic_turn: exatamente UM ataque com arma (não a ação de Ataque, então sem Extra Attack) dispara sempre que a ação normal do turno for conjurar um truque (cast_spell com spell.cantrip? true), sem consumir recurso (a ação bônus ainda não é modelada). Não encadeia com Action Surge nem com o próprio ataque bônus."
         unlocks:
           - level: 7
+            uses: unlimited
             description: Conjurar um truque como ação permite um ataque com arma como ação bônus.
             effect_payload: { kind: grants_activity, activity: weapon_attack, count: 1, as: bonus_action, after: { cast_with_action: cantrip } }
       - name: Eldritch Strike
@@ -468,5 +469,6 @@ features:
         notes: "Implementado em Combat::TurnExecutor#war_magic_turn: mesma regra do War Magic (um único ataque com arma, sem Extra Attack), mas sem restringir a truque — qualquer cast_spell na ação normal do turno dispara o ataque bônus."
         unlocks:
           - level: 18
+            uses: unlimited
             description: Conjurar qualquer magia como ação permite um ataque com arma como ação bônus.
             effect_payload: { kind: grants_activity, activity: weapon_attack, count: 1, as: bonus_action, after: { cast_with_action: any_spell } }

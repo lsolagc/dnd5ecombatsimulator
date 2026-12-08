@@ -158,6 +158,21 @@ class Combat::TurnExecutorTest < ActiveSupport::TestCase
     assert_nil executor.action_surge_turn(actor: fighter, round: 1, turn: 2)
   end
 
+  test "an unlimited Action Surge grants one extra action on every turn, at random and by gambit" do
+    class_feature_unlocks(:action_surge_level_2).update!(uses: "unlimited")
+    extras = lambda do |actor|
+      encounter, executor = fight(party_one: [ actor ], party_two: [ sturdy(fresh_character(:aragorn_copy)) ])
+      (1..3).map { |round| executor.take_turn(participant_of(encounter, actor), round:, turn: round).count(&:extra) }
+    end
+
+    assert_equal [ 1, 1, 1 ], extras.(sturdy(fresh_character(:fighter_no_archetype_seven)))
+
+    by_gambit = sturdy(fresh_character(:fighter_no_archetype_seven))
+    add_gambit(by_gambit, position: 1, target: :self, action_kind: :class_feature, class_feature: class_features(:fighter_action_surge))
+    add_gambit(by_gambit, position: 2, target: :enemy, action_kind: :attack)
+    assert_equal [ 1, 1, 1 ], extras.(by_gambit)
+  end
+
   test "Indomitable rerolls a failed saving throw against the fighter and consumes a use, whatever its name" do
     class_features(:fighter_indomitable).update_columns(name: "Indomável") # found by its reroll kind
     fighter = player_characters(:fighter_indomitable_nine) # constitution: 12 (mod +1)

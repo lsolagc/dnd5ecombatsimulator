@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_07_021849) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_08_005416) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -27,6 +27,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_07_021849) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.jsonb "effect_payload"
+    t.boolean "unlimited_uses", default: false, null: false
     t.index ["class_feature_id", "level"], name: "index_class_feature_unlocks_on_class_feature_id_and_level", unique: true
     t.index ["class_feature_id"], name: "index_class_feature_unlocks_on_class_feature_id"
   end

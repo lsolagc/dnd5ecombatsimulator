@@ -24,7 +24,7 @@ status: draft
 
 # The rule
 
-Agreed on 2026-12-07, to be enforced by issue #59:[^issue-59] every
+Agreed on 2026-12-07 and checked when an unlock is saved (issue #59):[^issue-59] every
 [voluntary feature](/ubiquitous-language.md) says what it spends, and every
 resource pool says its size. The size is a number from 1 up, or unlimited.
 
@@ -32,10 +32,16 @@ resource pool says its size. The size is a number from 1 up, or unlimited.
 |---|---|---|
 | uses only it spends | its own `uses` or `uses_formula` | Second Wind |
 | a resource that several features spend | a `resource_pool` feature with the size; each spender has the pool's `resource_name` and no uses | Combat Superiority and its maneuvers |
-| nothing | `uses: unlimited` (issue #59) | War Magic |
-| spell slots | not supported yet | Divine Smite |
+| nothing | `uses: unlimited` | War Magic |
+| spell slots | not supported yet (refused without uses) | Divine Smite |
 
-A pool's spender need not be an attack. An automatic feature declares nothing.
+A pool's spender need not be an attack; the pool belongs to the same class and is in
+force at the spender's level. An automatic feature declares nothing.
+
+The check covers only the level of the unlock being saved. Editing or deleting an
+unlock does not check the higher ones that inherited its uses: a screen that edits
+features will have to. It also means a seed lists its unlocks in level order, a pool
+before its spenders.
 
 # Worked cases
 

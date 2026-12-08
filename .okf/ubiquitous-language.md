@@ -53,8 +53,8 @@ and spend different things.
 
 | Term | In code | Meaning |
 |---|---|---|
-| **Voluntary feature** (feature voluntária) | none yet | A feature the player decides to use, whatever it spends: Second Wind, Action Surge, Indomitable, War Magic, a maneuver. |
-| **Automatic feature** (feature automática) | none yet | A feature that applies by itself, with nothing to decide: Improved Critical, Survivor, Eldritch Strike. |
+| **Voluntary feature** (feature voluntária) | `ClassFeatureUnlock.voluntary?` | A feature the player decides to use, whatever it spends: Second Wind, Action Surge, Indomitable, War Magic, a maneuver. |
+| **Automatic feature** (feature automática) | neither voluntary nor a `resource_pool` | A feature that applies by itself, with nothing to decide: Improved Critical, Survivor, Eldritch Strike. |
 
 A **resource pool** (Combat Superiority) is neither: the player decides on what
 spends it. Avoid **executable** for a voluntary feature: an executable effect is

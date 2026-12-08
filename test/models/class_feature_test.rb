@@ -38,13 +38,13 @@ class ClassFeatureTest < ActiveSupport::TestCase
     assert_nil second_wind.action_payload_at, "nor at the highest level"
   end
 
-  test "the uses in force at a level are the highest unlock's at or below it that has uses or a formula" do
+  test "the uses in force at a level are the highest unlock's at or below it that has uses, a formula or unlimited" do
     surge = class_features(:fighter_action_surge) # fixtures: level 2, one use; level 17, two uses
-    { 5 => { uses_formula: "proficiency_bonus" }, 10 => {}, 12 => { uses: 0 } }.each do |level, uses|
+    { 5 => { uses_formula: "proficiency_bonus" }, 10 => {}, 12 => { uses: "unlimited" } }.each do |level, uses|
       surge.class_feature_unlocks.create!(level:, description: "Test", **uses)
     end
 
-    assert_equal [ nil, 1, 1, "proficiency_bonus", "proficiency_bonus", 0, 0, 2 ], [ 1, 2, 4, 5, 10, 12, 16, 17 ].map { surge.uses_at(it) }
+    assert_equal [ nil, 1, 1, "proficiency_bonus", "proficiency_bonus", :unlimited, :unlimited, 2 ], [ 1, 2, 4, 5, 10, 12, 16, 17 ].map { surge.uses_at(it) }
   end
 
   test "a kind the simulator runs by rules of its own is neither a turn action nor a passive" do

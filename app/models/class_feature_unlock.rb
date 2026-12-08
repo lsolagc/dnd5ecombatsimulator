@@ -12,41 +12,47 @@ class ClassFeatureUnlock < ApplicationRecord
   ACTIVITIES = %w[weapon_attack disengage hide].freeze
 
   # Every effect_payload kind => its required and optional fields, each with the values it accepts, as EffectPayloadValidation#value_problems reads them.
+  # voluntary: whether the player decides to use it (glossary: Voluntary feature), unless the payload has a trigger (.voluntary?).
   # See .okf/models/class-feature-unlock.md (Effect vocabulary)
   EFFECT_KINDS = {
     "heal" => {
+      voluntary: true,
       required: { "roll" => String, "target" => TARGETS },
       optional: { "trigger" => %w[turn_start turn_end], "conditions" => Hash, "save" => SAVE }
     },
     "damage" => {
+      voluntary: true,
       required: { "roll" => String, "target" => TARGETS },
       optional: { "damage_type" => String, "attack" => %w[spell weapon], "attack_bonus" => Integer, "save" => SAVE, "applies_to" => %w[weapon_attack],
                   "statuses" => [ STATUS ], "trigger" => %w[turn_start turn_end], "conditions" => Hash }
     },
     # attack_bonus and armor_class: no feature declares them, the sheet holds the final values (Archery, Defense in).
     "modifier" => {
+      voluntary: false,
       required: { "modifier" => %w[attack_bonus armor_class damage_bonus critical_hit_threshold], "value" => Integer },
       optional: { "trigger" => %w[always], "target" => TARGETS }
     },
     # One more action on the turn (Action Surge); its uses are the feature's.
-    "extra_action" => { required: {} },
+    "extra_action" => { voluntary: true, required: {} },
     # +count+ activities at +as+ cost, once the turn's action casts a spell if +after+ (War Magic: cantrip; Improved: any_spell).
     "grants_activity" => {
+      voluntary: true,
       required: { "activity" => [ ACTIVITIES ], "count" => (1..), "as" => ACTION_COSTS },
       optional: { "after" => { "cast_with_action" => %w[cantrip any_spell] } }
     },
     # Rides along a hit (Eldritch Strike): the target's next save against the attacker's own spells has disadvantage, until +ends+.
     # Only the Status kind the engine applies on a hit (Combat::FeatureBook#rider): another one would validate and do nothing.
-    "rider" => { required: { "event" => %w[weapon_hit], "applies" => Combat::Status::KINDS & %w[disadvantage_on_next_save], "against" => %w[own_spells],
-                              "ends" => Combat::Status::ENDS } },
+    "rider" => { voluntary: false,
+                 required: { "event" => %w[weapon_hit], "applies" => Combat::Status::KINDS & %w[disadvantage_on_next_save], "against" => %w[own_spells],
+                             "ends" => Combat::Status::ENDS } },
     # Reroll a +roll+ (Indomitable: a saving_throw) +when+ it failed, one die of an advantage/disadvantage pair; its uses are the feature's.
-    "reroll" => { required: { "roll" => %w[saving_throw], "when" => %w[failed] } },
+    "reroll" => { voluntary: true, required: { "roll" => %w[saving_throw], "when" => %w[failed] } },
     # The pool whose uses every feature with the same resource_name spends (Combat Superiority's superiority dice).
-    "resource_pool" => { required: {} },
+    "resource_pool" => { voluntary: false, required: {} },
     # Every attack of a monster's turn, its weapons' slugs in order; only: the one model that takes this kind.
-    "multiattack" => { required: { "attacks" => Array }, only: "MonsterFeature" },
+    "multiattack" => { voluntary: true, required: { "attacks" => Array }, only: "MonsterFeature" },
     # Advantage on a +roll+ +when+ its condition holds (Blood Frenzy: a weapon attack on a target below its maximum HP).
-    "advantage" => { required: { "roll" => %w[weapon_attack], "when" => %w[target_wounded] }, only: "MonsterFeature" }
+    "advantage" => { voluntary: false, required: { "roll" => %w[weapon_attack], "when" => %w[target_wounded] }, only: "MonsterFeature" }
   }.freeze
 
   belongs_to :class_feature
@@ -56,5 +62,30 @@ class ClassFeatureUnlock < ApplicationRecord
 
   validates :level, presence: true, inclusion: { in: 1..20 }
   validates :level, uniqueness: { scope: :class_feature_id }
-  validates :uses, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: true
+  validates :uses, numericality: { only_integer: true, greater_than_or_equal_to: 1 }, allow_nil: true
+  validate :declares_its_uses, if: -> { errors.empty? }
+
+  # Whether +payload+ (string keys) is a voluntary feature's effect.
+  def self.voluntary?(payload)
+    EFFECT_KINDS.dig(payload["kind"], :voluntary) && payload["trigger"].blank?
+  end
+
+  # A number or "unlimited" (unlimited_uses), one replacing the other.
+  def uses=(value)
+    self.unlimited_uses = value.to_s == "unlimited"
+    super(unlimited_uses? ? nil : value)
+  end
+
+  private
+
+    # A voluntary feature or a pool has uses at this level, its own or (the feature) a pool's: .okf/models/feature-resources.md
+    def declares_its_uses
+      unlocks = ClassFeatureUnlock.where(class_feature:).where.not(id:).to_a << self
+      payload = class_feature.effect_payload_at(level, unlocks)
+      return if payload.nil? || class_feature.uses_at(level, unlocks)
+
+      return unless payload["kind"] == "resource_pool" || (self.class.voluntary?(payload) && !class_feature.spends_a_pool_at?(level))
+
+      errors.add(:uses, "must be declared at level #{level} of #{class_feature.slug}: a number, a formula or unlimited")
+    end
 end

@@ -206,7 +206,7 @@ and class features) and the spell options, then samples uniformly inside the
 branch; a non-caster, or a caster with nothing castable right now, samples
 uniformly over everything with no coin, so the RNG draws of most actors are the
 ones they had before the coin existed. Right after that action come War Magic's
-bonus attack, when the spell grants one, and then, with an unused Action Surge,
+bonus attack, when the spell grants one, and then, with an Action Surge left (or unlimited),
 one extra action drawn uniformly from all its options (no caster coin) that spends a use (`#action_surge_turn`, nil once the
 fight is over). Neither recurses: the extra action never grants another surge or
 a War Magic bonus, and a plain attack never grants a bonus attack.
@@ -358,7 +358,7 @@ owns what changes during the fight, and nothing writes the sheet:
 | rerolls | `rerolls_for(:saving_throw)`: `FeatureBook#rerolls` with a use left; `spend_rerolls!(saving_throw)`: a use of each reroll the save used. Both called only by `EffectExecutor#apply_save` (see [combat-effect-pipeline.md](/architecture/combat-effect-pipeline.md)), so a feature, a spell or a maneuver with a save reroll alike; the turn executor decides nothing about rerolls |
 | turn passives | `apply_turn_passives!(trigger:)` (see [passive-effect-triggers.md](/architecture/passive-effect-triggers.md)) |
 | statuses it carries | `statuses`, `add_status(status)` (renews one of the same kind and source), `take_statuses(kind, not_from:, from:)` (removes and returns them), `status?(kind, not_from:, from:)`, `expire_statuses!(source:, ends:)` and `shorten_statuses!(source:)` (called by `Encounter#start_turn`/`#end_turn`, see Statuses) |
-| what it can do | `feature_book`; `action_options`: this turn's `ActionOption`s, in a fixed order (a seed's pick depends on it) — the sheet's `attack_options` (a character's one Attack action, a monster's multiattack or one per weapon), each unlocked action feature with a use left (a known maneuver included), each spell with an `effect_payload` that is a cantrip or has a slot of its level left (moved from the simulator in phase 3.5); `action_surge_option`: Action Surge as an option when unlocked with a use left, for the policy's gambit action and the executor's random surge |
+| what it can do | `feature_book`; `action_options`: this turn's `ActionOption`s, in a fixed order (a seed's pick depends on it) — the sheet's `attack_options` (a character's one Attack action, a monster's multiattack or one per weapon), each unlocked action feature with a use left (a known maneuver included), each spell with an `effect_payload` that is a cantrip or has a slot of its level left (moved from the simulator in phase 3.5); `action_surge_option`: Action Surge as an option when unlocked with a use left or unlimited, for the policy's gambit action and the executor's random surge |
 
 **Copies.** A sheet listed more than once in the fight (a batch's "4 goblins") is
 one participant per time, each with its own state; the simulator numbers them
@@ -429,7 +429,7 @@ count (`FeatureBook#initial_uses`, from `ClassFeature#uses_at` the character's l
 [inherited](/models/class-feature-unlock.md) from lower unlocks): a fixed `uses` if present, otherwise
 the `uses_formula` resolved through `Combat::RollExpression`/`Combat::RollContext`
 and floored — e.g. a formula of `proficiency_bonus` becomes an
-integer use count. Each participant keeps its counts left (`uses_left`). Each
+integer use count; an unlimited feature gets none. Each participant keeps its counts left (`uses_left`). Each
 class-feature action decrements the actor's remaining uses for that feature by 1,
 floored at 0 (`spend_use!`); once exhausted, that action stops being offered.
 

@@ -30,16 +30,24 @@ class ClassFeature < ApplicationRecord
   end
 
   # The effect in force at +level+ (none: a preset's, the highest unlock's), or nil: .okf/models/class-feature-unlock.md (Overview)
-  # Filters the loaded unlocks (PlayerCharacter#feature_unlocks preloads them).
-  def effect_payload_at(level = nil)
-    class_feature_unlocks.select { |unlock| unlock.effect_payload.present? && (level.nil? || unlock.level <= level) }
-                         .max_by(&:level)&.effect_payload&.deep_stringify_keys
+  # Filters the loaded unlocks (PlayerCharacter#feature_unlocks preloads them), or +unlocks+: the validation's, with the one being saved.
+  def effect_payload_at(level = nil, unlocks = class_feature_unlocks)
+    unlocks.select { |unlock| unlock.effect_payload.present? && (level.nil? || unlock.level <= level) }
+           .max_by(&:level)&.effect_payload&.deep_stringify_keys
   end
 
-  # The uses in force at +level+, inherited like the effect: a number, a uses_formula or nil (unlimited).
-  def uses_at(level)
-    class_feature_unlocks.select { |unlock| unlock.level <= level }.sort_by(&:level)
-                         .filter_map { |unlock| unlock.uses || unlock.uses_formula.presence }.last
+  # The uses in force at +level+, inherited like the effect: a number, a uses_formula, :unlimited or nil (none declared).
+  def uses_at(level, unlocks = class_feature_unlocks)
+    unlocks.select { |unlock| unlock.level <= level }.sort_by(&:level)
+           .filter_map { |unlock| unlock.unlimited_uses? ? :unlimited : unlock.uses || unlock.uses_formula.presence }.last
+  end
+
+  # Whether the class has a pool this feature spends at +level+: .okf/models/feature-resources.md
+  def spends_a_pool_at?(level)
+    return false if resource_name.blank?
+
+    player_class.class_features.where(resource_name:).where.not(id:).includes(:class_feature_unlocks)
+                .any? { |other| other.effect_payload_at(level)&.dig("kind") == "resource_pool" }
   end
 
   # The effect at +level+ if the simulator can choose it as a turn action: a heal or damage with no

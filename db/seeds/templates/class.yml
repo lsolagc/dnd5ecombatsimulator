@@ -22,9 +22,11 @@ features:
     source_reference: Exemplo 1
     unlocks:                     # o que a habilidade concede a cada nível
       - level: 1
-        uses: 1                  # ou uses_formula: proficiency_bonus (o número vale se vierem os dois)
-        # Omitidos os dois = herda os usos do unlock anterior que tem um (ClassFeature#uses_at); sem nenhum até o
-        # nível, usos ilimitados (menos extra_action, que só roda com usos). Repita-os só quando mudam no nível.
+        uses: 1                  # ou unlimited, ou uses_formula: proficiency_bonus (uses vale se vierem os dois)
+        # Omitidos os dois = herda os usos do unlock anterior que tem um (ClassFeature#uses_at). Repita-os só quando
+        # mudam no nível. Uma feature que o jogador decide usar precisa deles, a não ser que gaste um resource_pool
+        # (o mesmo resource_name): o que declarar em cada caso, e o que o motor ainda não roda, está em
+        # .okf/models/feature-resources.md. Liste os unlocks em ordem de nível.
         description: Omitida = herda a descrição da habilidade.
         effect_payload: { kind: heal, roll: "1d10 + actor_level", target: self }  # opcional; target: self | enemy | ally
         # Omitido = herda o efeito do unlock anterior com effect_payload (num nível, vale o do maior unlock até

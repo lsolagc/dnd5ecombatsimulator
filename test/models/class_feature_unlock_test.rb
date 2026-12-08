@@ -33,11 +33,77 @@ class ClassFeatureUnlockTest < ActiveSupport::TestCase
     assert_includes duplicate.errors[:level], "has already been taken"
   end
 
-  test "uses cannot be negative" do
-    unlock = ClassFeatureUnlock.new(class_feature: @feature, level: 4, uses: -1)
+  test "uses are a number from 1 up or unlimited" do
+    errors = ->(uses) { ClassFeatureUnlock.new(class_feature: @feature, level: 4, uses:).tap(&:valid?).errors[:uses] }
 
-    assert_not unlock.valid?
-    assert_includes unlock.errors[:uses], "must be greater than or equal to 0"
+    assert_equal [ "must be greater than or equal to 1" ], errors.(0)
+    assert_equal [ "must be greater than or equal to 1" ], errors.(-1)
+    assert_equal [ "is not a number" ], errors.("ilimitado")
+    assert_empty errors.("unlimited")
+    assert_empty errors.(1)
+  end
+
+  test "a number and unlimited replace each other" do
+    unlock = class_feature_unlocks(:second_wind_level_1) # one use
+    read = -> { unlock.reload.then { [ it.uses, it.unlimited_uses ] } }
+
+    unlock.update!(uses: "unlimited")
+    assert_equal [ nil, true ], read.call
+    unlock.update!(uses: 2)
+    assert_equal [ 2, false ], read.call
+  end
+
+  test "every effect kind says whether the player decides to use it" do
+    unclassified = ClassFeatureUnlock::EFFECT_KINDS.reject { |_kind, spec| spec[:voluntary].in?([ true, false ]) }
+
+    assert_empty unclassified.keys, "declare voluntary: in ClassFeatureUnlock::EFFECT_KINDS (.okf/ubiquitous-language.md)"
+  end
+
+  test "a voluntary feature without uses in force is refused; an automatic one needs none" do
+    heal = { kind: "heal", roll: "1d8", target: "self" }
+    voluntary = [ heal, { kind: "damage", roll: "1d8", target: "enemy" }, { kind: "extra_action" }, { kind: "reroll", roll: "saving_throw", when: "failed" },
+                  { kind: "grants_activity", activity: "weapon_attack", count: 1, as: "bonus_action" }, { kind: "resource_pool" } ]
+    automatic = [ nil, heal.merge(trigger: "turn_start"), { kind: "modifier", modifier: "damage_bonus", value: 2 },
+                  { kind: "rider", event: "weapon_hit", applies: "disadvantage_on_next_save", against: "own_spells", ends: "source_turn_end" } ]
+    errors = ->(effect_payload, **uses) { new_feature.class_feature_unlocks.new(level: 4, effect_payload:, **uses).tap(&:valid?).errors[:uses] }
+
+    voluntary.each do |payload|
+      assert_equal [ "must be declared at level 4 of test-feature: a number, a formula or unlimited" ], errors.(payload), payload
+      [ { uses: 1 }, { uses: "unlimited" }, { uses_formula: "proficiency_bonus" } ].each { assert_empty errors.(payload, **it), payload }
+    end
+    automatic.each { assert_empty errors.(it), it }
+  end
+
+  test "the uses and the effect in force count, inherited from lower levels only" do
+    feature = new_feature
+    heal = { kind: "heal", roll: "1d8", target: "self" }
+    unlock = ->(level, **attrs) { feature.class_feature_unlocks.new(level:, description: "Test", **attrs) }
+
+    unlock.(10, uses: 1).save!
+    assert_not unlock.(5, effect_payload: heal).valid?, "the uses come only at level 10"
+    unlock.(1, uses: 1).save!
+    unlock.(5, effect_payload: heal).save!
+    assert feature.class_feature_unlocks.find_by!(level: 10).valid?
+
+    feature.class_feature_unlocks.find_by!(level: 1).destroy!
+    assert_not unlock.(7).valid?, "the effect inherited from level 5 has no uses left to inherit"
+  end
+
+  test "a feature that spends a pool of its class needs no uses, from the level the pool has them" do
+    pool = new_feature(slug: "test-pool", resource_name: "Test Points")
+    pool.class_feature_unlocks.create!(level: 3, uses: 4, effect_payload: { kind: "resource_pool" })
+    heal = { kind: "heal", roll: "1d8", target: "self" }
+    valid = ->(level: 3, **attrs) { new_feature(**attrs).class_feature_unlocks.new(level:, effect_payload: heal).valid? }
+
+    assert valid.(resource_name: "Test Points"), "not only attacks"
+    assert_not valid.(resource_name: "Test Points", level: 2)
+    assert_not valid.(resource_name: "Test Pionts")
+    assert_not valid.(resource_name: "Test Points", player_class: player_classes(:wizard))
+    assert_not valid.(resource_name: "Second Wind"), "a feature of that resource that is not a pool"
+  end
+
+  test "every fixture unlock obeys the rules" do
+    assert_empty ClassFeatureUnlock.all.reject(&:valid?).map { [ it.class_feature.slug, it.level, it.errors.full_messages ] }
   end
 
   test "an effect payload must be of a known kind and carry its kind's fields, with the values it accepts" do
@@ -130,4 +196,11 @@ class ClassFeatureUnlockTest < ActiveSupport::TestCase
 
     assert_empty ClassFeatureUnlock.includes(:class_feature).reject(&:valid?).map { |unlock| "#{unlock.class_feature.slug} #{unlock.level}: #{unlock.errors.full_messages}" }
   end
+
+  private
+
+    def new_feature(slug: "test-feature", player_class: @feature.player_class, **attrs)
+      ClassFeature.where(slug:).destroy_all
+      ClassFeature.create!(player_class:, name: "Test", slug:, description: "Test", **attrs)
+    end
 end

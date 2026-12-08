@@ -9,6 +9,8 @@ class SeedDataTest < ActiveSupport::TestCase
 
     fighter = PlayerClass.find_by!(name: "Guerreiro")
     assert_equal 2, fighter.progression_at(5).attacks_per_action
+    war_magics = fighter.class_features.where(slug: %w[ eldritch-knight-war-magic eldritch-knight-improved-war-magic ])
+    assert_equal [ :unlimited, :unlimited ], war_magics.map { it.uses_at(20) }
     assert fighter.progression_at(19).grants_ability_score_improvement?
 
     knight = PlayerCharacter.find_by!(name: "Cavaleiro Arcano")

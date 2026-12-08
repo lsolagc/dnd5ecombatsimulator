@@ -71,10 +71,10 @@ module Combat
     private
 
       def initial_uses_of(feature)
-        uses = feature.uses_at(@character.level)
-        return uses unless uses.is_a?(String)
-
-        Combat::RollExpression.new(expression: uses).resolve(context: Combat::RollContext.new(actor: @character)).total.to_f.floor
+        case uses = feature.uses_at(@character.level)
+        when Integer then uses
+        when String then Combat::RollExpression.new(expression: uses).resolve(context: Combat::RollContext.new(actor: @character)).total.to_f.floor
+        end
       end
 
       def effects
