@@ -6,7 +6,7 @@ resource: app/models/spell.rb
 tags: [spell, class, feature, combat, persistence, progression]
 generated:
   by: claude-code/claude-opus-5-5
-  at: 2026-11-01T00:00:00Z
+  at: 2026-12-08T00:00:00Z
 verified: { by: human:lsolagc, at: 2026-10-11T21:31:33Z }
 sources:
   - id: spell-rb
@@ -75,7 +75,11 @@ and each batch should pick which of them are prepared, the same way
 `combatant_settings` already overrides a character in memory without
 touching the sheet ([simulation batches](/architecture/simulation-batches.md)).
 Otherwise trying another selection means editing the sheet between batches or
-keeping several copies of one character. Planned in
+keeping several copies of one character. It waits for the first class that
+prepares spells, choosing from a larger list which are available, whether a
+full or a half caster (PHB 2014: Cleric, Druid, Paladin, Wizard). Having spell
+slots is not enough: the Eldritch Knight knows a fixed number of spells, all
+always available. Planned in
 [issue #47](https://github.com/lsolagc/dnd5ecombatsimulator/issues/47).[^issue-47]
 
 # Casting a spell

@@ -1,5 +1,8 @@
 # Update Log
 
+## 2026-12-08
+* **Update**: triage of the open issues. What an issue waits for is now a characteristic, not a class: the gambit condition that names its resource (issue #42) waits on nothing, and prepared spells (issue #47) on the first class that prepares them. The "Outro aliado" gambit target left issue #41 for [architecture/gambits-decisions.md](architecture/gambits-decisions.md). Updated it and [models/spell.md](models/spell.md).
+
 ## 2026-12-07
 * **Update**: the vocabulary of what a fight spends, agreed with the user: **Resource** (unlimited is a resource too, not the lack of one), **Use**, **Spell slot** and a resource's maximum, starting amount and amount left, in [ubiquitous-language.md](ubiquitous-language.md). [models/feature-resources.md](models/feature-resources.md) follows it and lists the rest of what issue #59 left for later.
 * **Update**: issue #59. A class feature says what it spends: `ClassFeatureUnlock` refuses a voluntary effect or a `resource_pool` with no uses in force, unless the voluntary feature spends a pool (`ClassFeature#spends_a_pool_at?`). Each effect kind declares `voluntary` (`ClassFeatureUnlock.voluntary?`). `uses: unlimited` (new column `unlimited_uses`; `ClassFeature#uses_at` answers `:unlimited`), now declared by War Magic and Improved War Magic; `uses: 0` is refused; an unlimited Action Surge is offered. Golden files unchanged. Updated [models/class-feature-unlock.md](models/class-feature-unlock.md), [models/feature-resources.md](models/feature-resources.md), [architecture/combat-simulator.md](architecture/combat-simulator.md) and [ubiquitous-language.md](ubiquitous-language.md).
