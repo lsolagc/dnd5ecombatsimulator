@@ -52,7 +52,8 @@ Uses inherit the same way: those in force at a level are the `uses` (or, without
 it, the `uses_formula`) of the highest unlock at or below it that has either
 (`ClassFeature#uses_at(level)`, read by `Combat::FeatureBook#initial_uses`). With
 none, the feature is unlimited (an `extra_action` is then never offered); a level
-cannot make a limited one unlimited again.
+cannot make a limited one unlimited again. What a feature should declare:
+[Feature resources](/models/feature-resources.md).
 
 Beyond the active-use shape, `effect_payload` also carries an optional
 `trigger` (`"always"`, `"turn_start"`, `"turn_end"`) and `conditions` map —

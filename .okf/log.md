@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-12-07
+* **Update**: new terms **voluntary feature** (the player decides to use it) and **automatic feature** (it applies by itself) in [ubiquitous-language.md](ubiquitous-language.md), agreed while refining issue #59. New [models/feature-resources.md](models/feature-resources.md): how a class feature says what it spends, and what the engine cannot run yet.
 * **Fix**: an unlock without `uses` or `uses_formula` inherits the uses of the previous unlock that has them, like its effect (issue #49); before, the feature became unlimited at that level. New `ClassFeature#uses_at(level)`, read by `Combat::FeatureBook#initial_uses`. No seeded feature was affected, golden files unchanged. Updated [models/class-feature-unlock.md](models/class-feature-unlock.md) and [architecture/combat-simulator.md](architecture/combat-simulator.md).
 
 ## 2026-12-06

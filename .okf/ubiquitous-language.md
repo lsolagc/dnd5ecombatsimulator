@@ -1,11 +1,11 @@
 ---
 type: Glossary
 title: Ubiquitous language
-description: The project's agreed vocabulary in one place (action, Attack action, attack, effect, rider, action cost, feature book, combatant, monster, participant, encounter, simulator, gambit policy, turn executor; effect kinds; condition, status, criterion), with each term's name in code and its meaning, so code, UI and docs use the same words.
+description: The project's agreed vocabulary in one place (action, Attack action, attack, effect, rider, action cost, feature book, combatant, monster, participant, encounter, simulator, gambit policy, turn executor; voluntary and automatic features; effect kinds; condition, status, criterion), with each term's name in code and its meaning, so code, UI and docs use the same words.
 tags: [combat, gambits]
 generated:
   by: claude-code/claude-opus-5-5
-  at: 2026-10-19T00:00:00Z
+  at: 2026-12-07T00:00:00Z
 verified: { by: human:lsolagc, at: 2026-10-11T21:31:58Z }
 sources:
   - id: issue-43
@@ -44,6 +44,21 @@ decisions behind it are in
 | **Simulator** | `Combat::Simulator` (`app/services/combat/simulator.rb`) | The combat orchestrator: one seeded fight from two parties of sheets. Builds the **encounter**, rolls initiative, runs the rounds and each turn's start and turn passives, and returns the result. Was `CombatSimulatorService` until phase 3.5 (2026-10-19). |
 | **Gambit policy** | `Combat::GambitPolicy` (`app/services/combat/gambit_policy.rb`) | How a gambit-driven actor chooses, one per simulation: its enabled rules by priority (its own, or a batch's copy), the first one whose action is offered and whose **criterion** finds a target, and the log of the rule. Draws nothing random. Agreed on 2026-10-19 (phase 3.5). |
 | **Turn executor** | `Combat::TurnExecutor` (`app/services/combat/turn_executor.rb`) | One actor's turn in an encounter: by the **gambit policy** or at random, chains Action Surge and War Magic, runs the actions through the pipeline and returns the **turn records**. Agreed on 2026-10-19 (phase 3.5). |
+
+# Voluntary and automatic features
+
+Agreed on 2026-12-07 (issue #59). Who decides to use a feature and what it
+spends are separate questions: a maneuver and Second Wind are both voluntary,
+and spend different things.
+
+| Term | In code | Meaning |
+|---|---|---|
+| **Voluntary feature** (feature voluntária) | none yet | A feature the player decides to use, whatever it spends: Second Wind, Action Surge, Indomitable, War Magic, a maneuver. |
+| **Automatic feature** (feature automática) | none yet | A feature that applies by itself, with nothing to decide: Improved Critical, Survivor, Eldritch Strike. |
+
+A **resource pool** (Combat Superiority) is neither: the player decides on what
+spends it. Avoid **executable** for a voluntary feature: an executable effect is
+any `effect_payload`, the automatic ones included.
 
 # Effect kinds
 
