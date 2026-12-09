@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-12-08
+* **Update**: issue #40. The dice and the choices of a fight have independent seeds, and a gambit draws its target among those who fit its condition instead of taking the first in initiative. New [architecture/rng-streams-impact.md](architecture/rng-streams-impact.md); updated [architecture/combat-simulator.md](architecture/combat-simulator.md) (Two streams), [architecture/gambits-decisions.md](architecture/gambits-decisions.md), [architecture/monster-gambits-impact.md](architecture/monster-gambits-impact.md), [models/monster.md](models/monster.md) and the glossary.
 * **Update**: triage of the open issues. What an issue waits for is now a characteristic, not a class: the gambit condition that names its resource (issue #42) waits on nothing, and prepared spells (issue #47) on the first class that prepares them. The "Outro aliado" gambit target left issue #41 for [architecture/gambits-decisions.md](architecture/gambits-decisions.md). Updated it and [models/spell.md](models/spell.md).
 
 ## 2026-12-07

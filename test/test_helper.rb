@@ -30,7 +30,7 @@ module ActiveSupport
     # The turns of the encounter as Combat::Simulator plays them: rng is a simulator's for that seed, the rules
     # the actors' own gambits (or the copy).
     def build_turn_executor(encounter, rng: Random.new(1), gambits: nil)
-      Combat::TurnExecutor.new(encounter:, rng:, policy: Combat::GambitPolicy.new(encounter:, gambits:))
+      Combat::TurnExecutor.new(encounter:, rng:, policy: Combat::GambitPolicy.new(encounter:, rng:, gambits:))
     end
   end
 end

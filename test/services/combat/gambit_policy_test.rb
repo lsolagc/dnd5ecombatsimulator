@@ -13,7 +13,7 @@ class Combat::GambitPolicyTest < ActiveSupport::TestCase
     encounter = build_encounter(party_one: [ ally, actor ], party_two: [ enemy ], hit_points: { actor.combatant.id => 4, ally.combatant.id => 1000 })
     actor = participant_of(encounter, actor)
 
-    chosen = Combat::GambitPolicy.new(encounter:).choose(actor:, options: actor.action_options)
+    chosen = Combat::GambitPolicy.new(encounter:, rng: Random.new(1)).choose(actor:, options: actor.action_options)
 
     assert_equal :cast_spell, chosen&.type
     assert_equal actor, chosen.target
@@ -25,7 +25,7 @@ class Combat::GambitPolicyTest < ActiveSupport::TestCase
     gambit = actor.gambits.build(position: 1, target: :enemy, condition: :hp_below, condition_value: 50, action_kind: :attack)
     encounter = build_encounter(party_one: [ actor ], party_two: [ enemy ], hit_points: { enemy.combatant.id => 6 }) # exactly 50%
     actor, enemy = participant_of(encounter, actor), participant_of(encounter, enemy)
-    policy = Combat::GambitPolicy.new(encounter:)
+    policy = Combat::GambitPolicy.new(encounter:, rng: Random.new(1))
 
     assert_nil policy.target(actor:, gambit:)
 
@@ -38,12 +38,12 @@ class Combat::GambitPolicyTest < ActiveSupport::TestCase
     assert_equal enemy, policy.target(actor:, gambit:)
   end
 
-  test "hp_below 100 fires on any HP missing, at the first of them in initiative" do
+  test "hp_below 100 fires on any HP missing, at any of them" do
     actor, first, second = player_characters(:thorin), player_characters(:merlin), player_characters(:aragorn)
     gambit = actor.gambits.build(position: 1, target: :enemy, condition: :hp_below, condition_value: 100, action_kind: :attack)
     encounter = build_encounter(party_one: [ actor ], party_two: [ first, second ])
     actor, first, second = [ actor, first, second ].map { participant_of(encounter, it) }
-    policy = Combat::GambitPolicy.new(encounter:)
+    policy = Combat::GambitPolicy.new(encounter:, rng: Random.new(1))
 
     assert_nil policy.target(actor:, gambit:)
 
@@ -51,7 +51,31 @@ class Combat::GambitPolicyTest < ActiveSupport::TestCase
     assert_equal second, policy.target(actor:, gambit:)
 
     first.take_damage(amount: 1, damage_type: "force")
-    assert_equal first, policy.target(actor:, gambit:)
+    assert_equal Set[first, second], Array.new(30) { policy.target(actor:, gambit:) }.to_set
+  end
+
+  test "a condition several fit draws one of the living, the same one for the same RNG; lowest and highest HP draw nothing" do
+    sheets = %i[aragorn aragorn_copy elora merlin].map { player_characters(it) }
+    actor, hurt, other_hurt, dead = sheets
+    hit_points = { hurt.combatant.id => 4, other_hurt.combatant.id => 4, dead.combatant.id => 0 }
+    encounter = build_encounter(party_one: [ actor ], party_two: [ hurt, other_hurt, dead ], hit_points:)
+    actor, hurt, other_hurt = [ actor, hurt, other_hurt ].map { participant_of(encounter, it) }
+    targets = lambda do |condition, condition_value, rng|
+      policy = Combat::GambitPolicy.new(encounter:, rng:)
+      Array.new(30) { policy.target(actor:, gambit: Gambit.new(target: :enemy, condition:, condition_value:, action_kind: :attack)) }
+    end
+
+    { any: nil, resource_at_least: 1, hp_below: 100, hp_above: 1, unmarked: nil }.each do |condition, value|
+      drawn = targets.(condition, value, Random.new(1))
+      assert_equal Set[hurt, other_hurt], drawn.to_set, condition
+      assert_equal drawn, targets.(condition, value, Random.new(1)), condition
+    end
+
+    %i[lowest_hp highest_hp].each do |condition|
+      rng = Random.new(1)
+      assert_equal [ hurt ], targets.(condition, nil, rng).uniq, "#{condition}: a tie goes to the first in initiative order"
+      assert_equal Random.new(1), rng, condition
+    end
   end
 
   test "a copy of the rules stands in for the actor's own: enabled ones by position, logged with the copy's label" do
@@ -62,7 +86,7 @@ class Combat::GambitPolicyTest < ActiveSupport::TestCase
     disabled = Gambit.new(position: 3, target: :enemy, condition: :any, action_kind: :attack, enabled: false)
     copy = { actor.combatant.id.to_s => [ second_wind.snapshot.merge("label" => "rótulo da cópia"), disabled.snapshot, attack.snapshot ] }
     encounter = build_encounter(party_one: [ actor ], party_two: [ player_characters(:merlin) ])
-    policy = Combat::GambitPolicy.new(encounter:, gambits: copy)
+    policy = Combat::GambitPolicy.new(encounter:, rng: Random.new(1), gambits: copy)
 
     rules = policy.rules_for(participant_of(encounter, actor))
 

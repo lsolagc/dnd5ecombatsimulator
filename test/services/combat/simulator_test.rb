@@ -67,11 +67,11 @@ class Combat::SimulatorTest < ActiveSupport::TestCase
       (targets.presence || [ nil ]).map { |target| [ name_of[turn[:actor_id]], turn.dig(:action, :type), target ] }
     end
     assert_equal [
-      [ :aragorn, :class_feature, nil ], [ :fighter_archer, :class_feature, nil ], [ :fighter_defender, :attack, :fighter_archer ],
+      [ :aragorn, :attack, :fighter_archer ], [ :fighter_archer, :attack, :aragorn_copy ], [ :fighter_defender, :class_feature, nil ],
       [ :aragorn_copy, :class_feature, nil ], [ :thorin, :class_feature, nil ], [ :thorin, :attack, :aragorn_copy ],
-      [ :aragorn, :attack, :thorin ], [ :fighter_archer, :attack, :aragorn_copy ], [ :fighter_defender, :class_feature, nil ],
-      [ :aragorn_copy, :attack, :thorin ], [ :thorin, :attack, :fighter_defender ], [ :aragorn, :attack, :fighter_archer ],
-      [ :fighter_archer, :attack, :aragorn_copy ], [ :fighter_defender, :attack, :thorin ], [ :aragorn_copy, :attack, :fighter_archer ],
+      [ :aragorn, :class_feature, nil ], [ :fighter_archer, :attack, :aragorn ], [ :fighter_defender, :attack, :fighter_archer ],
+      [ :aragorn_copy, :attack, :fighter_archer ], [ :thorin, :attack, :aragorn ], [ :aragorn, :attack, :thorin ],
+      [ :fighter_archer, :attack, :aragorn ], [ :fighter_defender, :attack, :fighter_archer ], [ :aragorn_copy, :attack, :thorin ],
       [ :thorin, :attack, :aragorn_copy ]
     ], choices
   end
@@ -90,12 +90,12 @@ class Combat::SimulatorTest < ActiveSupport::TestCase
       (targets.presence || [ nil ]).map { |target| [ name_of[turn[:actor_id]], turn.dig(:action, :type), target, !!turn[:bonus] ] }
     end
     assert_equal [
-      [ :eldritch_knight_seven, :cast_spell, nil, false ], [ :eldritch_knight_seven, :attack, :aragorn, true ],
+      [ :eldritch_knight_seven, :cast_spell, nil, false ], [ :eldritch_knight_seven, :attack, :aragorn_copy, true ],
       [ :eldritch_knight_seven, :cast_spell, nil, false ], [ :aragorn_copy, :attack, :eldritch_knight_seven, false ],
-      [ :aragorn, :class_feature, nil, false ], [ :eldritch_knight_seven, :class_feature, nil, false ],
-      [ :aragorn_copy, :class_feature, nil, false ], [ :aragorn, :attack, :eldritch_knight_seven, false ],
-      [ :eldritch_knight_seven, :cast_spell, nil, false ], [ :aragorn_copy, :attack, :eldritch_knight_seven, false ],
-      [ :aragorn, :attack, :eldritch_knight_seven, false ]
+      [ :aragorn, :class_feature, nil, false ], [ :eldritch_knight_seven, :cast_spell, nil, false ],
+      [ :eldritch_knight_seven, :attack, :aragorn_copy, true ], [ :aragorn_copy, :attack, :eldritch_knight_seven, false ],
+      [ :aragorn, :attack, :eldritch_knight_seven, false ], [ :eldritch_knight_seven, :cast_spell, nil, false ],
+      [ :aragorn_copy, :class_feature, nil, false ], [ :aragorn, :attack, :eldritch_knight_seven, false ]
     ], choices
   end
 
@@ -118,7 +118,7 @@ class Combat::SimulatorTest < ActiveSupport::TestCase
     sheets = [ batch.party_one.sole, batch.party_two.sole ]
     reading = -> { sheets.map { |sheet| [ sheet.attributes, sheet.combatant.attributes, sheet.spell_slots ] } }
     before = reading.call
-    simulation = Combat::Simulator.new(party_one: [ sheets.first ], party_two: [ sheets.second ], seed: 3, hit_points: batch.hit_points)
+    simulation = Combat::Simulator.new(party_one: [ sheets.first ], party_two: [ sheets.second ], seed: 4, hit_points: batch.hit_points)
 
     rounds = simulation.call[:round_log]
 
@@ -279,7 +279,7 @@ class Combat::SimulatorTest < ActiveSupport::TestCase
     assert cast_turn, "expected the Eldritch Knight to autonomously cast a spell"
     assert_equal "magic-missile", cast_turn.dig(:action, :spell_slug)
     assert_equal :damage, cast_turn[:results].first[:kind]
-    assert_equal 12, cast_turn[:results].first[:amount]
+    assert_equal 14, cast_turn[:results].first[:amount]
   end
 
   test "gambits: with two valid rules the top one wins, and a rule out of uses is skipped" do
@@ -366,7 +366,7 @@ class Combat::SimulatorTest < ActiveSupport::TestCase
         add_gambit(character, position: 1, condition: :hp_below, condition_value: 99)
         (2..6).each { |position| add_gambit(character, position:, condition: position.even? ? :any : :lowest_hp) }
       end
-      simulator(party_one:, party_two:, seed: 77, max_rounds: 3).call
+      simulator(party_one:, party_two:, seed: 4, max_rounds: 3).call
     end
 
     first = run.call
@@ -376,7 +376,7 @@ class Combat::SimulatorTest < ActiveSupport::TestCase
 
     assert_operator positions.uniq.size, :>=, 2
     assert_equal 6, gambit_turns.map { |turn| turn[:actor_id] }.uniq.size
-    assert_equal [ 2, 2, 2, 2, 1, 2, 2, 1, 2, 2, 2, 2, 2, 2, 1, 1, 1 ], positions
+    assert_equal [ 2, 2, 2, 2, 1, 2, 2, 2, 1, 1, 1, 2, 2, 2, 1, 1, 1, 1 ], positions
     assert_equal first, second
   end
 
@@ -458,38 +458,32 @@ class Combat::SimulatorTest < ActiveSupport::TestCase
     end
   end
 
-  test "gambits: choices driven by gambits never draw from the RNG" do
+  test "the dice do not predict the choices: a seed's first d20 and its first pick are independent" do
+    picks = (1..2000).group_by { |seed| Random.new(seed).rand(1..20).odd? }.transform_values do |seeds|
+      seeds.sum { |seed| simulator(party_one: [ player_characters(:aragorn) ], party_two: [ player_characters(:merlin) ], seed:, max_rounds: 1).rng.rand(2) }.fdiv(seeds.size)
+    end
+
+    picks.each_value { |share| assert_in_delta 0.5, share, 0.1 }
+    assert_equal 2, picks.size
+  end
+
+  test "gambits: rules that leave one target never draw from the RNG" do
     seed = 9
     party_one = [ fresh_character(:aragorn), fresh_character(:fighter_archer) ]
     party_two = [ fresh_character(:aragorn_copy), fresh_character(:fighter_defender) ]
     (party_one + party_two).each do |character|
-      add_gambit(character, position: 1, condition: :hp_below, condition_value: 50)
-      add_gambit(character, position: 2, target: :self, condition: :hp_below, condition_value: 30, action_kind: :class_feature,
+      add_gambit(character, position: 1, target: :self, condition: :hp_below, condition_value: 30, action_kind: :class_feature,
                                          class_feature: class_features(:fighter_second_wind))
-      add_gambit(character, position: 3, condition: :lowest_hp)
+      add_gambit(character, position: 2, condition: :lowest_hp)
     end
     simulation = simulator(party_one:, party_two:, seed:, max_rounds: 5)
+    untouched = Marshal.dump(simulation.rng)
 
     result = simulation.call
 
     assert result[:round_log].flat_map { |round| round[:turns] }.count { |turn| turn[:gambit] } > 4
-    assert_equal Marshal.dump(Random.new(seed)), Marshal.dump(simulation.rng),
+    assert_equal untouched, Marshal.dump(simulation.rng),
       "a gambit-driven turn must not consume the RNG"
-  end
-
-  test "gambits: an 'any' rule with several candidates never draws from the RNG" do
-    seed = 9
-    party_one = [ sturdy(fresh_character(:aragorn)), sturdy(fresh_character(:fighter_archer)) ]
-    party_two = [ sturdy(fresh_character(:aragorn_copy)), sturdy(fresh_character(:fighter_defender)) ]
-    (party_one + party_two).each { |character| add_gambit(character, position: 1) }
-    simulation = simulator(party_one:, party_two:, seed:, max_rounds: 2)
-
-    turns = simulation.call[:round_log].flat_map { |round| round[:turns] }
-
-    # Level 1 fighters: no Action Surge, no War Magic, so every turn is a gambit turn against 2 living enemies.
-    assert_equal [ "Inimigo: qualquer → Ataque" ] * 8, turns.map { |turn| turn.dig(:gambit, :rule) }
-    assert_equal Marshal.dump(Random.new(seed)), Marshal.dump(simulation.rng),
-      "an 'any' rule must not consume the RNG"
   end
 
   test "gambits: a spell rule casts its own spell, and falls to the next rule without a slot for it" do
@@ -550,26 +544,27 @@ class Combat::SimulatorTest < ActiveSupport::TestCase
     party_two = [ sturdy(fresh_character(:aragorn_copy)) ]
     (party_one + party_two).each { |character| add_gambit(character, position: 1, condition: :hp_below, condition_value: 10) }
     simulation = simulator(party_one:, party_two:, seed:, max_rounds: 3)
+    untouched = Marshal.dump(simulation.rng)
 
     turns = simulation.call[:round_log].flat_map { |round| round[:turns] }
 
     assert_equal [ { type: :idle } ] * 6, turns.map { |turn| turn[:action] }
-    assert_equal Marshal.dump(Random.new(seed)), Marshal.dump(simulation.rng),
+    assert_equal untouched, Marshal.dump(simulation.rng),
       "an idle turn must not consume the RNG"
   end
 
-  test "gambits: an 'any' rule takes the first living candidate in initiative order, on every attack" do
-    actor = sturdy(fresh_character(:thorin))
-    actor.define_singleton_method(:attacks_per_action) { 20 }
-    enemies = [ sturdy(fresh_character(:aragorn)), sturdy(fresh_character(:aragorn_copy)) ]
-    add_gambit(actor, position: 1)
-    simulation = simulator(party_one: [ actor ], party_two: enemies, seed: SEED_WITH_REVERSED_INITIATIVE, max_rounds: 1)
+  test "gambits: an 'any' rule draws a target for every attack, the same ones for the same seed" do
+    targets = lambda do |seed|
+      actor = sturdy(fresh_character(:thorin))
+      actor.define_singleton_method(:attacks_per_action) { 20 }
+      enemies = [ sturdy(fresh_character(:aragorn)), sturdy(fresh_character(:aragorn_copy)) ]
+      add_gambit(actor, position: 1)
+      actor_turns(actor:, result: simulator(party_one: [ actor ], party_two: enemies, seed:, max_rounds: 1).call).first[:results].map { |attack| attack[:target_id] }
+    end
 
-    turn = actor_turns(actor:, result: simulation.call).first
-
-    order = simulation.encounter.initiative_order.map(&:id) - [ actor.combatant.id ]
-    assert_equal enemies.map { it.combatant.id }.sort.reverse, order, "the seed must put the enemies in initiative order opposite to their id order"
-    assert_equal [ order.first ] * 20, turn[:results].map { |attack| attack[:target_id] }
+    assert_equal %i[aragorn aragorn_copy].map { player_characters(it).combatant.id }.to_set, targets.call(1).to_set
+    assert_equal targets.call(1), targets.call(1)
+    assert_not_equal targets.call(1), targets.call(2)
   end
 
   test "gambits: a maneuver fired by a gambit rides an attack on the rule's target" do

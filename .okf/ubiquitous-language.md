@@ -5,7 +5,7 @@ description: The project's agreed vocabulary in one place (action, Attack action
 tags: [combat, gambits]
 generated:
   by: claude-code/claude-opus-5-5
-  at: 2026-12-07T00:00:00Z
+  at: 2026-12-08T00:00:00Z
 verified: { by: human:lsolagc, at: 2026-10-11T21:31:58Z }
 sources:
   - id: issue-43
@@ -42,7 +42,7 @@ decisions behind it are in
 | **Participant** | `Combat::Participant` | Who fights in one simulation, built from a sheet when it starts (one per **copy** of a monster's sheet, numbered: "Goblin 2", id `"7-2"`): owns current HP, spell slots left, uses left, the **statuses** it carries and its feature book, and reads everything else from the sheet (its `delegate` list is the contract a sheet, `PlayerCharacter` or **Monster**, meets). |
 | **Encounter** | `Combat::Encounter` (`app/services/combat/encounter.rb`) | The fight as a whole, one per simulation: the two parties of participants and the initiative order. Answers who is on whose side (`party_for`, `allies_of`, the participant included, `enemies_of`), who is standing (`alive`, `first_living_enemy` in initiative order) and whether it is `over?`; at the start and end of each turn (`start_turn`, `end_turn`, dead actor included) it expires the statuses the actor applied that end then. Agreed on 2026-10-18 (phase 3.4). |
 | **Simulator** | `Combat::Simulator` (`app/services/combat/simulator.rb`) | The combat orchestrator: one seeded fight from two parties of sheets. Builds the **encounter**, rolls initiative, runs the rounds and each turn's start and turn passives, and returns the result. Was `CombatSimulatorService` until phase 3.5 (2026-10-19). |
-| **Gambit policy** | `Combat::GambitPolicy` (`app/services/combat/gambit_policy.rb`) | How a gambit-driven actor chooses, one per simulation: its enabled rules by priority (its own, or a batch's copy), the first one whose action is offered and whose **criterion** finds a target, and the log of the rule. Draws nothing random. Agreed on 2026-10-19 (phase 3.5). |
+| **Gambit policy** | `Combat::GambitPolicy` (`app/services/combat/gambit_policy.rb`) | How a gambit-driven actor chooses, one per simulation: its enabled rules by priority (its own, or a batch's copy), the first one whose action is offered and whose **criterion** finds a target, and the log of the rule. Agreed on 2026-10-19 (phase 3.5). |
 | **Turn executor** | `Combat::TurnExecutor` (`app/services/combat/turn_executor.rb`) | One actor's turn in an encounter: by the **gambit policy** or at random, chains Action Surge and War Magic, runs the actions through the pipeline and returns the **turn records**. Agreed on 2026-10-19 (phase 3.5). |
 
 # Voluntary and automatic features

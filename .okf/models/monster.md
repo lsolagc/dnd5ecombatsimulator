@@ -6,7 +6,7 @@ resource: app/models/monster.rb
 tags: [persistence, combat]
 generated:
   by: claude-code/claude-opus-5-5
-  at: 2026-12-06T00:00:00Z
+  at: 2026-12-08T00:00:00Z
 sources:
   - id: monster-rb
     title: app/models/monster.rb
@@ -79,7 +79,8 @@ they read of a sheet.[^monster-rb]
   every copy of it the same ones. A rule's action is one of its `attack_features`. The
   Sahuagin's: 1. `Inimigo: HP < 100% → Mordida + Lança`, 2. `Inimigo: qualquer → Mordida
   + Lança`; the Goblin has none. Measured effect:
-  [monster-gambits-impact.md](/architecture/monster-gambits-impact.md).
+  [monster-gambits-impact.md](/architecture/monster-gambits-impact.md), weaker since
+  [rules draw their target](/architecture/rng-streams-impact.md).
 - **Blood Frenzy** (since S2): with an `advantage` feature, each of its attacks
   against a **wounded** target (`Combat::Participant#wounded?`: current HP below the
   maximum, by 1 or more) rolls with advantage. Checked at each attack, so the spear

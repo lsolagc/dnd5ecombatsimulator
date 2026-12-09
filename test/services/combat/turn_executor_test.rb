@@ -520,9 +520,11 @@ class Combat::TurnExecutorTest < ActiveSupport::TestCase
       executor.run(actor: participant_of(encounter, actor), option: ATTACK.with(gambit:), round: 1, turn: 1)
     end
 
-    # a and d by the rule (in initiative order), then e: the first living enemy in initiative order
+    # a and d by the rule (in the order drawn), then e: the first living enemy in initiative order
     # (not b, the first in party order).
-    assert_equal [ a.combatant.id, d.combatant.id, e.combatant.id ], turn.results.map { |attack| attack[:target_id] }
+    targets = turn.results.map { |attack| attack[:target_id] }
+    assert_equal [ a, d ].map { it.combatant.id }.sort, targets.first(2).sort
+    assert_equal [ e.combatant.id ], targets.drop(2)
   end
 
   test "gambits: a maneuver fired by a gambit spends exactly one superiority die on a hit" do
@@ -532,7 +534,7 @@ class Combat::TurnExecutorTest < ActiveSupport::TestCase
     fighter = participant_of(encounter, battle_master)
     add_gambit(battle_master, position: 1, action_kind: :class_feature,
                               class_feature: class_features(:fighter_battle_master_maneuver_precision_attack))
-    chosen = Combat::GambitPolicy.new(encounter:).choose(actor: fighter, options: fighter.action_options)
+    chosen = Combat::GambitPolicy.new(encounter:, rng: Random.new(1)).choose(actor: fighter, options: fighter.action_options)
     assert_equal 4, chosen.uses_remaining
 
     Random.srand(1)

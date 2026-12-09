@@ -136,22 +136,26 @@ class Combat::MonsterCombatTest < ActiveSupport::TestCase
     assert_equal [ [ "aleatório", %w[ bite claws ] ], [ "aleatório", %w[ bite spear ] ] ], picks.uniq.sort
   end
 
-  test "the sahuagin's rules: the first wounded enemy in initiative, else the first of all, each attack aiming again and drawing nothing" do
+  test "the sahuagin's rules: a wounded enemy, else any, each attack aiming again" do
     aragorn, merlin = enemies = [ player_characters(:aragorn), player_characters(:merlin) ]
     any, wounded = { position: 2, rule: "Inimigo: qualquer → Mordida + Lança" }, { position: 1, rule: "Inimigo: HP < 100% → Mordida + Lança" }
     unhurt = enemies.to_h { [ it.combatant.id, it.max_hit_points ] }
 
     # The HP they start with, the two attacks' naturals (two per attack with Blood Frenzy's advantage) => the rule and both targets.
-    { [ {}, [ 2, 2 ] ] => [ any, %w[ Aragorn Aragorn ] ],
-      [ { merlin.combatant.id => merlin.max_hit_points - 1 }, [ 2 ] * 4 ] => [ wounded, %w[ Merlin Merlin ] ],
+    { [ { merlin.combatant.id => merlin.max_hit_points - 1 }, [ 2 ] * 4 ] => [ wounded, %w[ Merlin Merlin ] ],
       [ { merlin.combatant.id => 1 }, [ 19 ] * 3 ] => [ wounded, %w[ Merlin Aragorn ] ] }.each do |(hit_points, naturals), expected|
       encounter = build_encounter(party_one: [ sahuagin ], party_two: enemies, hit_points: unhurt.merge(hit_points))
-      rng = Random.new(1)
-      turn = with_d20(*naturals) { build_turn_executor(encounter, rng:).take_turn(encounter.party_one.sole, round: 1, turn: 1) }.sole
+      turn = with_d20(*naturals) { build_turn_executor(encounter).take_turn(encounter.party_one.sole, round: 1, turn: 1) }.sole
 
       assert_equal [ expected, %w[ bite spear ] ], [ [ turn.gambit, turn.results.pluck(:target_name) ], turn.results.pluck(:weapon_slug) ], hit_points.inspect
-      assert_equal Random.new(1), rng
     end
+
+    turns = (1..20).map do |seed| # nobody hurt, both attacks missing
+      encounter = build_encounter(party_one: [ sahuagin ], party_two: enemies, hit_points: unhurt)
+      with_d20(2, 2) { build_turn_executor(encounter, rng: Random.new(seed)).take_turn(encounter.party_one.sole, round: 1, turn: 1) }.sole
+    end
+    assert_equal [ any ], turns.map(&:gambit).uniq
+    assert_equal %w[ Aragorn Merlin ].product(%w[ Aragorn Merlin ]).to_set, turns.map { it.results.pluck(:target_name) }.to_set
   end
 
   test "a rule picks the multiattack it names, or a lone weapon of a monster without one" do

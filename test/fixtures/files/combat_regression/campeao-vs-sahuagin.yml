@@ -535,7 +535,7 @@
   :outcome: :victory
 3:
   :winning_party: :party_one
-  :total_rounds: 1
+  :total_rounds: 2
   :initiative:
   - :actor_id: Campeão
     :natural: 11
@@ -608,6 +608,98 @@
       :actor_name: Campeão
       :actor_party: :party_one
       :action:
+        :type: :class_feature
+        :feature_id: second-wind
+        :feature_slug: second-wind
+        :feature_name: Second Wind
+        :target_type: self
+      :results:
+      - :kind: :heal
+        :applied: true
+        :amount: 15
+        :hp_before: 60
+        :hp_after: 60
+        :roll_outcome:
+          :expression: 1d10 + actor_level
+          :resolved_expression: 1d10+5
+          :dice:
+          - 1d10
+          :rolls:
+          - 10
+          :modifiers:
+            actor_level: 5
+          :total: 15
+      :gambit: aleatório
+      :extra: true
+    - :round: 1
+      :turn: 2
+      :actor_id: Sahuagin
+      :actor_name: Sahuagin
+      :actor_party: :party_two
+      :action:
+        :type: :attack
+      :results:
+      - :kind: :attack
+        :target_id: Campeão
+        :target_name: Campeão
+        :weapon_slug: bite
+        :weapon_name: Mordida
+        :advantage: false
+        :riders: []
+        :amount: 0
+        :hp_before: 60
+        :hp_after: 60
+        :roll_outcome:
+          :expression: 1d4 + 1
+          :resolved_expression: 1d4+1
+          :dice:
+          - 1d4
+          :rolls:
+          - 3
+          :modifiers: {}
+          :total: 4
+        :attack_roll:
+          :natural: 10
+          :total: 13
+          :armor_class: 17
+          :hit: false
+          :crit: false
+      - :kind: :attack
+        :target_id: Campeão
+        :target_name: Campeão
+        :weapon_slug: spear
+        :weapon_name: Lança
+        :advantage: false
+        :riders: []
+        :amount: 0
+        :hp_before: 60
+        :hp_after: 60
+        :roll_outcome:
+          :expression: 1d8 + 1
+          :resolved_expression: 1d8+1
+          :dice:
+          - 1d8
+          :rolls:
+          - 1
+          :modifiers: {}
+          :total: 2
+        :attack_roll:
+          :natural: 7
+          :total: 10
+          :armor_class: 17
+          :hit: false
+          :crit: false
+      :gambit:
+        :position: 2
+        :rule: 'Inimigo: qualquer → Mordida + Lança'
+  - :round: 2
+    :turns:
+    - :round: 2
+      :turn: 1
+      :actor_id: Campeão
+      :actor_name: Campeão
+      :actor_party: :party_one
+      :action:
         :type: :attack
       :results:
       - :kind: :attack
@@ -615,7 +707,7 @@
         :target_name: Sahuagin
         :advantage: false
         :riders: []
-        :amount: 8
+        :amount: 11
         :hp_before: 4
         :hp_after: 0
         :roll_outcome:
@@ -624,22 +716,21 @@
           :dice:
           - 1d8
           :rolls:
-          - 3
+          - 6
           :modifiers: {}
-          :total: 8
+          :total: 11
         :attack_roll:
-          :natural: 10
-          :total: 16
+          :natural: 13
+          :total: 19
           :armor_class: 12
           :hit: true
           :crit: false
       :gambit: aleatório
-      :extra: true
   :draw: false
   :outcome: :victory
 4:
   :winning_party: :party_one
-  :total_rounds: 1
+  :total_rounds: 2
   :initiative:
   - :actor_id: Campeão
     :natural: 15
@@ -656,6 +747,34 @@
       :actor_name: Campeão
       :actor_party: :party_one
       :action:
+        :type: :class_feature
+        :feature_id: second-wind
+        :feature_slug: second-wind
+        :feature_name: Second Wind
+        :target_type: self
+      :results:
+      - :kind: :heal
+        :applied: true
+        :amount: 7
+        :hp_before: 60
+        :hp_after: 60
+        :roll_outcome:
+          :expression: 1d10 + actor_level
+          :resolved_expression: 1d10+5
+          :dice:
+          - 1d10
+          :rolls:
+          - 2
+          :modifiers:
+            actor_level: 5
+          :total: 7
+      :gambit: aleatório
+    - :round: 1
+      :turn: 1
+      :actor_id: Campeão
+      :actor_name: Campeão
+      :actor_party: :party_one
+      :action:
         :type: :attack
       :results:
       - :kind: :attack
@@ -663,23 +782,23 @@
         :target_name: Sahuagin
         :advantage: false
         :riders: []
-        :amount: 0
+        :amount: 13
         :hp_before: 22
-        :hp_after: 22
+        :hp_after: 9
         :roll_outcome:
           :expression: 1d8 + 5
           :resolved_expression: 1d8+5
           :dice:
           - 1d8
           :rolls:
-          - 1
+          - 8
           :modifiers: {}
-          :total: 6
+          :total: 13
         :attack_roll:
-          :natural: 2
-          :total: 8
+          :natural: 9
+          :total: 15
           :armor_class: 12
-          :hit: false
+          :hit: true
           :crit: false
       - :kind: :attack
         :target_id: Sahuagin
@@ -687,8 +806,8 @@
         :advantage: false
         :riders: []
         :amount: 8
-        :hp_before: 22
-        :hp_after: 14
+        :hp_before: 9
+        :hp_after: 1
         :roll_outcome:
           :expression: 1d8 + 5
           :resolved_expression: 1d8+5
@@ -705,7 +824,71 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :extra: true
     - :round: 1
+      :turn: 2
+      :actor_id: Sahuagin
+      :actor_name: Sahuagin
+      :actor_party: :party_two
+      :action:
+        :type: :attack
+      :results:
+      - :kind: :attack
+        :target_id: Campeão
+        :target_name: Campeão
+        :weapon_slug: bite
+        :weapon_name: Mordida
+        :advantage: false
+        :riders: []
+        :amount: 0
+        :hp_before: 60
+        :hp_after: 60
+        :roll_outcome:
+          :expression: 1d4 + 1
+          :resolved_expression: 1d4+1
+          :dice:
+          - 1d4
+          :rolls:
+          - 3
+          :modifiers: {}
+          :total: 4
+        :attack_roll:
+          :natural: 10
+          :total: 13
+          :armor_class: 17
+          :hit: false
+          :crit: false
+      - :kind: :attack
+        :target_id: Campeão
+        :target_name: Campeão
+        :weapon_slug: spear
+        :weapon_name: Lança
+        :advantage: false
+        :riders: []
+        :amount: 0
+        :hp_before: 60
+        :hp_after: 60
+        :roll_outcome:
+          :expression: 1d8 + 1
+          :resolved_expression: 1d8+1
+          :dice:
+          - 1d8
+          :rolls:
+          - 6
+          :modifiers: {}
+          :total: 7
+        :attack_roll:
+          :natural: 8
+          :total: 11
+          :armor_class: 17
+          :hit: false
+          :crit: false
+      :gambit:
+        :position: 2
+        :rule: 'Inimigo: qualquer → Mordida + Lança'
+  - :round: 2
+    :turns:
+    - :round: 2
       :turn: 1
       :actor_id: Campeão
       :actor_name: Campeão
@@ -718,31 +901,8 @@
         :target_name: Sahuagin
         :advantage: false
         :riders: []
-        :amount: 8
-        :hp_before: 14
-        :hp_after: 6
-        :roll_outcome:
-          :expression: 1d8 + 5
-          :resolved_expression: 1d8+5
-          :dice:
-          - 1d8
-          :rolls:
-          - 3
-          :modifiers: {}
-          :total: 8
-        :attack_roll:
-          :natural: 10
-          :total: 16
-          :armor_class: 12
-          :hit: true
-          :crit: false
-      - :kind: :attack
-        :target_id: Sahuagin
-        :target_name: Sahuagin
-        :advantage: false
-        :riders: []
-        :amount: 11
-        :hp_before: 6
+        :amount: 10
+        :hp_before: 1
         :hp_after: 0
         :roll_outcome:
           :expression: 1d8 + 5
@@ -750,22 +910,21 @@
           :dice:
           - 1d8
           :rolls:
-          - 6
+          - 5
           :modifiers: {}
-          :total: 11
+          :total: 10
         :attack_roll:
-          :natural: 8
-          :total: 14
+          :natural: 9
+          :total: 15
           :armor_class: 12
           :hit: true
           :crit: false
       :gambit: aleatório
-      :extra: true
   :draw: false
   :outcome: :victory
 5:
   :winning_party: :party_one
-  :total_rounds: 2
+  :total_rounds: 1
   :initiative:
   - :actor_id: Sahuagin
     :natural: 15
@@ -843,34 +1002,6 @@
       :actor_name: Campeão
       :actor_party: :party_one
       :action:
-        :type: :class_feature
-        :feature_id: second-wind
-        :feature_slug: second-wind
-        :feature_name: Second Wind
-        :target_type: self
-      :results:
-      - :kind: :heal
-        :applied: true
-        :amount: 14
-        :hp_before: 54
-        :hp_after: 60
-        :roll_outcome:
-          :expression: 1d10 + actor_level
-          :resolved_expression: 1d10+5
-          :dice:
-          - 1d10
-          :rolls:
-          - 9
-          :modifiers:
-            actor_level: 5
-          :total: 14
-      :gambit: aleatório
-    - :round: 1
-      :turn: 2
-      :actor_id: Campeão
-      :actor_name: Campeão
-      :actor_party: :party_one
-      :action:
         :type: :attack
       :results:
       - :kind: :attack
@@ -878,23 +1009,23 @@
         :target_name: Sahuagin
         :advantage: false
         :riders: []
-        :amount: 0
+        :amount: 10
         :hp_before: 22
-        :hp_after: 22
+        :hp_after: 12
         :roll_outcome:
           :expression: 1d8 + 5
           :resolved_expression: 1d8+5
           :dice:
           - 1d8
           :rolls:
-          - 8
+          - 5
           :modifiers: {}
-          :total: 13
+          :total: 10
         :attack_roll:
-          :natural: 5
-          :total: 11
+          :natural: 9
+          :total: 15
           :armor_class: 12
-          :hit: false
+          :hit: true
           :crit: false
       - :kind: :attack
         :target_id: Sahuagin
@@ -902,8 +1033,8 @@
         :advantage: false
         :riders: []
         :amount: 12
-        :hp_before: 22
-        :hp_after: 10
+        :hp_before: 12
+        :hp_after: 0
         :roll_outcome:
           :expression: 1d8 + 5
           :resolved_expression: 1d8+5
@@ -914,127 +1045,8 @@
           :modifiers: {}
           :total: 12
         :attack_roll:
-          :natural: 17
-          :total: 23
-          :armor_class: 12
-          :hit: true
-          :crit: false
-      :gambit: aleatório
-      :extra: true
-  - :round: 2
-    :turns:
-    - :round: 2
-      :turn: 1
-      :actor_id: Sahuagin
-      :actor_name: Sahuagin
-      :actor_party: :party_two
-      :action:
-        :type: :attack
-      :results:
-      - :kind: :attack
-        :target_id: Campeão
-        :target_name: Campeão
-        :weapon_slug: bite
-        :weapon_name: Mordida
-        :advantage: false
-        :riders: []
-        :amount: 5
-        :hp_before: 60
-        :hp_after: 55
-        :roll_outcome:
-          :expression: 1d4 + 1
-          :resolved_expression: 1d4+1
-          :dice:
-          - 1d4
-          :rolls:
-          - 4
-          :modifiers: {}
-          :total: 5
-        :attack_roll:
-          :natural: 17
-          :total: 20
-          :armor_class: 17
-          :hit: true
-          :crit: false
-      - :kind: :attack
-        :target_id: Campeão
-        :target_name: Campeão
-        :weapon_slug: spear
-        :weapon_name: Lança
-        :advantage: true
-        :riders: []
-        :amount: 3
-        :hp_before: 55
-        :hp_after: 52
-        :roll_outcome:
-          :expression: 1d8 + 1
-          :resolved_expression: 1d8+1
-          :dice:
-          - 1d8
-          :rolls:
-          - 2
-          :modifiers: {}
-          :total: 3
-        :attack_roll:
-          :natural: 16
-          :total: 19
-          :armor_class: 17
-          :hit: true
-          :crit: false
-      :gambit:
-        :position: 2
-        :rule: 'Inimigo: qualquer → Mordida + Lança'
-    - :round: 2
-      :turn: 2
-      :actor_id: Campeão
-      :actor_name: Campeão
-      :actor_party: :party_one
-      :action:
-        :type: :attack
-      :results:
-      - :kind: :attack
-        :target_id: Sahuagin
-        :target_name: Sahuagin
-        :advantage: false
-        :riders: []
-        :amount: 6
-        :hp_before: 10
-        :hp_after: 4
-        :roll_outcome:
-          :expression: 1d8 + 5
-          :resolved_expression: 1d8+5
-          :dice:
-          - 1d8
-          :rolls:
-          - 1
-          :modifiers: {}
-          :total: 6
-        :attack_roll:
           :natural: 8
           :total: 14
-          :armor_class: 12
-          :hit: true
-          :crit: false
-      - :kind: :attack
-        :target_id: Sahuagin
-        :target_name: Sahuagin
-        :advantage: false
-        :riders: []
-        :amount: 11
-        :hp_before: 4
-        :hp_after: 0
-        :roll_outcome:
-          :expression: 1d8 + 5
-          :resolved_expression: 1d8+5
-          :dice:
-          - 1d8
-          :rolls:
-          - 6
-          :modifiers: {}
-          :total: 11
-        :attack_roll:
-          :natural: 13
-          :total: 19
           :armor_class: 12
           :hit: true
           :crit: false
@@ -1043,7 +1055,7 @@
   :outcome: :victory
 6:
   :winning_party: :party_one
-  :total_rounds: 2
+  :total_rounds: 1
   :initiative:
   - :actor_id: Campeão
     :natural: 11
@@ -1115,98 +1127,6 @@
       :actor_name: Campeão
       :actor_party: :party_one
       :action:
-        :type: :class_feature
-        :feature_id: second-wind
-        :feature_slug: second-wind
-        :feature_name: Second Wind
-        :target_type: self
-      :results:
-      - :kind: :heal
-        :applied: true
-        :amount: 6
-        :hp_before: 60
-        :hp_after: 60
-        :roll_outcome:
-          :expression: 1d10 + actor_level
-          :resolved_expression: 1d10+5
-          :dice:
-          - 1d10
-          :rolls:
-          - 1
-          :modifiers:
-            actor_level: 5
-          :total: 6
-      :gambit: aleatório
-      :extra: true
-    - :round: 1
-      :turn: 2
-      :actor_id: Sahuagin
-      :actor_name: Sahuagin
-      :actor_party: :party_two
-      :action:
-        :type: :attack
-      :results:
-      - :kind: :attack
-        :target_id: Campeão
-        :target_name: Campeão
-        :weapon_slug: bite
-        :weapon_name: Mordida
-        :advantage: false
-        :riders: []
-        :amount: 0
-        :hp_before: 60
-        :hp_after: 60
-        :roll_outcome:
-          :expression: 1d4 + 1
-          :resolved_expression: 1d4+1
-          :dice:
-          - 1d4
-          :rolls:
-          - 4
-          :modifiers: {}
-          :total: 5
-        :attack_roll:
-          :natural: 2
-          :total: 5
-          :armor_class: 17
-          :hit: false
-          :crit: false
-      - :kind: :attack
-        :target_id: Campeão
-        :target_name: Campeão
-        :weapon_slug: spear
-        :weapon_name: Lança
-        :advantage: false
-        :riders: []
-        :amount: 3
-        :hp_before: 60
-        :hp_after: 57
-        :roll_outcome:
-          :expression: 1d8 + 1
-          :resolved_expression: 1d8+1
-          :dice:
-          - 1d8
-          :rolls:
-          - 2
-          :modifiers: {}
-          :total: 3
-        :attack_roll:
-          :natural: 14
-          :total: 17
-          :armor_class: 17
-          :hit: true
-          :crit: false
-      :gambit:
-        :position: 2
-        :rule: 'Inimigo: qualquer → Mordida + Lança'
-  - :round: 2
-    :turns:
-    - :round: 2
-      :turn: 1
-      :actor_id: Campeão
-      :actor_name: Campeão
-      :actor_party: :party_one
-      :action:
         :type: :attack
       :results:
       - :kind: :attack
@@ -1214,18 +1134,18 @@
         :target_name: Sahuagin
         :advantage: false
         :riders: []
-        :amount: 7
+        :amount: 8
         :hp_before: 11
-        :hp_after: 4
+        :hp_after: 3
         :roll_outcome:
           :expression: 1d8 + 5
           :resolved_expression: 1d8+5
           :dice:
           - 1d8
           :rolls:
-          - 2
+          - 3
           :modifiers: {}
-          :total: 7
+          :total: 8
         :attack_roll:
           :natural: 16
           :total: 22
@@ -1238,7 +1158,7 @@
         :advantage: false
         :riders: []
         :amount: 12
-        :hp_before: 4
+        :hp_before: 3
         :hp_after: 0
         :roll_outcome:
           :expression: 1d8 + 5
@@ -1250,12 +1170,13 @@
           :modifiers: {}
           :total: 12
         :attack_roll:
-          :natural: 13
-          :total: 19
+          :natural: 17
+          :total: 23
           :armor_class: 12
           :hit: true
           :crit: false
       :gambit: aleatório
+      :extra: true
   :draw: false
   :outcome: :victory
 7:
@@ -1454,7 +1375,7 @@
   :outcome: :victory
 8:
   :winning_party: :party_one
-  :total_rounds: 2
+  :total_rounds: 1
   :initiative:
   - :actor_id: Sahuagin
     :natural: 18
@@ -1532,34 +1453,6 @@
       :actor_name: Campeão
       :actor_party: :party_one
       :action:
-        :type: :class_feature
-        :feature_id: second-wind
-        :feature_slug: second-wind
-        :feature_name: Second Wind
-        :target_type: self
-      :results:
-      - :kind: :heal
-        :applied: true
-        :amount: 14
-        :hp_before: 60
-        :hp_after: 60
-        :roll_outcome:
-          :expression: 1d10 + actor_level
-          :resolved_expression: 1d10+5
-          :dice:
-          - 1d10
-          :rolls:
-          - 9
-          :modifiers:
-            actor_level: 5
-          :total: 14
-      :gambit: aleatório
-    - :round: 1
-      :turn: 2
-      :actor_id: Campeão
-      :actor_name: Campeão
-      :actor_party: :party_one
-      :action:
         :type: :attack
       :results:
       - :kind: :attack
@@ -1567,9 +1460,32 @@
         :target_name: Sahuagin
         :advantage: false
         :riders: []
-        :amount: 11
+        :amount: 13
         :hp_before: 22
-        :hp_after: 11
+        :hp_after: 9
+        :roll_outcome:
+          :expression: 1d8 + 5
+          :resolved_expression: 1d8+5
+          :dice:
+          - 1d8
+          :rolls:
+          - 8
+          :modifiers: {}
+          :total: 13
+        :attack_roll:
+          :natural: 9
+          :total: 15
+          :armor_class: 12
+          :hit: true
+          :crit: false
+      - :kind: :attack
+        :target_id: Sahuagin
+        :target_name: Sahuagin
+        :advantage: false
+        :riders: []
+        :amount: 11
+        :hp_before: 9
+        :hp_after: 0
         :roll_outcome:
           :expression: 1d8 + 5
           :resolved_expression: 1d8+5
@@ -1585,131 +1501,12 @@
           :armor_class: 12
           :hit: true
           :crit: false
-      - :kind: :attack
-        :target_id: Sahuagin
-        :target_name: Sahuagin
-        :advantage: false
-        :riders: []
-        :amount: 9
-        :hp_before: 11
-        :hp_after: 2
-        :roll_outcome:
-          :expression: 1d8 + 5
-          :resolved_expression: 1d8+5
-          :dice:
-          - 1d8
-          :rolls:
-          - 4
-          :modifiers: {}
-          :total: 9
-        :attack_roll:
-          :natural: 18
-          :total: 24
-          :armor_class: 12
-          :hit: true
-          :crit: false
-      :gambit: aleatório
-      :extra: true
-  - :round: 2
-    :turns:
-    - :round: 2
-      :turn: 1
-      :actor_id: Sahuagin
-      :actor_name: Sahuagin
-      :actor_party: :party_two
-      :action:
-        :type: :attack
-      :results:
-      - :kind: :attack
-        :target_id: Campeão
-        :target_name: Campeão
-        :weapon_slug: bite
-        :weapon_name: Mordida
-        :advantage: false
-        :riders: []
-        :amount: 0
-        :hp_before: 60
-        :hp_after: 60
-        :roll_outcome:
-          :expression: 1d4 + 1
-          :resolved_expression: 1d4+1
-          :dice:
-          - 1d4
-          :rolls:
-          - 4
-          :modifiers: {}
-          :total: 5
-        :attack_roll:
-          :natural: 11
-          :total: 14
-          :armor_class: 17
-          :hit: false
-          :crit: false
-      - :kind: :attack
-        :target_id: Campeão
-        :target_name: Campeão
-        :weapon_slug: spear
-        :weapon_name: Lança
-        :advantage: false
-        :riders: []
-        :amount: 0
-        :hp_before: 60
-        :hp_after: 60
-        :roll_outcome:
-          :expression: 1d8 + 1
-          :resolved_expression: 1d8+1
-          :dice:
-          - 1d8
-          :rolls:
-          - 6
-          :modifiers: {}
-          :total: 7
-        :attack_roll:
-          :natural: 13
-          :total: 16
-          :armor_class: 17
-          :hit: false
-          :crit: false
-      :gambit:
-        :position: 2
-        :rule: 'Inimigo: qualquer → Mordida + Lança'
-    - :round: 2
-      :turn: 2
-      :actor_id: Campeão
-      :actor_name: Campeão
-      :actor_party: :party_one
-      :action:
-        :type: :attack
-      :results:
-      - :kind: :attack
-        :target_id: Sahuagin
-        :target_name: Sahuagin
-        :advantage: false
-        :riders: []
-        :amount: 11
-        :hp_before: 2
-        :hp_after: 0
-        :roll_outcome:
-          :expression: 1d8 + 5
-          :resolved_expression: 1d8+5
-          :dice:
-          - 1d8
-          :rolls:
-          - 6
-          :modifiers: {}
-          :total: 11
-        :attack_roll:
-          :natural: 10
-          :total: 16
-          :armor_class: 12
-          :hit: true
-          :crit: false
       :gambit: aleatório
   :draw: false
   :outcome: :victory
 9:
   :winning_party: :party_one
-  :total_rounds: 1
+  :total_rounds: 2
   :initiative:
   - :actor_id: Sahuagin
     :natural: 9
@@ -1842,6 +1639,98 @@
       :actor_name: Campeão
       :actor_party: :party_one
       :action:
+        :type: :class_feature
+        :feature_id: second-wind
+        :feature_slug: second-wind
+        :feature_name: Second Wind
+        :target_type: self
+      :results:
+      - :kind: :heal
+        :applied: true
+        :amount: 14
+        :hp_before: 58
+        :hp_after: 60
+        :roll_outcome:
+          :expression: 1d10 + actor_level
+          :resolved_expression: 1d10+5
+          :dice:
+          - 1d10
+          :rolls:
+          - 9
+          :modifiers:
+            actor_level: 5
+          :total: 14
+      :gambit: aleatório
+      :extra: true
+  - :round: 2
+    :turns:
+    - :round: 2
+      :turn: 1
+      :actor_id: Sahuagin
+      :actor_name: Sahuagin
+      :actor_party: :party_two
+      :action:
+        :type: :attack
+      :results:
+      - :kind: :attack
+        :target_id: Campeão
+        :target_name: Campeão
+        :weapon_slug: bite
+        :weapon_name: Mordida
+        :advantage: false
+        :riders: []
+        :amount: 0
+        :hp_before: 60
+        :hp_after: 60
+        :roll_outcome:
+          :expression: 1d4 + 1
+          :resolved_expression: 1d4+1
+          :dice:
+          - 1d4
+          :rolls:
+          - 3
+          :modifiers: {}
+          :total: 4
+        :attack_roll:
+          :natural: 13
+          :total: 16
+          :armor_class: 17
+          :hit: false
+          :crit: false
+      - :kind: :attack
+        :target_id: Campeão
+        :target_name: Campeão
+        :weapon_slug: spear
+        :weapon_name: Lança
+        :advantage: false
+        :riders: []
+        :amount: 0
+        :hp_before: 60
+        :hp_after: 60
+        :roll_outcome:
+          :expression: 1d8 + 1
+          :resolved_expression: 1d8+1
+          :dice:
+          - 1d8
+          :rolls:
+          - 1
+          :modifiers: {}
+          :total: 2
+        :attack_roll:
+          :natural: 2
+          :total: 5
+          :armor_class: 17
+          :hit: false
+          :crit: false
+      :gambit:
+        :position: 2
+        :rule: 'Inimigo: qualquer → Mordida + Lança'
+    - :round: 2
+      :turn: 2
+      :actor_id: Campeão
+      :actor_name: Campeão
+      :actor_party: :party_one
+      :action:
         :type: :attack
       :results:
       - :kind: :attack
@@ -1849,7 +1738,30 @@
         :target_name: Sahuagin
         :advantage: false
         :riders: []
-        :amount: 10
+        :amount: 0
+        :hp_before: 7
+        :hp_after: 7
+        :roll_outcome:
+          :expression: 1d8 + 5
+          :resolved_expression: 1d8+5
+          :dice:
+          - 1d8
+          :rolls:
+          - 4
+          :modifiers: {}
+          :total: 9
+        :attack_roll:
+          :natural: 4
+          :total: 10
+          :armor_class: 12
+          :hit: false
+          :crit: false
+      - :kind: :attack
+        :target_id: Sahuagin
+        :target_name: Sahuagin
+        :advantage: false
+        :riders: []
+        :amount: 9
         :hp_before: 7
         :hp_after: 0
         :roll_outcome:
@@ -1858,22 +1770,21 @@
           :dice:
           - 1d8
           :rolls:
-          - 5
+          - 4
           :modifiers: {}
-          :total: 10
+          :total: 9
         :attack_roll:
-          :natural: 11
-          :total: 17
+          :natural: 6
+          :total: 12
           :armor_class: 12
           :hit: true
           :crit: false
       :gambit: aleatório
-      :extra: true
   :draw: false
   :outcome: :victory
 10:
   :winning_party: :party_one
-  :total_rounds: 2
+  :total_rounds: 1
   :initiative:
   - :actor_id: Campeão
     :natural: 10
@@ -1890,34 +1801,6 @@
       :actor_name: Campeão
       :actor_party: :party_one
       :action:
-        :type: :class_feature
-        :feature_id: second-wind
-        :feature_slug: second-wind
-        :feature_name: Second Wind
-        :target_type: self
-      :results:
-      - :kind: :heal
-        :applied: true
-        :amount: 6
-        :hp_before: 60
-        :hp_after: 60
-        :roll_outcome:
-          :expression: 1d10 + actor_level
-          :resolved_expression: 1d10+5
-          :dice:
-          - 1d10
-          :rolls:
-          - 1
-          :modifiers:
-            actor_level: 5
-          :total: 6
-      :gambit: aleatório
-    - :round: 1
-      :turn: 1
-      :actor_id: Campeão
-      :actor_name: Campeão
-      :actor_party: :party_one
-      :action:
         :type: :attack
       :results:
       - :kind: :attack
@@ -1925,9 +1808,32 @@
         :target_name: Sahuagin
         :advantage: false
         :riders: []
-        :amount: 9
+        :amount: 6
         :hp_before: 22
-        :hp_after: 13
+        :hp_after: 16
+        :roll_outcome:
+          :expression: 1d8 + 5
+          :resolved_expression: 1d8+5
+          :dice:
+          - 1d8
+          :rolls:
+          - 1
+          :modifiers: {}
+          :total: 6
+        :attack_roll:
+          :natural: 16
+          :total: 22
+          :armor_class: 12
+          :hit: true
+          :crit: false
+      - :kind: :attack
+        :target_id: Sahuagin
+        :target_name: Sahuagin
+        :advantage: false
+        :riders: []
+        :amount: 9
+        :hp_before: 16
+        :hp_after: 7
         :roll_outcome:
           :expression: 1d8 + 5
           :resolved_expression: 1d8+5
@@ -1943,14 +1849,23 @@
           :armor_class: 12
           :hit: true
           :crit: false
+      :gambit: aleatório
+    - :round: 1
+      :turn: 1
+      :actor_id: Campeão
+      :actor_name: Campeão
+      :actor_party: :party_one
+      :action:
+        :type: :attack
+      :results:
       - :kind: :attack
         :target_id: Sahuagin
         :target_name: Sahuagin
         :advantage: false
         :riders: []
         :amount: 11
-        :hp_before: 13
-        :hp_after: 2
+        :hp_before: 7
+        :hp_after: 0
         :roll_outcome:
           :expression: 1d8 + 5
           :resolved_expression: 1d8+5
@@ -1968,101 +1883,6 @@
           :crit: false
       :gambit: aleatório
       :extra: true
-    - :round: 1
-      :turn: 2
-      :actor_id: Sahuagin
-      :actor_name: Sahuagin
-      :actor_party: :party_two
-      :action:
-        :type: :attack
-      :results:
-      - :kind: :attack
-        :target_id: Campeão
-        :target_name: Campeão
-        :weapon_slug: bite
-        :weapon_name: Mordida
-        :advantage: false
-        :riders: []
-        :amount: 4
-        :hp_before: 60
-        :hp_after: 56
-        :roll_outcome:
-          :expression: 1d4 + 1
-          :resolved_expression: 1d4+1
-          :dice:
-          - 1d4
-          :rolls:
-          - 3
-          :modifiers: {}
-          :total: 4
-        :attack_roll:
-          :natural: 18
-          :total: 21
-          :armor_class: 17
-          :hit: true
-          :crit: false
-      - :kind: :attack
-        :target_id: Campeão
-        :target_name: Campeão
-        :weapon_slug: spear
-        :weapon_name: Lança
-        :advantage: true
-        :riders: []
-        :amount: 0
-        :hp_before: 56
-        :hp_after: 56
-        :roll_outcome:
-          :expression: 1d8 + 1
-          :resolved_expression: 1d8+1
-          :dice:
-          - 1d8
-          :rolls:
-          - 1
-          :modifiers: {}
-          :total: 2
-        :attack_roll:
-          :natural: 10
-          :total: 13
-          :armor_class: 17
-          :hit: false
-          :crit: false
-      :gambit:
-        :position: 2
-        :rule: 'Inimigo: qualquer → Mordida + Lança'
-  - :round: 2
-    :turns:
-    - :round: 2
-      :turn: 1
-      :actor_id: Campeão
-      :actor_name: Campeão
-      :actor_party: :party_one
-      :action:
-        :type: :attack
-      :results:
-      - :kind: :attack
-        :target_id: Sahuagin
-        :target_name: Sahuagin
-        :advantage: false
-        :riders: []
-        :amount: 6
-        :hp_before: 2
-        :hp_after: 0
-        :roll_outcome:
-          :expression: 1d8 + 5
-          :resolved_expression: 1d8+5
-          :dice:
-          - 1d8
-          :rolls:
-          - 1
-          :modifiers: {}
-          :total: 6
-        :attack_roll:
-          :natural: 11
-          :total: 17
-          :armor_class: 12
-          :hit: true
-          :crit: false
-      :gambit: aleatório
   :draw: false
   :outcome: :victory
 11:

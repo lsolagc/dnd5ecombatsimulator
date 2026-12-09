@@ -6,8 +6,8 @@ module Combat
     # Raised from #call when abort_if returns true; the partial simulation is discarded.
     class Aborted < StandardError; end
 
-    # Set by #call: the fight (its participants, for a caller to inspect afterwards) and the RNG of the
-    # random choices (picks and targets; the dice roll on the global Random, pinned to the seed in #call).
+    # The fight, set by #call (its participants, for a caller to inspect afterwards), and the RNG of the choices
+    # (picks and targets; the dice roll on the global Random, pinned to the seed in #call).
     attr_reader :encounter, :rng
 
     # Every parameter, and the combatant ids that key hit_points and gambits: .okf/architecture/combat-simulator.md (Contract)
@@ -23,7 +23,8 @@ module Combat
       @max_rounds = Integer(max_rounds)
       raise ArgumentError, "max_rounds must be greater than 0" if @max_rounds <= 0
 
-      @rng = @seed.nil? ? Random.new : Random.new(@seed)
+      # Not the dice's seed itself, or the dice would predict the choices: .okf/architecture/combat-simulator.md (Two streams)
+      @rng = @seed.nil? ? Random.new : Random.new(Digest::SHA256.hexdigest("#{@seed}:choices").hex)
       @round_log = []
     end
 
@@ -74,7 +75,7 @@ module Combat
         end
         party_one, party_two = parties
         @encounter = Encounter.new(party_one:, party_two:)
-        @executor = TurnExecutor.new(encounter: @encounter, rng: @rng, policy: GambitPolicy.new(encounter: @encounter, gambits: @gambit_settings))
+        @executor = TurnExecutor.new(encounter: @encounter, rng: @rng, policy: GambitPolicy.new(encounter: @encounter, rng: @rng, gambits: @gambit_settings))
       end
 
       # One d20 per combatant, in combatant id order (the RNG sequence), sorted by total with ties kept in that

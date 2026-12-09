@@ -6,7 +6,7 @@ resource: app/services/combat/simulator.rb
 tags: [combat, evolution]
 generated:
   by: claude-code/claude-opus-5-5
-  at: 2026-12-07T00:00:00Z
+  at: 2026-12-08T00:00:00Z
 verified: { by: human:lsolagc, at: 2026-10-11T19:06:20Z }
 sources:
   - id: combat-simulator-rb
@@ -50,8 +50,7 @@ per turn (see
 for why it became the official orchestrator and what Phases 2 and 3 still
 owe it).[^combat-simulator-rb]
 
-It is **seedable** — `Random.new(seed)` drives
-every random pick and `Random.srand(seed)` every dice roll, and the same seed reproduces an identical
+It is **seedable**: the seed drives every dice roll and every random pick (see Two streams), and the same seed reproduces an identical
 `round_log` and outcome, which is what makes it useful for measuring win
 rate and mechanic impact across repeated simulations rather than a single
 playthrough.[^combat-simulator-test]
@@ -64,7 +63,7 @@ Three objects since phase 3.5 (decisions D1–D5, approved 2026-10-19), all in
 | Object | Owns | Public API |
 |---|---|---|
 | `Combat::Simulator`[^combat-simulator-rb] | the fight as a whole: the seed (`with_seed`), the `Encounter` and its participants (built in combatant id order), initiative, the round loop, each turn's start and end (`Encounter#start_turn`/`#end_turn`, for the dead too) and a living actor's turn passives (`turn_start`/`turn_end`), the result | `new(...)`, `#call` (with an optional block, see Contract), `#encounter`, `#rng`, `Aborted`, `DEFAULT_MAX_ROUNDS` |
-| `Combat::GambitPolicy`[^gambit-policy-rb] | the gambit-driven choice, one per simulation; never draws from any RNG | `#rules_for(actor)` (enabled rules by position, loaded once: the actor's own or the `gambits:` copy's), `#choose(actor:, options:, surging: false)` (the winning `ActionOption` with its target and gambit, Action Surge included, or nil), `#target(actor:, gambit:)` (the criteria), `#log(gambit)` (`{ position:, rule: }`, the copy's label when it has one) |
+| `Combat::GambitPolicy`[^gambit-policy-rb] | the gambit-driven choice, one per simulation; draws a rule's target from the simulator's `rng` when several fit | `#rules_for(actor)` (enabled rules by position, loaded once: the actor's own or the `gambits:` copy's), `#choose(actor:, options:, surging: false)` (the winning `ActionOption` with its target and gambit, Action Surge included, or nil), `#target(actor:, gambit:)` (the criteria), `#log(gambit)` (`{ position:, rule: }`, the copy's label when it has one) |
 | `Combat::TurnExecutor`[^turn-executor-rb] | one actor's decisions in a turn, with the encounter, the simulator's RNG and the policy: gambits or the random choice (the coin flip between physical and spell options stays here: no RandomPolicy), Action Surge (by rule or at random), War Magic, and running the actions through the pipeline into `TurnRecord`s | `#take_turn(actor, round:, turn:)` (the turn's decision entries, passives aside), `#run(actor:, option:, round:, turn:)` (one chosen option, without its gambit), `#war_magic_turn`, `#action_surge_turn`, `#choose_at_random(actor:, options:)`, `#random_target(actor:, payload:)`; `RANDOM_GAMBIT`, `IDLE_GAMBIT` |
 
 What an actor can do this turn is `Combat::Participant#action_options` (see
@@ -103,9 +102,8 @@ result = Combat::Simulator.new(
 - `hit_points`: optional starting HP, `{ combatant id => HP }` (a
   [batch](/architecture/simulation-batches.md)'s `current_hit_points`
   settings), for every copy of it; a combatant left out starts at its `max_hit_points`.
-- `seed`: optional; when given, both the instance RNG and the global
-  `Random` seed (via `Random.srand`, restored after `call`) are pinned, so
-  every dice roll — including inside `Combat::RollExpression` — is
+- `seed`: optional; when given, both streams are pinned (see Two streams), so
+  every dice roll, including inside `Combat::RollExpression`, and every pick is
   reproducible.
 - `abort_if`: optional callable checked before every round; when it returns
   true, `call` raises `Combat::Simulator::Aborted` (used to cancel
@@ -130,6 +128,16 @@ decision, 2026-12-06). Everything that draws from an RNG per combatant goes by
 a `uses_formula`), the initiative rolls and their ties. Each party also lists its
 participants by id, since a random target is drawn from that list. The order of
 `party_one:`/`party_two:` is the caller's and means nothing.[^combat-simulator-rb]
+
+# Two streams
+
+The **dice** roll on the global `Random` (`Random.srand(seed)`, restored after `call`); the **choices**
+(random picks, random targets, a gambit's target) draw from the simulator's own `rng`. Each stream needs a
+seed of its own: until 2026-12-08 both took the fight's seed, so they ran the same sequence of numbers and
+the first initiative die gave away the first pick about 80% of the time. The choices now take the SHA-256 of
+the seed and the stream's name. The same seed still replays the same fight, and drawing one more target does
+not shift the dice. A third stream, if one is ever needed, takes its seed the same way, never `seed + constant`.
+Measured: [rng-streams-impact.md](/architecture/rng-streams-impact.md) (user decision, 2026-12-08).[^combat-simulator-rb]
 
 # Turn resolution
 
@@ -240,22 +248,18 @@ An actor with enabled gambits never samples: its rules are walked by
 `position` (1 first). A rule wins when its action is in `Participant#action_options`
 (attack always; a feature with uses, a known maneuver, a spell with a slot; a monster's multiattack or weapon) and
 its condition finds a target among the living combatants of the rule's side
-(`self`, `ally` = own party with the actor, `enemy`), **walked in initiative
-order** (`Combat::Encounter#initiative_order`) — `any` takes the first, `hp_below`/`hp_above`
-the first strictly under/over X% of max HP, `lowest_hp`/`highest_hp` the
-minimum/maximum (ties to initiative order), `marked`/`unmarked` whether the
-target carries a `next_attack_advantage` status from someone else (one the actor
-would use: `Participant#status?(kind, not_from: actor)`), and `resource_at_least` checks the actor's resource for the rule's own
+(`self`, `ally` = own party with the actor, `enemy`). Most conditions say who fits and the target is
+**drawn among them**: `any` fits everyone, `hp_below`/`hp_above` those
+strictly under/over X% of max HP, `marked`/`unmarked` those who do or do not
+carry a `next_attack_advantage` status from someone else (one the actor
+would use: `Participant#status?(kind, not_from: actor)`), and `resource_at_least` fits everyone once the actor's resource for the rule's own
 action (feature uses, the superiority-dice pool for maneuvers, slots of the
-spell's level) and takes the first candidate. The
+spell's level) is enough. `lowest_hp`/`highest_hp` draw nothing: they take the
+minimum/maximum, ties to initiative order. The
 chosen target replaces `TurnExecutor#random_target` for features and spells; every
 attack of the action re-runs the rule's pick, falling back to the first living
 enemy in initiative order. No rule fires → the turn logs `action: { type: :idle }`
-with empty `results`. Gambit choices draw nothing from the simulator's `rng`, and actors with
-no enabled gambit take the old random path unchanged. Open:
-[issue #40](https://github.com/lsolagc/dnd5ecombatsimulator/issues/40) makes
-`any` pick a random target and merges the dice RNG (`srand`) and the choice `rng` into
-one stream. Rules are loaded once per
+with empty `results`. Rules are loaded once per
 simulation and evaluated over `Gambit` objects (saved or not).
 
 **Log.** `gambits:` (optional, a batch's `gambit_settings`, `{ combatant id (string) => [Gambit#snapshot, ...] }`) makes the

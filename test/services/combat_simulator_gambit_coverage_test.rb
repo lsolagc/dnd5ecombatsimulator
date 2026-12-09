@@ -57,7 +57,7 @@ class CombatSimulatorGambitCoverageTest < ActiveSupport::TestCase
     enemy.max_hit_points = 20 # 10: exactly 50%
     encounter = prepared_encounter(party_one: [ actor ], party_two: [ enemy ])
     actor, enemy = participant_of(encounter, actor), participant_of(encounter, enemy)
-    policy = Combat::GambitPolicy.new(encounter:)
+    policy = Combat::GambitPolicy.new(encounter:, rng: Random.new(1))
 
     assert_nil policy.target(actor:, gambit:)
 
@@ -77,7 +77,7 @@ class CombatSimulatorGambitCoverageTest < ActiveSupport::TestCase
     encounter = prepared_encounter(party_one: [ actor ], party_two: [ first_in_party, second_in_party ],
                                    initiative_order: [ second_in_party, actor, first_in_party ])
     actor, first_in_party, second_in_party = [ actor, first_in_party, second_in_party ].map { |character| participant_of(encounter, character) }
-    policy = Combat::GambitPolicy.new(encounter:)
+    policy = Combat::GambitPolicy.new(encounter:, rng: Random.new(1))
 
     assert_equal second_in_party, policy.target(actor:, gambit:), "a tie goes to the first in initiative order"
 
@@ -93,19 +93,19 @@ class CombatSimulatorGambitCoverageTest < ActiveSupport::TestCase
     unmarked = add_rule(actor, position: 2, condition: :unmarked)
     encounter = prepared_encounter(party_one: [ actor, ally ], party_two: [ first, second ], initiative_order: [ actor, ally, first, second ])
     actor, ally, first, second = [ actor, ally, first, second ].map { |character| participant_of(encounter, character) }
-    policy = Combat::GambitPolicy.new(encounter:)
+    policy = Combat::GambitPolicy.new(encounter:, rng: Random.new(1))
     mark = ->(target, source) { target.add_status(Combat::Status.new(kind: "next_attack_advantage", source:, ends: "source_turn_start")) }
 
     mark.(first, actor) # the actor's own mark: its next attack would not get advantage from it
     assert_nil policy.target(actor:, gambit: marked)
-    assert_equal first, policy.target(actor:, gambit: unmarked)
+    assert_equal Set[first, second], Array.new(30) { policy.target(actor:, gambit: unmarked) }.to_set
 
     mark.(second, ally)
     assert_equal second, policy.target(actor:, gambit: marked)
     assert_equal first, policy.target(actor:, gambit: unmarked)
 
     mark.(first, ally)
-    assert_equal first, policy.target(actor:, gambit: marked)
+    assert_equal Set[first, second], Array.new(30) { policy.target(actor:, gambit: marked) }.to_set
     assert_nil policy.target(actor:, gambit: unmarked)
   end
 
@@ -123,7 +123,7 @@ class CombatSimulatorGambitCoverageTest < ActiveSupport::TestCase
         add_rule(actor, position: 1, condition: :resource_at_least, condition_value: value, **rule)
         encounter = prepared_encounter(party_one: [ actor ], party_two: [ enemy ])
         fighter = participant_of(encounter, actor)
-        Combat::GambitPolicy.new(encounter:).choose(actor: fighter, options: fighter.action_options)
+        Combat::GambitPolicy.new(encounter:, rng: Random.new(1)).choose(actor: fighter, options: fighter.action_options)
       end
 
       assert at_least.(remaining), "#{resource}: #{remaining} left must satisfy ≥ #{remaining}"
@@ -143,7 +143,7 @@ class CombatSimulatorGambitCoverageTest < ActiveSupport::TestCase
     fires = lambda do |spell, value|
       knight.gambits.reset
       add_rule(knight, position: 1, condition: :resource_at_least, condition_value: value, spell:)
-      Combat::GambitPolicy.new(encounter:).choose(actor: caster, options: caster.action_options).present?
+      Combat::GambitPolicy.new(encounter:, rng: Random.new(1)).choose(actor: caster, options: caster.action_options).present?
     end
 
     assert fires.("fireball", 2)
@@ -155,20 +155,19 @@ class CombatSimulatorGambitCoverageTest < ActiveSupport::TestCase
     assert fires.("scorching-ray", 1)
   end
 
-  test "resource_at_least counts unlimited uses as available and picks the first candidate in initiative order" do
+  test "resource_at_least counts unlimited uses as available and picks any candidate" do
     actor = seed_character("Campeão")
     first, second = seed_character("Mestre de Batalha"), seed_character("Cavaleiro Arcano")
-    encounter = prepared_encounter(party_one: [ actor ], party_two: [ first, second ], initiative_order: [ second, actor, first ])
-    actor, second = participant_of(encounter, actor), participant_of(encounter, second)
-    gambit = add_rule(actor.character, position: 1, target: :enemy, condition: :resource_at_least, condition_value: 20,
-                                       feature: "battle-master-maneuver-precision-attack")
-    policy = Combat::GambitPolicy.new(encounter:)
+    encounter = prepared_encounter(party_one: [ actor ], party_two: [ first, second ])
+    actor, first, second = [ actor, first, second ].map { participant_of(encounter, it) }
+    add_rule(actor.character, position: 1, target: :enemy, condition: :resource_at_least, condition_value: 20,
+                              feature: "battle-master-maneuver-precision-attack")
+    policy = Combat::GambitPolicy.new(encounter:, rng: Random.new(1))
     unlimited = Combat::ActionOption.new(type: :class_feature, class_feature: seed_feature("battle-master-maneuver-precision-attack")) # no uses_remaining
 
-    chosen = policy.choose(actor:, options: [ unlimited ])
-    assert chosen, "unlimited uses must satisfy ≥ 20"
-    assert_equal second, chosen.target
-    assert_equal second, policy.target(actor:, gambit:)
+    chosen = Array.new(30) { policy.choose(actor:, options: [ unlimited ]) }
+    assert chosen.all?, "unlimited uses must satisfy ≥ 20"
+    assert_equal Set[first, second], chosen.map(&:target).to_set
   end
 
   test "resource_at_least on an Action Surge rule counts its uses" do
@@ -178,7 +177,7 @@ class CombatSimulatorGambitCoverageTest < ActiveSupport::TestCase
     fires = lambda do |value|
       champion.gambits.reset
       add_rule(champion, position: 1, target: :self, condition: :resource_at_least, condition_value: value, feature: "action-surge")
-      Combat::GambitPolicy.new(encounter:).choose(actor: fighter, options: fighter.action_options)&.type
+      Combat::GambitPolicy.new(encounter:, rng: Random.new(1)).choose(actor: fighter, options: fighter.action_options)&.type
     end
 
     assert_equal 1, uses_left(encounter, champion, "action-surge")
@@ -344,21 +343,22 @@ class CombatSimulatorGambitCoverageTest < ActiveSupport::TestCase
     assert_equal [ [ "disadvantage_on_next_save", knight ] ], spell_target.statuses.map { |status| [ status.kind, status.source ] },
       "the bonus spends the mark and leaves the Eldritch Strike mark"
 
-    # The Attack action by an attack rule on the first enemy in initiative order: the spell's target.
-    attack_rule = Gambit.new(position: 2, target: :enemy, condition: :any, action_kind: :attack)
+    # The Attack action by an attack rule on the enemy the bonus just hurt: the spell's target.
+    attack_rule = Gambit.new(position: 2, target: :enemy, condition: :lowest_hp, action_kind: :attack)
     attack = Dice.stub(:hit?, true) { executor.run(actor: knight, option: Combat::ActionOption.new(type: :attack, gambit: attack_rule), round: 1, turn: 1) }
     assert_equal [ spell_target.id ] * 2, attack.results.map { |entry| entry[:target_id] }, "the Attack action still makes attacks_per_action attacks"
   end
 
-  test "a gambit-driven combat with Action Surge and War Magic never draws from the RNG" do
+  test "a gambit-driven combat whose rules leave one target never draws from the RNG, Action Surge and War Magic included" do
     seed = 4
     knight = seed_character("Cavaleiro Arcano", level: 7) # War Magic, one Action Surge
     add_rule(knight, position: 1, target: :self, feature: "action-surge")
-    add_rule(knight, position: 2, spell: "fire-bolt")
+    add_rule(knight, position: 2, spell: "fire-bolt", condition: :lowest_hp)
     champion = seed_character("Campeão") # Action Surge but no rule for it: must never surge
     battle_master = seed_character("Mestre de Batalha") # two enemies, so a random pick would draw from @rng
     [ champion, battle_master ].each { |enemy| add_rule(enemy, position: 1) }
     simulation = simulator(party_one: [ knight ], party_two: [ champion, battle_master ], seed:, max_rounds: 3)
+    untouched = Marshal.dump(simulation.rng)
 
     rounds = simulation.call[:round_log]
     turns = rounds.flat_map { |round| round[:turns] }
@@ -367,7 +367,7 @@ class CombatSimulatorGambitCoverageTest < ActiveSupport::TestCase
     assert_equal [ [ :action_surge, false, false ], [ :cast_spell, false, false ], [ :attack, true, false ], [ :cast_spell, false, true ] ],
                  rounds.first[:turns].select { |turn| turn[:actor_id] == knight.combatant.id }.map { |turn| [ turn.dig(:action, :type), !!turn[:bonus], !!turn[:extra] ] }
     assert turns.any? { |turn| turn[:actor_id] == champion.combatant.id }
-    assert_equal Marshal.dump(Random.new(seed)), Marshal.dump(simulation.rng),
+    assert_equal untouched, Marshal.dump(simulation.rng),
       "a gambit-driven turn, Action Surge or War Magic bonus must not consume the RNG"
   end
 

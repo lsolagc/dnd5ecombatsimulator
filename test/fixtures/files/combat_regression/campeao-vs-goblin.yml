@@ -309,6 +309,34 @@
       :actor_name: Campeão
       :actor_party: :party_one
       :action:
+        :type: :class_feature
+        :feature_id: second-wind
+        :feature_slug: second-wind
+        :feature_name: Second Wind
+        :target_type: self
+      :results:
+      - :kind: :heal
+        :applied: true
+        :amount: 7
+        :hp_before: 60
+        :hp_after: 60
+        :roll_outcome:
+          :expression: 1d10 + actor_level
+          :resolved_expression: 1d10+5
+          :dice:
+          - 1d10
+          :rolls:
+          - 2
+          :modifiers:
+            actor_level: 5
+          :total: 7
+      :gambit: aleatório
+    - :round: 1
+      :turn: 1
+      :actor_id: Campeão
+      :actor_name: Campeão
+      :actor_party: :party_one
+      :action:
         :type: :attack
       :results:
       - :kind: :attack
@@ -316,30 +344,7 @@
         :target_name: Goblin
         :advantage: false
         :riders: []
-        :amount: 0
-        :hp_before: 7
-        :hp_after: 7
-        :roll_outcome:
-          :expression: 1d8 + 5
-          :resolved_expression: 1d8+5
-          :dice:
-          - 1d8
-          :rolls:
-          - 1
-          :modifiers: {}
-          :total: 6
-        :attack_roll:
-          :natural: 2
-          :total: 8
-          :armor_class: 15
-          :hit: false
-          :crit: false
-      - :kind: :attack
-        :target_id: Goblin
-        :target_name: Goblin
-        :advantage: false
-        :riders: []
-        :amount: 8
+        :amount: 13
         :hp_before: 7
         :hp_after: 0
         :roll_outcome:
@@ -348,9 +353,9 @@
           :dice:
           - 1d8
           :rolls:
-          - 3
+          - 8
           :modifiers: {}
-          :total: 8
+          :total: 13
         :attack_roll:
           :natural: 9
           :total: 15
@@ -358,6 +363,7 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :extra: true
   :draw: false
   :outcome: :victory
 5:
@@ -384,8 +390,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
-        :weapon_slug: shortbow
-        :weapon_name: Arco Curto
+        :weapon_slug: scimitar
+        :weapon_name: Cimitarra
         :advantage: false
         :riders: []
         :amount: 8
@@ -642,8 +648,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
-        :weapon_slug: scimitar
-        :weapon_name: Cimitarra
+        :weapon_slug: shortbow
+        :weapon_name: Arco Curto
         :advantage: false
         :riders: []
         :amount: 3
@@ -725,8 +731,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
-        :weapon_slug: shortbow
-        :weapon_name: Arco Curto
+        :weapon_slug: scimitar
+        :weapon_name: Cimitarra
         :advantage: false
         :riders: []
         :amount: 0
@@ -784,7 +790,7 @@
   :outcome: :victory
 9:
   :winning_party: :party_one
-  :total_rounds: 1
+  :total_rounds: 2
   :initiative:
   - :actor_id: Goblin
     :natural: 9
@@ -828,6 +834,34 @@
           :armor_class: 17
           :hit: true
           :crit: false
+      :gambit: aleatório
+    - :round: 1
+      :turn: 2
+      :actor_id: Campeão
+      :actor_name: Campeão
+      :actor_party: :party_one
+      :action:
+        :type: :class_feature
+        :feature_id: second-wind
+        :feature_slug: second-wind
+        :feature_name: Second Wind
+        :target_type: self
+      :results:
+      - :kind: :heal
+        :applied: true
+        :amount: 11
+        :hp_before: 57
+        :hp_after: 60
+        :roll_outcome:
+          :expression: 1d10 + actor_level
+          :resolved_expression: 1d10+5
+          :dice:
+          - 1d10
+          :rolls:
+          - 6
+          :modifiers:
+            actor_level: 5
+          :total: 11
       :gambit: aleatório
     - :round: 1
       :turn: 2
@@ -884,7 +918,44 @@
           :hit: false
           :crit: false
       :gambit: aleatório
-    - :round: 1
+      :extra: true
+  - :round: 2
+    :turns:
+    - :round: 2
+      :turn: 1
+      :actor_id: Goblin
+      :actor_name: Goblin
+      :actor_party: :party_two
+      :action:
+        :type: :attack
+      :results:
+      - :kind: :attack
+        :target_id: Campeão
+        :target_name: Campeão
+        :weapon_slug: scimitar
+        :weapon_name: Cimitarra
+        :advantage: false
+        :riders: []
+        :amount: 6
+        :hp_before: 60
+        :hp_after: 54
+        :roll_outcome:
+          :expression: 1d6 + 2
+          :resolved_expression: 1d6+2
+          :dice:
+          - 1d6
+          :rolls:
+          - 4
+          :modifiers: {}
+          :total: 6
+        :attack_roll:
+          :natural: 15
+          :total: 19
+          :armor_class: 17
+          :hit: true
+          :crit: false
+      :gambit: aleatório
+    - :round: 2
       :turn: 2
       :actor_id: Campeão
       :actor_name: Campeão
@@ -897,8 +968,31 @@
         :target_name: Goblin
         :advantage: false
         :riders: []
-        :amount: 9
+        :amount: 6
         :hp_before: 7
+        :hp_after: 1
+        :roll_outcome:
+          :expression: 1d8 + 5
+          :resolved_expression: 1d8+5
+          :dice:
+          - 1d8
+          :rolls:
+          - 1
+          :modifiers: {}
+          :total: 6
+        :attack_roll:
+          :natural: 11
+          :total: 17
+          :armor_class: 15
+          :hit: true
+          :crit: false
+      - :kind: :attack
+        :target_id: Goblin
+        :target_name: Goblin
+        :advantage: false
+        :riders: []
+        :amount: 10
+        :hp_before: 1
         :hp_after: 0
         :roll_outcome:
           :expression: 1d8 + 5
@@ -906,17 +1000,16 @@
           :dice:
           - 1d8
           :rolls:
-          - 4
+          - 5
           :modifiers: {}
-          :total: 9
+          :total: 10
         :attack_roll:
-          :natural: 15
-          :total: 21
+          :natural: 11
+          :total: 17
           :armor_class: 15
           :hit: true
           :crit: false
       :gambit: aleatório
-      :extra: true
   :draw: false
   :outcome: :victory
 10:
@@ -938,34 +1031,6 @@
       :actor_name: Campeão
       :actor_party: :party_one
       :action:
-        :type: :class_feature
-        :feature_id: second-wind
-        :feature_slug: second-wind
-        :feature_name: Second Wind
-        :target_type: self
-      :results:
-      - :kind: :heal
-        :applied: true
-        :amount: 6
-        :hp_before: 60
-        :hp_after: 60
-        :roll_outcome:
-          :expression: 1d10 + actor_level
-          :resolved_expression: 1d10+5
-          :dice:
-          - 1d10
-          :rolls:
-          - 1
-          :modifiers:
-            actor_level: 5
-          :total: 6
-      :gambit: aleatório
-    - :round: 1
-      :turn: 1
-      :actor_id: Campeão
-      :actor_name: Campeão
-      :actor_party: :party_one
-      :action:
         :type: :attack
       :results:
       - :kind: :attack
@@ -973,8 +1038,31 @@
         :target_name: Goblin
         :advantage: false
         :riders: []
-        :amount: 9
+        :amount: 6
         :hp_before: 7
+        :hp_after: 1
+        :roll_outcome:
+          :expression: 1d8 + 5
+          :resolved_expression: 1d8+5
+          :dice:
+          - 1d8
+          :rolls:
+          - 1
+          :modifiers: {}
+          :total: 6
+        :attack_roll:
+          :natural: 16
+          :total: 22
+          :armor_class: 15
+          :hit: true
+          :crit: false
+      - :kind: :attack
+        :target_id: Goblin
+        :target_name: Goblin
+        :advantage: false
+        :riders: []
+        :amount: 9
+        :hp_before: 1
         :hp_after: 0
         :roll_outcome:
           :expression: 1d8 + 5
@@ -992,7 +1080,6 @@
           :hit: true
           :crit: false
       :gambit: aleatório
-      :extra: true
   :draw: false
   :outcome: :victory
 11:
@@ -1236,8 +1323,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
-        :weapon_slug: shortbow
-        :weapon_name: Arco Curto
+        :weapon_slug: scimitar
+        :weapon_name: Cimitarra
         :advantage: false
         :riders: []
         :amount: 4
