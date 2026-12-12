@@ -6,7 +6,7 @@ resource: app/models/player_character.rb
 tags: [persistence, combat]
 generated:
   by: claude-code/claude-opus-5-5
-  at: 2026-11-01T00:00:00Z
+  at: 2026-12-12T00:00:00Z
 verified: { by: human:lsolagc, at: 2026-10-11T21:21:20Z }
 sources:
   - id: player-character-rb
@@ -89,11 +89,11 @@ which reads the immunity/resistance/vulnerability delegated to `Combatant`
 (default 20 — i.e. only a natural 20 crits) — this is how the Champion
 subclass's improved-critical passive is modeled, entirely through
 `effect_payload` data with no Champion-specific code.[^player-character-rb]
-Full trigger/condition mechanics are documented in
+Full trigger/`when` mechanics are documented in
 [passive-effect-triggers.md](/architecture/passive-effect-triggers.md).
 
 `passive_effect_payloads(trigger:)` lists them per trigger; the turn passives
-(`turn_start`/`turn_end` `heal`/`damage` payloads whose `conditions` are met)
+(`turn_start`/`turn_end` `heal`/`damage` payloads whose `when` limits hold)
 are applied by `Combat::Participant#apply_turn_passives!`, via
 `Combat::EffectInstance.from_payload` + `Combat::EffectExecutor` directly —
 bypassing `Combat::CombatAction`/`Combat::ActionRunner` entirely, since a

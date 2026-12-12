@@ -11,7 +11,7 @@ class GambitPresetsTest < ApplicationSystemTestCase
 
   test "save A as a preset, apply it to B, adjust B, overwrite from A: copies both ways, no live link" do
     # B starts with a rule of its own, which applying must replace.
-    b_own = Gambit.create!(owner: @b, position: 1, target: :enemy, condition: :marked, action_kind: :attack)
+    b_own = Gambit.create!(owner: @b, position: 1, target: :enemy, criterion: :marked, action_kind: :attack)
 
     # 1. Build A's rules on the screen and save them as a new preset.
     visit player_character_gambits_url(@a)
@@ -22,9 +22,9 @@ class GambitPresetsTest < ApplicationSystemTestCase
     end
     page.save_screenshot(Rails.root.join("tmp/screenshots/presets-empty.png"))
 
-    add_rule(target: "Inimigo", condition: "Menor HP", action: "Ataque")
-    add_rule(target: "Self", condition: "HP abaixo de (%)", value: "50", action: "Second Wind")
-    add_rule(target: "Self", condition: "Qualquer", action: "Action Surge")
+    add_rule(target: "Inimigo", criterion: "Menor HP", action: "Ataque")
+    add_rule(target: "Self", criterion: "HP abaixo de (%)", value: "50", action: "Second Wind")
+    add_rule(target: "Self", criterion: "Qualquer", action: "Action Surge")
     a_rules = [ [ 1, true, "Inimigo: menor HP → Ataque" ], [ 2, true, "Self: HP < 50% → Second Wind" ], [ 3, true, "Self: qualquer → Action Surge" ] ]
     assert_equal a_rules, rows(@a)
 
@@ -81,7 +81,7 @@ class GambitPresetsTest < ApplicationSystemTestCase
     a_first = Gambit.find_by!(owner: @a, position: 1)
     within("##{dom_id(a_first)}") { click_on "Remover" }
     assert_text "Gambit removido."
-    add_rule(target: "Inimigo", condition: "Maior HP", action: "Ataque")
+    add_rule(target: "Inimigo", criterion: "Maior HP", action: "Ataque")
     new_a_rules = [ [ 1, true, "Self: HP < 50% → Second Wind" ], [ 2, true, "Self: qualquer → Action Surge" ], [ 3, true, "Inimigo: maior HP → Ataque" ] ]
     assert_equal new_a_rules, rows(@a)
 
@@ -106,10 +106,10 @@ class GambitPresetsTest < ApplicationSystemTestCase
 
   private
 
-    def add_rule(target:, condition:, action:, value: nil)
+    def add_rule(target:, criterion:, action:, value: nil)
       within("#new_gambit") do
         select target, from: "Alvo"
-        select condition, from: "Condição"
+        select criterion, from: "Critério"
         fill_in "Valor", with: value if value
         select action, from: "Ação"
         click_on "Adicionar"

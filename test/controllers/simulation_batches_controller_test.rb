@@ -13,8 +13,8 @@ class SimulationBatchesControllerTest < ActionDispatch::IntegrationTest
 
   test "new summarizes each combatant's enabled gambits, or random action without any" do
     aragorn, merlin = player_characters(:aragorn), player_characters(:merlin)
-    Gambit.create!(owner: aragorn, position: 1, target: :enemy, condition: :lowest_hp, action_kind: :attack)
-    Gambit.create!(owner: aragorn, position: 2, target: :enemy, condition: :any, action_kind: :attack, enabled: false)
+    Gambit.create!(owner: aragorn, position: 1, target: :enemy, criterion: :lowest_hp, action_kind: :attack)
+    Gambit.create!(owner: aragorn, position: 2, target: :enemy, criterion: :any, action_kind: :attack, enabled: false)
 
     get new_simulation_batch_url
 
@@ -27,8 +27,8 @@ class SimulationBatchesControllerTest < ActionDispatch::IntegrationTest
 
   test "show lists each combatant's gambits from the batch's copy" do
     aragorn, merlin = player_characters(:aragorn), player_characters(:merlin)
-    Gambit.create!(owner: aragorn, position: 1, target: :enemy, condition: :lowest_hp, action_kind: :attack)
-    Gambit.create!(owner: aragorn, position: 2, target: :enemy, condition: :any, action_kind: :attack, enabled: false)
+    Gambit.create!(owner: aragorn, position: 1, target: :enemy, criterion: :lowest_hp, action_kind: :attack)
+    Gambit.create!(owner: aragorn, position: 2, target: :enemy, criterion: :any, action_kind: :attack, enabled: false)
     batch = SimulationBatch.create!(requested_count: 1, combatants: { aragorn.combatant.id => combatant_params("party_one"), merlin.combatant.id => combatant_params("party_two") })
     aragorn.gambits.destroy_all
 
@@ -169,7 +169,7 @@ class SimulationBatchesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "new queries the same with more monsters" do
-    rule = ->(monster) { monster.add_gambit(target: :enemy, condition: :any, action_kind: :monster_feature, monster_feature: monster.monster_features.first).persisted? or flunk }
+    rule = ->(monster) { monster.add_gambit(target: :enemy, criterion: :any, action_kind: :monster_feature, monster_feature: monster.monster_features.first).persisted? or flunk }
     rule.(create_goblin)
     count = -> { CombatRegression.count_queries { get new_simulation_batch_url } }
     count.call # warm up

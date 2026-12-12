@@ -139,7 +139,7 @@ class SimulationRunJobTest < ActiveJob::TestCase
 
     edits.each do |name, edit|
       aragorn.gambits.reload.destroy_all
-      aragorn.gambits.create!(position: 1, target: :self, condition: :any, action_kind: :class_feature, class_feature: class_features(:fighter_second_wind))
+      aragorn.gambits.create!(position: 1, target: :self, criterion: :any, action_kind: :class_feature, class_feature: class_features(:fighter_second_wind))
       batch = SimulationBatch.create!(party_one_ids: [ aragorn.combatant.id ], party_two_ids: [ player_characters(:aragorn_copy).combatant.id ], seed: 1)
       edit.call
       aragorn.gambits.reload
@@ -158,16 +158,16 @@ class SimulationRunJobTest < ActiveJob::TestCase
 
   test "editing the gambits after a run leaves its logs unchanged" do
     aragorn = player_characters(:aragorn)
-    rule = aragorn.gambits.create!(position: 1, target: :enemy, condition: :any, action_kind: :attack)
+    rule = aragorn.gambits.create!(position: 1, target: :enemy, criterion: :any, action_kind: :attack)
     second_wind = class_features(:fighter_second_wind)
-    aragorn.gambits.create!(position: 2, target: :self, condition: :hp_below, condition_value: 50, action_kind: :class_feature, class_feature: second_wind)
+    aragorn.gambits.create!(position: 2, target: :self, criterion: :hp_below, criterion_value: 50, action_kind: :class_feature, class_feature: second_wind)
     batch = SimulationBatch.create!(party_one_ids: [ aragorn.combatant.id ], party_two_ids: [ player_characters(:aragorn_copy).combatant.id ], seed: 1)
     SimulationRunJob.perform_now(batch)
     before = JSON.parse(batch.reload.logs_json)
 
-    rule.update!(condition: :lowest_hp, enabled: false)
+    rule.update!(criterion: :lowest_hp, enabled: false)
     second_wind.update!(name: "Fôlego Renomeado") # the log keeps the action's name from the copy
-    aragorn.gambits.create!(position: 3, target: :self, condition: :any, action_kind: :class_feature, class_feature: second_wind)
+    aragorn.gambits.create!(position: 3, target: :self, criterion: :any, action_kind: :class_feature, class_feature: second_wind)
 
     assert_equal before, JSON.parse(SimulationBatch.find(batch.id).logs_json)
     rules = before.dig("header", "parties", "party_one", 0, "gambits", "rules")
@@ -177,7 +177,7 @@ class SimulationRunJobTest < ActiveJob::TestCase
 
   test "the batch and the log resolve each combatant by its Combatant id, even when it is another character's sheet id" do
     aragorn = player_characters(:aragorn)
-    aragorn.gambits.create!(position: 1, target: :self, condition: :any, action_kind: :class_feature, class_feature: class_features(:fighter_second_wind))
+    aragorn.gambits.create!(position: 1, target: :self, criterion: :any, action_kind: :class_feature, class_feature: class_features(:fighter_second_wind))
     # A sheet whose own id is Aragorn's combatant id: keyed by sheet id, Aragorn's entries would resolve to it.
     impostor = PlayerCharacter.create!(id: aragorn.combatant.id, name: "Impostor", level: 1, player_class: player_classes(:fighter))
     assert_not_equal impostor.combatant.id, aragorn.combatant.id

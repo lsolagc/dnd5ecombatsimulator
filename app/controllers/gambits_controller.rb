@@ -138,11 +138,11 @@ class GambitsController < ApplicationController
 
     # The action arrives as one select value (Gambit#action_choice): "attack", "class_feature:ID" or "spell:ID".
     def gambit_params
-      attributes = params.expect(gambit: %i[ target condition condition_value action ])
+      attributes = params.expect(gambit: %i[ target criterion criterion_value action ])
       kind, id = attributes.delete(:action).to_s.split(":", 2)
       kind = nil unless kind.in?(Gambit.action_kinds.keys)
-      # A condition without a value clears the stored one (the screen disables the hidden field, so it is not sent).
-      attributes[:condition_value] = nil if attributes.key?(:condition) && !attributes[:condition].in?(Gambit::CONDITIONS_WITH_VALUE)
+      # A criterion without a value clears the stored one (the screen disables the hidden field, so it is not sent).
+      attributes[:criterion_value] = nil if attributes.key?(:criterion) && !attributes[:criterion].in?(Gambit::CRITERIA_WITH_VALUE)
       attributes.merge(
         action_kind: kind,
         class_feature_id: (id if kind == "class_feature"),
@@ -153,7 +153,7 @@ class GambitsController < ApplicationController
     # invalid: a slot that failed to save, shown with its errors in place of the stored rule.
     def load_screen(new_gambit: nil, invalid: nil)
       @gambits = @player_character.gambits.includes(:class_feature, :spell).map { |gambit| gambit == invalid ? invalid : gambit }
-      @new_gambit = new_gambit || Gambit.new(target: :enemy, condition: :any, action_kind: :attack)
+      @new_gambit = new_gambit || Gambit.new(target: :enemy, criterion: :any, action_kind: :attack)
       @presets = GambitPreset.includes(:gambits).order(:name)
     end
 end

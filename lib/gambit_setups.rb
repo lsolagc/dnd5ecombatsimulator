@@ -4,21 +4,21 @@ module GambitSetups
   # Rules in priority order. action: :attack or the slug of a feature of the character's class.
   BRENNA_CORWIN = {
     "Brenna Ironhide" => [
-      { target: :self, condition: :hp_below, value: 50, action: "second-wind", enabled: true },
+      { target: :self, criterion: :hp_below, value: 50, action: "second-wind", enabled: true },
       # Action Surge only takes the Self target: "Inimigo: HP < 30%" is rejected by the model (Gambit::COMPATIBLE_TARGETS).
-      { target: :self, condition: :hp_below, value: 50, action: "action-surge", enabled: true },
-      { target: :enemy, condition: :lowest_hp, value: nil, action: :attack, enabled: true },
-      { target: :self, condition: :any, value: nil, action: "action-surge", enabled: false }
+      { target: :self, criterion: :hp_below, value: 50, action: "action-surge", enabled: true },
+      { target: :enemy, criterion: :lowest_hp, value: nil, action: :attack, enabled: true },
+      { target: :self, criterion: :any, value: nil, action: "action-surge", enabled: false }
     ],
     "Corwin Vale" => [
-      { target: :self, condition: :any, value: nil, action: "action-surge", enabled: true },
+      { target: :self, criterion: :any, value: nil, action: "action-surge", enabled: true },
       # Precision keeps one die back for Disarming.
-      { target: :enemy, condition: :resource_at_least, value: 2, action: "battle-master-maneuver-precision-attack", enabled: true },
-      { target: :self, condition: :hp_below, value: 25, action: "second-wind", enabled: true },
-      { target: :enemy, condition: :lowest_hp, value: nil, action: "battle-master-maneuver-disarming-attack", enabled: true },
+      { target: :enemy, criterion: :resource_at_least, value: 2, action: "battle-master-maneuver-precision-attack", enabled: true },
+      { target: :self, criterion: :hp_below, value: 25, action: "second-wind", enabled: true },
+      { target: :enemy, criterion: :lowest_hp, value: nil, action: "battle-master-maneuver-disarming-attack", enabled: true },
       # The mark only helps other attackers: on in a 1x1 it would swallow the dice. Off, for group fights.
-      { target: :enemy, condition: :unmarked, value: nil, action: "battle-master-maneuver-distracting-strike", enabled: false },
-      { target: :enemy, condition: :lowest_hp, value: nil, action: :attack, enabled: true }
+      { target: :enemy, criterion: :unmarked, value: nil, action: "battle-master-maneuver-distracting-strike", enabled: false },
+      { target: :enemy, criterion: :lowest_hp, value: nil, action: :attack, enabled: true }
     ]
   }.freeze
 
@@ -31,7 +31,7 @@ module GambitSetups
       setups.to_h do |name, rules|
         character = PlayerCharacter.find_by(name:) or raise ActiveRecord::RecordNotFound, "Personagem não encontrado: #{name}"
         gambits = character.replace_gambits(rules.map do |rule|
-          { target: rule[:target], condition: rule[:condition], condition_value: rule[:value], enabled: rule[:enabled],
+          { target: rule[:target], criterion: rule[:criterion], criterion_value: rule[:value], enabled: rule[:enabled],
             **action(character, rule[:action]) }
         end)
         [ character, gambits ]

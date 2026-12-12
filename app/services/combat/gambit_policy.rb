@@ -1,6 +1,6 @@
 module Combat
   # The choice of a gambit-driven actor's action (glossary: Gambit policy): .okf/architecture/combat-simulator.md (Gambits)
-  # rng draws the target when a rule's condition leaves several.
+  # rng draws the target when a rule's criterion leaves several.
   class GambitPolicy
     def initialize(encounter:, rng:, gambits: nil)
       @encounter = encounter
@@ -30,7 +30,7 @@ module Combat
       rules_for(actor).each do |gambit|
         option = options.find { |candidate| action_of?(gambit, candidate) }
         next unless option
-        next if gambit.condition_resource_at_least? && !resource_at_least?(actor, option, gambit.condition_value)
+        next if gambit.criterion_resource_at_least? && !resource_at_least?(actor, option, gambit.criterion_value)
 
         target = target(actor:, gambit:)
         return option.with(target:, gambit:) if target
@@ -39,7 +39,7 @@ module Combat
       nil
     end
 
-    # The rule's target among the living participants on its side: one drawn from those the condition fits, or the
+    # The rule's target among the living participants on its side: one drawn from those the criterion fits, or the
     # lowest/highest HP (ties go to whoever comes first in initiative). Nil when nobody qualifies.
     def target(actor:, gambit:)
       pool = case gambit.target
@@ -49,15 +49,15 @@ module Combat
       end
       candidates = @encounter.initiative_order.select { |participant| pool.include?(participant) && !participant.dead? }
 
-      fitting = case gambit.condition
+      fitting = case gambit.criterion
       when "any", "resource_at_least" then candidates # the resource is checked in #choose
-      when "hp_below" then candidates.select { |participant| participant.current_hit_points * 100 < gambit.condition_value * participant.max_hit_points }
-      when "hp_above" then candidates.select { |participant| participant.current_hit_points * 100 > gambit.condition_value * participant.max_hit_points }
+      when "hp_below" then candidates.select { |participant| participant.current_hit_points * 100 < gambit.criterion_value * participant.max_hit_points }
+      when "hp_above" then candidates.select { |participant| participant.current_hit_points * 100 > gambit.criterion_value * participant.max_hit_points }
       when "lowest_hp" then return candidates.min_by(&:current_hit_points)
       when "highest_hp" then return candidates.max_by(&:current_hit_points)
       when "marked" then candidates.select { |participant| participant.status?("next_attack_advantage", not_from: actor) }
       when "unmarked" then candidates.select { |participant| !participant.status?("next_attack_advantage", not_from: actor) }
-      else raise ArgumentError, "Unsupported gambit condition: #{gambit.condition.inspect}"
+      else raise ArgumentError, "Unsupported gambit criterion: #{gambit.criterion.inspect}"
       end
       fitting.sample(random: @rng)
     end

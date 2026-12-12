@@ -28,7 +28,7 @@ class GambitSetupsTest < ActiveSupport::TestCase
     # Created before the real ones, so a loose name lookup would find them first.
     @look_alikes = [ "brenna ironhide", "Brenna Ironhide II", "corwin vale" ].map do |name|
       fighter(name, archetype: "martial-archetype-champion", style: "fighting-style-dueling")
-        .tap { |character| character.gambits.create!(position: 1, target: :enemy, condition: :highest_hp, action_kind: :attack) }
+        .tap { |character| character.gambits.create!(position: 1, target: :enemy, criterion: :highest_hp, action_kind: :attack) }
     end
     @brenna = fighter("Brenna Ironhide", archetype: "martial-archetype-champion", style: "fighting-style-great-weapon-fighting")
     @corwin = fighter("Corwin Vale", archetype: "martial-archetype-battle-master", style: "fighting-style-dueling")
@@ -36,15 +36,15 @@ class GambitSetupsTest < ActiveSupport::TestCase
       @corwin.player_character_maneuvers.create!(maneuver: feature("battle-master-maneuver-#{maneuver}"))
     end
     @bystander = PlayerCharacter.find_by!(name: "Campeão")
-    @bystander_rule = @bystander.gambits.create!(position: 1, target: :self, condition: :any, action_kind: :class_feature,
+    @bystander_rule = @bystander.gambits.create!(position: 1, target: :self, criterion: :any, action_kind: :class_feature,
                                                  class_feature: feature("action-surge"))
     # A preset named like Brenna sharing Corwin's id: only the owner type tells their gambits apart.
     @preset = GambitPreset.create!(id: @corwin.id, name: "Brenna Ironhide")
-    @preset.gambits.create!(position: 1, target: :enemy, condition: :marked, action_kind: :attack)
+    @preset.gambits.create!(position: 1, target: :enemy, criterion: :marked, action_kind: :attack)
   end
 
   test "apply! gives each one its rules, replacing instead of appending, and leaves everything else alone" do
-    @corwin.gambits.create!(position: 1, target: :enemy, condition: :highest_hp, action_kind: :attack) # replaced, not kept
+    @corwin.gambits.create!(position: 1, target: :enemy, criterion: :highest_hp, action_kind: :attack) # replaced, not kept
     untouched = -> { [ @brenna, @corwin ].map { |character| [ character.reload.attributes, character.combatant.reload.attributes ] } }
     others = -> { (@look_alikes + [ @bystander, @preset ]).map { |owner| [ owner.reload.attributes, owner.gambits.reload.map(&:attributes) ] } }
     before, before_others = untouched.(), others.()
@@ -70,7 +70,7 @@ class GambitSetupsTest < ActiveSupport::TestCase
   end
 
   test "a missing character aborts the whole run, undoing the characters already applied" do
-    @brenna.gambits.create!(position: 1, target: :enemy, condition: :any, action_kind: :attack)
+    @brenna.gambits.create!(position: 1, target: :enemy, criterion: :any, action_kind: :attack)
     setups = { "Brenna Ironhide" => GambitSetups::BRENNA_CORWIN.fetch("Brenna Ironhide"), "Ninguém" => [] }
 
     error = assert_raises(ActiveRecord::RecordNotFound) { GambitSetups.apply!(setups) }
@@ -80,7 +80,7 @@ class GambitSetupsTest < ActiveSupport::TestCase
   end
 
   test "a missing feature aborts with its slug" do
-    setups = { "Corwin Vale" => [ { target: :enemy, condition: :any, value: nil, action: "no-such-feature", enabled: true } ] }
+    setups = { "Corwin Vale" => [ { target: :enemy, criterion: :any, value: nil, action: "no-such-feature", enabled: true } ] }
 
     error = assert_raises(ActiveRecord::RecordNotFound) { GambitSetups.apply!(setups) }
 

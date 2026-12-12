@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_08_005416) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_12_172340) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -103,8 +103,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_08_005416) do
     t.integer "position", null: false
     t.boolean "enabled", default: true, null: false
     t.integer "target", null: false
-    t.integer "condition", null: false
-    t.integer "condition_value"
+    t.integer "criterion", null: false
+    t.integer "criterion_value"
     t.integer "action_kind", null: false
     t.bigint "class_feature_id"
     t.bigint "spell_id"

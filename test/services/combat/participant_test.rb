@@ -163,7 +163,7 @@ class Combat::ParticipantTest < ActiveSupport::TestCase
     assert_equal [ "heal" ], effects.map(&:kind).map(&:to_s)
 
     assert_includes fighter.gambit_actions.map(&:action_choice), "class_feature:#{second_wind.id}"
-    assert Gambit.new(owner: fighter, position: 1, target: :self, condition: :any, action_kind: :class_feature, class_feature: second_wind).valid?
+    assert Gambit.new(owner: fighter, position: 1, target: :self, criterion: :any, action_kind: :class_feature, class_feature: second_wind).valid?
   end
 
   test "action_options: a Battle Master who does not know Precision Attack does not see it" do

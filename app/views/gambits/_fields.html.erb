@@ -1,17 +1,17 @@
-<%# Target, condition (+ value) and action of one slot's form. %>
+<%# Target, criterion (+ value) and action of one slot's form. %>
 <div>
   <%= form.label :target, "Alvo", class: "form-label small mb-0" %>
   <%= form.select :target, Gambit::TARGET_LABELS.invert, {}, class: "form-select form-select-sm" %>
 </div>
 <div>
-  <%= form.label :condition, "Condição", class: "form-label small mb-0" %>
-  <%= form.select :condition,
-        Gambit::CONDITION_LABELS.map { |value, label| [ label, value, { data: { takes_value: value.in?(Gambit::CONDITIONS_WITH_VALUE) } } ] },
-        {}, class: "form-select form-select-sm", data: { gambits_target: "condition", action: "gambits#syncValue" } %>
+  <%= form.label :criterion, "Critério", class: "form-label small mb-0" %>
+  <%= form.select :criterion,
+        Gambit::CRITERION_LABELS.map { |value, label| [ label, value, { data: { takes_value: value.in?(Gambit::CRITERIA_WITH_VALUE) } } ] },
+        {}, class: "form-select form-select-sm", data: { gambits_target: "criterion", action: "gambits#syncValue" } %>
 </div>
 <div data-gambits-target="value">
-  <%= form.label :condition_value, "Valor", class: "form-label small mb-0" %>
-  <%= form.number_field :condition_value, min: 1, max: 100, class: "form-control form-control-sm", style: "width: 5.5rem" %>
+  <%= form.label :criterion_value, "Valor", class: "form-label small mb-0" %>
+  <%= form.number_field :criterion_value, min: 1, max: 100, class: "form-control form-control-sm", style: "width: 5.5rem" %>
 </div>
 <div>
   <%= form.label :action, "Ação", class: "form-label small mb-0" %>

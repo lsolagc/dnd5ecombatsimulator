@@ -19,15 +19,15 @@ class GambitsTest < ApplicationSystemTestCase
     within("#new_gambit") { assert_no_field "Valor" } # "Qualquer" takes no value: hidden by Stimulus
     page.save_screenshot(Rails.root.join("tmp/screenshots/gambits-empty.png"))
 
-    add_rule(target: "Inimigo", condition: "Qualquer", action: "Ataque")
-    add_rule(target: "Inimigo", condition: "Menor HP", action: "Ataque")
+    add_rule(target: "Inimigo", criterion: "Qualquer", action: "Ataque")
+    add_rule(target: "Inimigo", criterion: "Menor HP", action: "Ataque")
     assert_equal [ [ 1, "Inimigo: qualquer → Ataque" ], [ 2, "Inimigo: menor HP → Ataque" ] ], rules
     first_rule, second_rule = @thorin.gambits.reload.to_a
 
-    # Edit rule 2: target, condition with a value, action.
+    # Edit rule 2: target, criterion with a value, action.
     within("##{dom_id(second_rule)}") do
       select "Self", from: "Alvo"
-      select "Recurso no mínimo", from: "Condição"
+      select "Recurso no mínimo", from: "Critério"
       fill_in "Valor", with: "1"
       select "Second Wind", from: "Ação"
       click_on "Salvar"
@@ -77,23 +77,23 @@ class GambitsTest < ApplicationSystemTestCase
     end
   end
 
-  test "switching a rule from a condition with a value to one without saves" do
-    gambit = Gambit.create!(owner: @thorin, position: 1, target: :enemy, condition: :hp_below, condition_value: 40, action_kind: :attack)
+  test "switching a rule from a criterion with a value to one without saves" do
+    gambit = Gambit.create!(owner: @thorin, position: 1, target: :enemy, criterion: :hp_below, criterion_value: 40, action_kind: :attack)
     visit player_character_gambits_url(@thorin)
 
     within("##{dom_id(gambit)}") do
       assert_field "Valor", with: "40"
-      select "Qualquer", from: "Condição"
+      select "Qualquer", from: "Critério"
       assert_no_field "Valor"
       click_on "Salvar"
     end
 
     assert_text "Gambit 1 salvo."
-    assert_equal [ "any", nil ], gambit.reload.values_at(:condition, :condition_value)
+    assert_equal [ "any", nil ], gambit.reload.values_at(:criterion, :criterion_value)
   end
 
   test "an invalid combination shows the error in its slot; a disabled rule is dimmed on the sheet" do
-    gambit = Gambit.create!(owner: @thorin, position: 1, target: :enemy, condition: :any, action_kind: :attack, enabled: false)
+    gambit = Gambit.create!(owner: @thorin, position: 1, target: :enemy, criterion: :any, action_kind: :attack, enabled: false)
     visit player_character_gambits_url(@thorin)
 
     within("##{dom_id(gambit)}") do
@@ -111,7 +111,7 @@ class GambitsTest < ApplicationSystemTestCase
   end
 
   test "with 6 rules there is no new gambit form, and a rule whose action the character lacks is marked unavailable" do
-    6.times { |index| Gambit.create!(owner: @thorin, position: index + 1, target: :enemy, condition: :any, action_kind: :attack) }
+    6.times { |index| Gambit.create!(owner: @thorin, position: index + 1, target: :enemy, criterion: :any, action_kind: :attack) }
     foreign_spell = Gambit.find_by!(owner: @thorin, position: 6)
     foreign_spell.update!(action_kind: :spell, spell: spells(:fire_bolt))
 
@@ -126,10 +126,10 @@ class GambitsTest < ApplicationSystemTestCase
 
   private
 
-    def add_rule(target:, condition:, action:)
+    def add_rule(target:, criterion:, action:)
       within("#new_gambit") do
         select target, from: "Alvo"
-        select condition, from: "Condição"
+        select criterion, from: "Critério"
         select action, from: "Ação"
         click_on "Adicionar"
       end

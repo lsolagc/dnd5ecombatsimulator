@@ -115,10 +115,10 @@ module Combat
     end
 
     # Runs the self-targeted heal and damage passives of the trigger ("turn_start", "turn_end") whose HP
-    # conditions hold; returns their EffectExecutor results.
+    # limits (the payload's "when") hold; returns their EffectExecutor results.
     def apply_turn_passives!(trigger:)
       passive_effect_payloads(trigger:).filter_map do |payload|
-        next unless payload["kind"].in?(%w[heal damage]) && passive_conditions_met?(payload["conditions"])
+        next unless payload["kind"].in?(%w[heal damage]) && passive_applies?(payload["when"])
 
         effect = EffectInstance.from_payload(payload)
         EffectExecutor.call(effect:, actor: self, target: self) if effect.target_type == "self"
@@ -167,8 +167,8 @@ module Combat
         available_spell_slots[spell_level] = remaining - 1
       end
 
-      def passive_conditions_met?(conditions)
-        cond = (conditions || {}).deep_stringify_keys
+      def passive_applies?(limits)
+        cond = (limits || {}).deep_stringify_keys
         hp = current_hit_points
 
         return false if cond.key?("current_hp_gt") && !(hp > cond["current_hp_gt"].to_i)

@@ -72,14 +72,14 @@ class SeedDataTest < ActiveSupport::TestCase
     SeedData.load_all
     sahuagin, goblin = Monster.find_by!(name: "Sahuagin"), Monster.find_by!(name: "Goblin")
     assert_empty goblin.gambits
-    sahuagin.gambits.first.update!(enabled: false, condition_value: 10)
+    sahuagin.gambits.first.update!(enabled: false, criterion_value: 10)
     sahuagin.gambits.last.destroy!
-    rule = goblin.add_gambit(target: :enemy, condition: :lowest_hp, action_kind: :monster_feature, monster_feature: goblin.monster_features.first)
+    rule = goblin.add_gambit(target: :enemy, criterion: :lowest_hp, action_kind: :monster_feature, monster_feature: goblin.monster_features.first)
     assert rule.persisted?
 
     SeedData.load_all
 
-    assert_equal [ [ 1, "HP < 100%", true ], [ 2, "qualquer", true ] ], sahuagin.reload.gambits.map { [ it.position, it.condition_label, it.enabled ] }
+    assert_equal [ [ 1, "HP < 100%", true ], [ 2, "qualquer", true ] ], sahuagin.reload.gambits.map { [ it.position, it.criterion_label, it.enabled ] }
     assert_equal [ rule ], goblin.reload.gambits
   end
 

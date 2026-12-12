@@ -5,7 +5,7 @@ description: The project's agreed vocabulary in one place (action, Attack action
 tags: [combat, gambits]
 generated:
   by: claude-code/claude-opus-5-5
-  at: 2026-12-08T00:00:00Z
+  at: 2026-12-12T00:00:00Z
 verified: { by: human:lsolagc, at: 2026-10-11T21:31:58Z }
 sources:
   - id: issue-43
@@ -76,7 +76,7 @@ feature's name. Besides `heal`, `damage` and `modifier`:
 | **Reroll** (Rerolagem) | `kind: reroll`, `Combat::Reroll` | Roll a `roll` (`saving_throw`) again `when` it `failed` (Indomitable), spending a use; with advantage or disadvantage only one die is rerolled (`Dice::D20Roll#reroll_lower_die`). One rule for every source, applied wherever a save is rolled. |
 | **Resource pool** | `kind: resource_pool` | A shared pool of uses: every feature with the same `resource_name` spends it, each as often as it likes until the pool runs out, and has no uses of its own (Combat Superiority's superiority dice, paid by the maneuvers). |
 | **Multiattack** (ataque múltiplo) | `kind: multiattack`, only in a `MonsterFeature` | The weapons a **monster** attacks with in its turn, one attack each, in a fixed order (`attacks: [bite, spear]`), each at its own target. A monster may have several; with any, it always uses one, picked by its gambits or at random. Not Extra Attack (`attacks_per_action`), a character's. |
-| **Advantage** (effect kind) | `kind: advantage`, only in a `MonsterFeature` | Rolls a `roll` (`weapon_attack`) with advantage `when` a condition holds: Blood Frenzy's, against a **wounded** target. |
+| **Advantage** (effect kind) | `kind: advantage`, only in a `MonsterFeature` | Rolls a `roll` (`weapon_attack`) with advantage in the case `when` names: Blood Frenzy's, against a **wounded** target. |
 | **Turn record** | `Combat::TurnRecord` | One entry of a round's turns in the `round_log`: who acted, the action, its effects and the gambit behind it. |
 
 # Resources and uses
@@ -93,15 +93,15 @@ Agreed on 2026-12-07. How a class feature declares its resource:
 
 # Conditions, status and criteria
 
-Agreed on 2026-10-11. "Condição" used to mean two things: a 5e condition
-and the test in a [gambit](/models/gambit.md) rule.
+Agreed on 2026-10-11. "Condição" used to mean three things: a 5e condition,
+the test in a [gambit](/models/gambit.md) rule and when a passive effect applies (its `when` since 2026-12-12).
 
 | Term | In code | Meaning |
 |---|---|---|
 | **Condition** (condição) | `immunities["conditions"]` (also in `resistances`/`vulnerabilities`) | Only the 15 official 5e conditions: poisoned, stunned, paralyzed, and so on. Nothing applies a condition yet. |
 | **Wounded** (ferido) | `Combat::Participant#wounded?` | Below the maximum HP, by any amount. Not the 2024 rules' Bloodied (half the HP or less). |
 | **Status** | `Combat::Status` (`kind`, `source`, `ends`), carried by the participant it is on (`Participant#add_status`, `#take_statuses`, `#status?`, `#expire_statuses!`, `#shorten_statuses!`); kinds in `Combat::Status::KINDS`; a maneuver payload's `statuses` | Anything on a combatant that lasts for a duration: a condition, a buff or debuff that is not a condition (Bless), the Distracting Strike or Eldritch Strike mark. A condition is one kind of status. Today two kinds: `next_attack_advantage` (Distracting Strike, `ends: source_turn_start`) and `disadvantage_on_next_save` (Eldritch Strike, `ends: source_next_turn_end`: until the end of the source's next turn, used up by the source's next spell at the carrier that calls for a save). One per kind and source on a carrier: the same source applying it again renews it. Conditions, durations in rounds and a gambit criterion on a status are issue #45. |
-| **Criterion** (critério) | `Gambit#condition` today, to be renamed `criterion`[^issue-43] | The test in a gambit rule: `any`, `hp_below`, `marked`, `resource_at_least`, and so on. |
+| **Criterion** (critério) | `Gambit#criterion` (and `criterion_value`), the "Critério" field of the gambits screen; renamed from `condition` on 2026-12-12[^issue-43] | The test in a gambit rule: `any`, `hp_below`, `marked`, `resource_at_least`, and so on. |
 
 Words avoided on purpose: **trigger** (gatilho) already names a passive
 effect's `trigger` in the payload, and **check** (teste) collides with

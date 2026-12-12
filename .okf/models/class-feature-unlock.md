@@ -6,7 +6,7 @@ resource: app/models/class_feature_unlock.rb
 tags: [class, feature, combat, persistence, passive]
 generated:
   by: claude-code/claude-opus-5-5
-  at: 2026-12-07T00:00:00Z
+  at: 2026-12-12T00:00:00Z
 verified: { by: human:lsolagc, at: 2026-10-11T21:06:51Z }
 sources:
   - id: unlock-rb
@@ -60,11 +60,11 @@ is refused (`#declares_its_uses`, issue #59), unless the voluntary feature spend
 (`ClassFeature#spends_a_pool_at?`): [Feature resources](/models/feature-resources.md).
 
 Beyond the active-use shape, `effect_payload` also carries an optional
-`trigger` (`"always"`, `"turn_start"`, `"turn_end"`) and `conditions` map —
+`trigger` (`"always"`, `"turn_start"`, `"turn_end"`) and `when` map (its HP limits) —
 this is how passive effects (Champion's improved critical, HP-threshold
 heals/damage) are declared without a `CombatAction`. See
 [passive-effect-triggers.md](/architecture/passive-effect-triggers.md) for
-the full trigger/condition contract, which `PlayerCharacter` reads directly
+the full `trigger`/`when` contract, which `PlayerCharacter` reads directly
 rather than through `Combat::EffectResolver`.
 
 A Battle Master maneuver's payload also carries `applies_to: weapon_attack`
@@ -108,8 +108,8 @@ never by its name (phase 5.2 of the DDD refactor).[^unlock-rb]
 
 | `kind` | Required | Optional | Read by |
 |---|---|---|---|
-| `heal` | `roll` (string), `target` (`self`\|`enemy`\|`ally`) | `trigger` (`turn_start`\|`turn_end`), `conditions`, `save` (`SAVE`: exactly `ability`, one of `AbilityScores::ABILITY_SCORE_COLUMNS`; `dc`, an integer 1–30 or `spell`; `on_success`, `half`\|`negate`) | the turn action pipeline; with a `trigger`, the passives |
-| `damage` | `roll`, `target` | `damage_type`, `attack` (`spell`\|`weapon`), `save` (the same `SAVE`), `attack_bonus` (integer: a monster's final to-hit bonus, the `roll` with the modifier in it; replaces the sheet's bonus on the effect's attack roll, weapon or spell, in `EffectExecutor#roll_attack`; required with `attack` in a [MonsterFeature](/models/monster.md)), `applies_to` (`weapon_attack`), `statuses` (a list of `{ kind, ends }`: `kind` from `Combat::Status::KINDS`, `ends` from `Combat::Status::ENDS`), `trigger`, `conditions` | the same; `applies_to` makes a maneuver |
+| `heal` | `roll` (string), `target` (`self`\|`enemy`\|`ally`) | `trigger` (`turn_start`\|`turn_end`), `when`, `save` (`SAVE`: exactly `ability`, one of `AbilityScores::ABILITY_SCORE_COLUMNS`; `dc`, an integer 1–30 or `spell`; `on_success`, `half`\|`negate`) | the turn action pipeline; with a `trigger`, the passives |
+| `damage` | `roll`, `target` | `damage_type`, `attack` (`spell`\|`weapon`), `save` (the same `SAVE`), `attack_bonus` (integer: a monster's final to-hit bonus, the `roll` with the modifier in it; replaces the sheet's bonus on the effect's attack roll, weapon or spell, in `EffectExecutor#roll_attack`; required with `attack` in a [MonsterFeature](/models/monster.md)), `applies_to` (`weapon_attack`), `statuses` (a list of `{ kind, ends }`: `kind` from `Combat::Status::KINDS`, `ends` from `Combat::Status::ENDS`), `trigger`, `when` | the same; `applies_to` makes a maneuver |
 | `modifier` | `modifier` (`attack_bonus`\|`armor_class`\|`damage_bonus`\|`critical_hit_threshold`), `value` (integer) | `trigger` (`always`), `target` | the passives |
 | `extra_action` | — | — | Action Surge: `FeatureBook#unlock_with`, `Gambit#action_surge?`; uses in `uses` |
 | `grants_activity` | `activity` (one of `ClassFeatureUnlock::ACTIVITIES`, `weapon_attack`\|`disengage`\|`hide`, or a list of them: one at the actor's choice), `count` (integer ≥ 1), `as` (an [action cost](/ubiquitous-language.md): `action`\|`bonus_action`\|`reaction`) | `after.cast_with_action` (`cantrip`\|`any_spell`) | War Magic / Improved War Magic: `FeatureBook#weapon_attacks_after` (only `activity: weapon_attack` with an `after`); `as` is declared, not charged (issue #39). Nimble Escape (`[disengage, hide]`, no `after`) is read by nothing yet |

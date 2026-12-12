@@ -1,11 +1,11 @@
 ---
 type: Pipeline
 title: Passive effect triggers (always / turn_start / turn_end)
-description: The trigger + conditions extension to effect_payload that lets class features declare passive modifiers and turn-based heal/damage without going through CombatAction — the mechanism behind the Champion subclass's improved critical.
+description: The trigger + when extension to effect_payload that lets class features declare passive modifiers and turn-based heal/damage without going through CombatAction — the mechanism behind the Champion subclass's improved critical.
 tags: [combat, passive]
 generated:
   by: claude-code/claude-opus-5-5
-  at: 2026-10-11T00:00:00Z
+  at: 2026-12-12T00:00:00Z
 verified: { by: human:lsolagc, at: 2026-10-11T20:58:40Z }
 sources:
   - id: player-character-rb
@@ -32,7 +32,7 @@ no `CombatAction` involved:
 
 ```json
 { "trigger": "turn_start", "kind": "heal", "roll": "1d6", "target": "self",
-  "conditions": { "current_hp_lte_max_hp_fraction": 0.5 } }
+  "when": { "current_hp_lte_max_hp_fraction": 0.5 } }
 ```
 
 # Trigger values
@@ -47,21 +47,22 @@ no `CombatAction` involved:
 - **`turn_start`** / **`turn_end`** — read by
   `Combat::Participant#apply_turn_passives!(trigger:)` (on the character
   until phase 3.3), from the sheet's `passive_effect_payloads`. Each
-  matching, condition-satisfying payload with `kind: "heal"` or `kind:
+  matching payload whose `when` holds, with `kind: "heal"` or `kind:
   "damage"` is turned into a `Combat::EffectInstance` via
   `Combat::EffectInstance.from_payload` and applied with
   `Combat::EffectExecutor.call(effect:, actor: self, target: self)` on the
   participant — always self-targeted; a non-`"self"` `target` on a passive is
-  silently skipped. The `conditions` below read the participant's HP.
+  silently skipped. The `when` below reads the participant's HP.
 
 [Combat::Simulator](/architecture/combat-simulator.md) calls
 `apply_turn_passives!(trigger: "turn_start")` before each living combatant's
 action and `"turn_end"` after it, logging any result as its own turn
 entry (`Combat::Simulator#turn_passive_log`).
 
-# `conditions`
+# `when`
 
-Optional map of predicates, all of which must hold (`passive_conditions_met?`):
+Optional map of HP limits, all of which must hold (`Participant#passive_applies?`). Called `conditions` until
+2026-12-12 (issue #43): "condition" is only a 5e condition ([ubiquitous language](/ubiquitous-language.md)).
 
 | Key | Meaning |
 |-----|---------|
@@ -71,7 +72,7 @@ Optional map of predicates, all of which must hold (`passive_conditions_met?`):
 | `current_hp_lte` | `current_hit_points <= value` |
 | `current_hp_lte_max_hp_fraction` | `current_hit_points <= max_hit_points * value` |
 
-An absent `conditions` map always passes.
+An absent `when` map always passes.
 
 [^player-character-rb]: Source: `app/models/player_character.rb`
 

@@ -18,13 +18,13 @@ class ClassFeatureUnlock < ApplicationRecord
     "heal" => {
       voluntary: true,
       required: { "roll" => String, "target" => TARGETS },
-      optional: { "trigger" => %w[turn_start turn_end], "conditions" => Hash, "save" => SAVE }
+      optional: { "trigger" => %w[turn_start turn_end], "when" => Hash, "save" => SAVE }
     },
     "damage" => {
       voluntary: true,
       required: { "roll" => String, "target" => TARGETS },
       optional: { "damage_type" => String, "attack" => %w[spell weapon], "attack_bonus" => Integer, "save" => SAVE, "applies_to" => %w[weapon_attack],
-                  "statuses" => [ STATUS ], "trigger" => %w[turn_start turn_end], "conditions" => Hash }
+                  "statuses" => [ STATUS ], "trigger" => %w[turn_start turn_end], "when" => Hash }
     },
     # attack_bonus and armor_class: no feature declares them, the sheet holds the final values (Archery, Defense in).
     "modifier" => {
@@ -51,7 +51,7 @@ class ClassFeatureUnlock < ApplicationRecord
     "resource_pool" => { voluntary: false, required: {} },
     # Every attack of a monster's turn, its weapons' slugs in order; only: the one model that takes this kind.
     "multiattack" => { voluntary: true, required: { "attacks" => Array }, only: "MonsterFeature" },
-    # Advantage on a +roll+ +when+ its condition holds (Blood Frenzy: a weapon attack on a target below its maximum HP).
+    # Advantage on a +roll+ in the case +when+ names (Blood Frenzy: a weapon attack on a target below its maximum HP).
     "advantage" => { voluntary: false, required: { "roll" => %w[weapon_attack], "when" => %w[target_wounded] }, only: "MonsterFeature" }
   }.freeze
 

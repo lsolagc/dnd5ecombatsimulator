@@ -2,23 +2,23 @@ require "test_helper"
 
 class GambitTest < ActiveSupport::TestCase
   test "log_section lists every rule, enabled or not, in priority order, and the mode they put the combatant in" do
-    second_wind = Gambit.new(position: 1, target: :self, condition: :any, action_kind: :class_feature, class_feature: class_features(:fighter_second_wind))
-    disabled = Gambit.new(position: 2, target: :enemy, condition: :any, action_kind: :attack, enabled: false)
+    second_wind = Gambit.new(position: 1, target: :self, criterion: :any, action_kind: :class_feature, class_feature: class_features(:fighter_second_wind))
+    disabled = Gambit.new(position: 2, target: :enemy, criterion: :any, action_kind: :attack, enabled: false)
 
     assert_equal({ mode: "gambits", rules: [
-      { position: 1, enabled: true, target: "Self", condition: "qualquer", action: "Second Wind", rule: "Self: qualquer → Second Wind" },
-      { position: 2, enabled: false, target: "Inimigo", condition: "qualquer", action: "Ataque", rule: "Inimigo: qualquer → Ataque" }
+      { position: 1, enabled: true, target: "Self", criterion: "qualquer", action: "Second Wind", rule: "Self: qualquer → Second Wind" },
+      { position: 2, enabled: false, target: "Inimigo", criterion: "qualquer", action: "Ataque", rule: "Inimigo: qualquer → Ataque" }
     ] }, Gambit.log_section(snapshots: [ disabled.snapshot, second_wind.snapshot ]))
     assert_equal "aleatório", Gambit.log_section(snapshots: [ disabled.snapshot ])[:mode], "only disabled rules"
     assert_equal({ mode: "aleatório", rules: [] }, Gambit.log_section(snapshots: []))
   end
 
   test "a valid attack rule saves and reads back with prefixed enums" do
-    gambit = build_gambit(target: :enemy, condition: :hp_below, condition_value: 50)
+    gambit = build_gambit(target: :enemy, criterion: :hp_below, criterion_value: 50)
 
     assert gambit.save, gambit.errors.full_messages.to_sentence
     assert gambit.target_enemy?
-    assert gambit.condition_hp_below?
+    assert gambit.criterion_hp_below?
     assert gambit.action_attack?
     assert gambit.enabled?
   end
@@ -97,7 +97,7 @@ class GambitTest < ActiveSupport::TestCase
     assert_not rule.(sahuagin, nil).valid?
     assert_not build_gambit(owner: sahuagin).valid?, "the characters' Ataque"
     assert_not rule.(goblin, feature.(goblin, "scimitar"), target: :self).valid?
-    assert_not rule.(goblin, feature.(goblin, "scimitar"), condition: :resource_at_least, condition_value: 1).valid?
+    assert_not rule.(goblin, feature.(goblin, "scimitar"), criterion: :resource_at_least, criterion_value: 1).valid?
     [ player_characters(:aragorn), GambitPreset.new(name: "Preset") ].each { assert_not rule.(it, feature.(goblin, "scimitar")).valid? }
   end
 
@@ -159,72 +159,72 @@ class GambitTest < ActiveSupport::TestCase
     assert_not rule.(level_one, :enemy).valid?
   end
 
-  test "condition_value is required within 1..100 for hp_below and blank otherwise" do
-    assert_not build_gambit(condition: :hp_below).valid?
-    assert_not build_gambit(condition: :hp_below, condition_value: 0).valid?
-    assert_not build_gambit(condition: :hp_below, condition_value: 101).valid?
-    assert build_gambit(condition: :hp_below, condition_value: 100).valid?
-    assert_not build_gambit(condition: :lowest_hp, condition_value: 50).valid?
-    assert build_gambit(condition: :lowest_hp).valid?
+  test "criterion_value is required within 1..100 for hp_below and blank otherwise" do
+    assert_not build_gambit(criterion: :hp_below).valid?
+    assert_not build_gambit(criterion: :hp_below, criterion_value: 0).valid?
+    assert_not build_gambit(criterion: :hp_below, criterion_value: 101).valid?
+    assert build_gambit(criterion: :hp_below, criterion_value: 100).valid?
+    assert_not build_gambit(criterion: :lowest_hp, criterion_value: 50).valid?
+    assert build_gambit(criterion: :lowest_hp).valid?
   end
 
-  test "condition_value is required within 1..99 for hp_above, within 1..20 for resource_at_least, and blank otherwise" do
+  test "criterion_value is required within 1..99 for hp_above, within 1..20 for resource_at_least, and blank otherwise" do
     second_wind = { action_kind: :class_feature, target: :self, class_feature: class_features(:fighter_second_wind) }
 
-    assert_not build_gambit(condition: :hp_above).valid?
-    assert_not build_gambit(condition: :hp_above, condition_value: 0).valid?
-    assert_not build_gambit(condition: :hp_above, condition_value: 100).valid?
-    assert build_gambit(condition: :hp_above, condition_value: 1).valid?
-    assert build_gambit(condition: :hp_above, condition_value: 99).valid?
+    assert_not build_gambit(criterion: :hp_above).valid?
+    assert_not build_gambit(criterion: :hp_above, criterion_value: 0).valid?
+    assert_not build_gambit(criterion: :hp_above, criterion_value: 100).valid?
+    assert build_gambit(criterion: :hp_above, criterion_value: 1).valid?
+    assert build_gambit(criterion: :hp_above, criterion_value: 99).valid?
 
-    assert_not build_gambit(condition: :resource_at_least, **second_wind).valid?
-    assert_not build_gambit(condition: :resource_at_least, condition_value: 0, **second_wind).valid?
-    assert_not build_gambit(condition: :resource_at_least, condition_value: 21, **second_wind).valid?
-    assert build_gambit(condition: :resource_at_least, condition_value: 20, **second_wind).valid?
+    assert_not build_gambit(criterion: :resource_at_least, **second_wind).valid?
+    assert_not build_gambit(criterion: :resource_at_least, criterion_value: 0, **second_wind).valid?
+    assert_not build_gambit(criterion: :resource_at_least, criterion_value: 21, **second_wind).valid?
+    assert build_gambit(criterion: :resource_at_least, criterion_value: 20, **second_wind).valid?
 
-    %i[highest_hp marked unmarked].each do |condition|
-      assert build_gambit(condition:).valid?, condition
-      assert_not build_gambit(condition:, condition_value: 50).valid?, condition
+    %i[highest_hp marked unmarked].each do |criterion|
+      assert build_gambit(criterion:).valid?, criterion
+      assert_not build_gambit(criterion:, criterion_value: 50).valid?, criterion
     end
   end
 
   test "resource_at_least is rejected with Ataque and with a cantrip, accepted with a leveled spell, a feature or a maneuver" do
-    assert_includes build_gambit(condition: :resource_at_least, condition_value: 1).tap(&:validate).errors.attribute_names, :condition
-    assert_includes build_gambit(condition: :resource_at_least, condition_value: 1, action_kind: :spell, spell: spells(:fire_bolt))
-                      .tap(&:validate).errors.attribute_names, :condition
-    assert build_gambit(condition: :resource_at_least, condition_value: 1, action_kind: :spell, spell: spells(:magic_missile)).valid?
-    assert build_gambit(owner: player_characters(:battle_master_seven), condition: :resource_at_least, condition_value: 1,
+    assert_includes build_gambit(criterion: :resource_at_least, criterion_value: 1).tap(&:validate).errors.attribute_names, :criterion
+    assert_includes build_gambit(criterion: :resource_at_least, criterion_value: 1, action_kind: :spell, spell: spells(:fire_bolt))
+                      .tap(&:validate).errors.attribute_names, :criterion
+    assert build_gambit(criterion: :resource_at_least, criterion_value: 1, action_kind: :spell, spell: spells(:magic_missile)).valid?
+    assert build_gambit(owner: player_characters(:battle_master_seven), criterion: :resource_at_least, criterion_value: 1,
                         action_kind: :class_feature, class_feature: class_features(:fighter_battle_master_maneuver_precision_attack)).valid?
-    assert build_gambit(condition: :resource_at_least, condition_value: 1, action_kind: :class_feature, target: :self,
+    assert build_gambit(criterion: :resource_at_least, criterion_value: 1, action_kind: :class_feature, target: :self,
                         class_feature: class_features(:fighter_action_surge)).valid?
   end
 
-  test "the condition enum keeps its stored integers" do
+  test "the criterion enum keeps its stored integers" do
     assert_equal({ "any" => 0, "hp_below" => 1, "lowest_hp" => 2, "hp_above" => 3, "highest_hp" => 4, "marked" => 5,
-                   "unmarked" => 6, "resource_at_least" => 7 }, Gambit.conditions)
+                   "unmarked" => 6, "resource_at_least" => 7 }, Gambit.criteria)
   end
 
-  test "label reads target, condition and action in Portuguese" do
-    assert_equal "Inimigo: HP < 50% → Ataque", build_gambit(condition: :hp_below, condition_value: 50).label
+  test "label reads target, criterion and action in Portuguese" do
+    assert_equal "Inimigo: HP < 50% → Ataque", build_gambit(criterion: :hp_below, criterion_value: 50).label
     assert_equal "Self: qualquer → Second Wind",
                  build_gambit(action_kind: :class_feature, target: :self, class_feature: class_features(:fighter_second_wind)).label
     assert_equal "Inimigo: menor HP → Maneuver: Precision Attack",
-                 build_gambit(condition: :lowest_hp, action_kind: :class_feature,
+                 build_gambit(criterion: :lowest_hp, action_kind: :class_feature,
                               class_feature: class_features(:fighter_battle_master_maneuver_precision_attack)).label
     assert_equal "Inimigo: qualquer → Fire Bolt", build_gambit(action_kind: :spell, spell: spells(:fire_bolt)).label
-    assert_equal "Inimigo: HP > 75% → Ataque", build_gambit(condition: :hp_above, condition_value: 75).label
-    assert_equal "Inimigo: maior HP → Ataque", build_gambit(condition: :highest_hp).label
-    assert_equal "Inimigo: marcado → Ataque", build_gambit(condition: :marked).label
-    assert_equal "Inimigo: não marcado → Ataque", build_gambit(condition: :unmarked).label
+    assert_equal "Inimigo: HP > 75% → Ataque", build_gambit(criterion: :hp_above, criterion_value: 75).label
+    assert_equal "Inimigo: maior HP → Ataque", build_gambit(criterion: :highest_hp).label
+    assert_equal "Inimigo: marcado → Ataque", build_gambit(criterion: :marked).label
+    assert_equal "Inimigo: não marcado → Ataque", build_gambit(criterion: :unmarked).label
     assert_equal "Self: recurso ≥ 1 → Action Surge",
-                 build_gambit(action_kind: :class_feature, target: :self, condition: :resource_at_least, condition_value: 1,
+                 build_gambit(action_kind: :class_feature, target: :self, criterion: :resource_at_least, criterion_value: 1,
                               class_feature: class_features(:fighter_action_surge)).label
   end
 
   test "a character lists its gambits by position and destroys them with it" do
     owner = player_characters(:aragorn)
     build_gambit(owner:, position: 2).save!
-    build_gambit(owner:, position: 1, condition: :lowest_hp).save!
+    build_gambit(owner:, position: 1, criterion: :lowest_hp).save!
 
     assert_equal [ 1, 2 ], owner.reload.gambits.map(&:position)
     assert_includes owner.gambits.to_sql, 'ORDER BY "gambits"."position" ASC'
@@ -233,7 +233,7 @@ class GambitTest < ActiveSupport::TestCase
 
   private
 
-    def build_gambit(owner: player_characters(:aragorn), position: 1, target: :enemy, condition: :any, action_kind: :attack, **attributes)
-      Gambit.new(owner:, position:, target:, condition:, action_kind:, **attributes)
+    def build_gambit(owner: player_characters(:aragorn), position: 1, target: :enemy, criterion: :any, action_kind: :attack, **attributes)
+      Gambit.new(owner:, position:, target:, criterion:, action_kind:, **attributes)
     end
 end

@@ -5,7 +5,7 @@ description: Install, database setup, running the dev server, and running the te
 tags: [setup]
 generated:
   by: claude-code/claude-opus-5-5
-  at: 2026-11-01T00:00:00Z
+  at: 2026-12-12T00:00:00Z
 verified: { by: human:lsolagc, at: 2026-10-11T21:31:53Z }
 sources:
   - id: gemfile
@@ -57,7 +57,7 @@ characters' rule: a monster is created once by `name` (with its `combatant`
 attributes) and never updated; its `features` (`name`, `slug`,
 `effect_payload`) are updated in place by monster and `slug`, in the file's
 order (`Monster#monster_features` keeps it). Its `gambits` (priority order; `target`,
-`condition`, `condition_value`, and `action`, an attack's slug) **replace** the monster's
+`criterion`, `criterion_value`, and `action`, an attack's slug) **replace** the monster's
 rules on every run; a file without the key leaves them alone. Issue #55 (a screen to edit
 them) has to change that. See [Monster](/models/monster.md).
 

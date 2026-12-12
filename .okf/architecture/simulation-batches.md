@@ -6,7 +6,7 @@ resource: app/jobs/simulation_run_job.rb
 tags: [combat, ui]
 generated:
   by: claude-code/claude-opus-5-5
-  at: 2026-12-06T00:00:00Z
+  at: 2026-12-12T00:00:00Z
 verified: { by: human:lsolagc, at: 2026-10-11T21:00:19Z }
 sources:
   - id: batch-model
@@ -93,7 +93,7 @@ the Monster epic's G3) and aggregates the results.[^batch-model]
   (missing keys only, never rewritten); every run is simulated from it and the
   log's header lists it per combatant, so editing a character later never
   changes an old log. `rerun` takes the current rules. Each rule is copied with
-  its readable texts (target, condition, action, full rule), so renaming a
+  its readable texts (target, criterion, action, full rule), so renaming a
   feature later doesn't change the log either.
 - **`SimulationRun`**: one row per finished combat — its `seed`,
   `elapsed_ms`, `winning_party`, `outcome`, the full result (`round_log`

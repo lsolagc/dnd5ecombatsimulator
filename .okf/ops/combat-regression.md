@@ -5,7 +5,7 @@ description: Golden files, query ceiling and time benchmark that prove a Combat:
 tags: [testing, performance, combat]
 generated:
   by: claude-code/claude-opus-5-5
-  at: 2026-11-01T00:00:00Z
+  at: 2026-12-12T00:00:00Z
 sources:
   - id: compositions
     title: lib/combat_regression.rb
@@ -31,7 +31,7 @@ resistances, an immunity and a vulnerability, which no seed character has, and t
 [monster](/models/monster.md) (`campeao-vs-goblin`, random; `campeao-vs-sahuagin` and `campeao-mestre-vs-sahuagin`, by its gambits).[^compositions] Each
 entry names a seed character or monster (a monster as it is; distinct within its composition) and may change only its
 `level`, add `spells` to the seed's, replace its known `maneuvers`, give it `gambits` (in `add_rule!`'s
-shorthand: target enemy, condition any and Ataque unless given) and set its `defenses`
+shorthand: target enemy, criterion any and Ataque unless given) and set its `defenses`
 (`CombatRegression.prepare!`).
 
 - **Golden files** (`test/fixtures/files/combat_regression/<composition>.yml`): the whole result of

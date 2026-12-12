@@ -113,7 +113,7 @@ champion_survivor_level_18:
     trigger: turn_start
     roll: "5 + constitution_modifier"
     target: self
-    conditions:
+    when:
       current_hp_gt: 0
       current_hp_lte_max_hp_fraction: 0.5
 

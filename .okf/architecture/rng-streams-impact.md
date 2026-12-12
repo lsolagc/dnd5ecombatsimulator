@@ -5,7 +5,7 @@ description: The dice and the choices of a fight no longer run the same sequence
 tags: [combat, gambits]
 generated:
   by: claude-code/claude-opus-5-5
-  at: 2026-12-08T00:00:00Z
+  at: 2026-12-12T00:00:00Z
 sources:
   - id: issue-40
     title: "GitHub issue #40: RNG streams and the gambit \"qualquer\" drawing its target"
@@ -22,13 +22,13 @@ status: draft
 # Context
 
 [Issue #40](https://github.com/lsolagc/dnd5ecombatsimulator/issues/40) found two problems.[^issue-40] The dice and
-the random choices had the same seed, so they ran the same sequence of numbers. And a gambit whose condition fit
+the random choices had the same seed, so they ran the same sequence of numbers. And a gambit whose criterion fit
 several targets took the first in initiative order, so a high initiative got its owner attacked first.
 
 # Mechanical change
 
 - The choices take a seed of their own, derived from the fight's ([two streams](/architecture/combat-simulator.md#two-streams)).
-- A rule draws its target among the living who fit its condition, again for each attack. `lowest_hp` and
+- A rule draws its target among the living who fit its criterion, again for each attack. `lowest_hp` and
   `highest_hp` still take the minimum or maximum, ties by initiative order, and so do the fallbacks (War Magic's
   target, or an attack the rule no longer finds a target for).
 - Every seed plays a different fight than before, unless no choice in it is random.
@@ -38,7 +38,7 @@ several targets took the first in initiative order, so a high initiative got its
 - **The bias.** Seeds 0–19999, on the generators alone: with the first d20 a 1, the first pick between two options
   was the first one 81% of the time; with a 2, 18%. With the derived seed, 50% and 48%. A test guards
   it.[^simulator-test]
-- **The draw.** Tests check, per condition, that everyone who fits is drawn, nobody else is, and the same RNG draws
+- **The draw.** Tests check, per criterion, that everyone who fits is drawn, nobody else is, and the same RNG draws
   the same.[^policy-test] Sharing the seed again, taking the first, drawing unseeded or drawing from the dice: each
   made tests fail.
 - **The dice are untouched.** The golden file of the gambit-driven composition (`mestre-cavaleiro-vs-campeao-gambits`)

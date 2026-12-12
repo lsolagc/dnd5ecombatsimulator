@@ -6,7 +6,7 @@
 * [Phased migration off EncounterService onto Combat::*](combat-migration-strategy.md) - How the pipeline was introduced additively, and why the combat simulator became the official orchestrator and EncounterService was removed.
 * [Combat::Simulator — seeded, feature-aware combat orchestrator](combat-simulator.md) - The official combat orchestrator: basic attacks, class features, spells and gambits, seeded for reproducibility.
 * [Simulation batches](simulation-batches.md) - Background job running Combat::Simulator up to 1000 times, with progress polling, cancellation, summary metrics and a single-JSON log download.
-* [Passive effect triggers (always / turn_start / turn_end)](passive-effect-triggers.md) - The trigger + conditions extension to effect_payload behind passives like Champion's improved critical.
+* [Passive effect triggers (always / turn_start / turn_end)](passive-effect-triggers.md) - The trigger + when extension to effect_payload behind passives like Champion's improved critical.
 * [Gambits — design decisions](gambits-decisions.md) - The design decisions behind the FFXII-style gambits, grouped by subject, each with its reason; reviewed by the user.
 * [Gambits — mechanics impact](gambits-impact.md) - What the gambits changed in combat, how it was validated, and the measured effect on Brenna x Corwin.
 * [Monster gambits — mechanics impact](monster-gambits-impact.md) - The Sahuagin's gambits make a group focus on the wounded: the measured effect against the three seed characters.

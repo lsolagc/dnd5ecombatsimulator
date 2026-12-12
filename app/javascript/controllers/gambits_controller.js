@@ -2,20 +2,20 @@ import { Controller } from "@hotwired/stimulus"
 
 // Gambits screen: native HTML5 drag and drop of the filled slots (dropping a slot on another takes its
 // place, then the new id order is PATCHed to reorder and the page reloads with the new positions), and
-// the condition value field shown only for conditions that take a value.
+// the criterion value field shown only for criteria that take a value.
 export default class extends Controller {
-  static targets = ["slot", "condition", "value"]
+  static targets = ["slot", "criterion", "value"]
   static values = { reorderUrl: String }
 
   connect() {
-    this.conditionTargets.forEach(select => this.toggleValue(select))
+    this.criterionTargets.forEach(select => this.toggleValue(select))
   }
 
   syncValue(event) {
     this.toggleValue(event.target)
   }
 
-  // Disabled while hidden, so a stale number is not submitted with a condition that takes none.
+  // Disabled while hidden, so a stale number is not submitted with a criterion that takes none.
   toggleValue(select) {
     const takesValue = select.selectedOptions[0]?.dataset.takesValue === "true"
     const field = this.valueTargets.find(target => target.closest("form") === select.form)

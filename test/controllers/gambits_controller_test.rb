@@ -7,7 +7,7 @@ class GambitsControllerTest < ActionDispatch::IntegrationTest
       { position: 1, target: :enemy, action_kind: :attack },
       { position: 2, target: :self, action_kind: :class_feature, class_feature: class_features(:fighter_second_wind) },
       { position: 3, target: :self, action_kind: :class_feature, class_feature: class_features(:fighter_action_surge) }
-    ].map { |attributes| Gambit.create!(owner: @character, condition: :any, **attributes) }
+    ].map { |attributes| Gambit.create!(owner: @character, criterion: :any, **attributes) }
   end
 
   test "index shows the rules and the new gambit form" do
@@ -21,60 +21,60 @@ class GambitsControllerTest < ActionDispatch::IntegrationTest
 
   test "create adds the rule at the next position, decoding the action select" do
     post player_character_gambits_url(@character),
-      params: { gambit: { target: "self", condition: "hp_below", condition_value: "40", action: "class_feature:#{class_features(:fighter_second_wind).id}" } }
+      params: { gambit: { target: "self", criterion: "hp_below", criterion_value: "40", action: "class_feature:#{class_features(:fighter_second_wind).id}" } }
 
     assert_redirected_to player_character_gambits_url(@character)
     created = @character.gambits.reload.last
-    assert_equal [ 4, "hp_below", 40, class_features(:fighter_second_wind).id ], [ created.position, created.condition, created.condition_value, created.class_feature_id ]
+    assert_equal [ 4, "hp_below", 40, class_features(:fighter_second_wind).id ], [ created.position, created.criterion, created.criterion_value, created.class_feature_id ]
   end
 
   test "a 7th gambit is refused with the error on the screen" do
-    3.times { |index| Gambit.create!(owner: @character, position: 4 + index, target: :enemy, condition: :any, action_kind: :attack) }
+    3.times { |index| Gambit.create!(owner: @character, position: 4 + index, target: :enemy, criterion: :any, action_kind: :attack) }
 
     assert_no_difference("Gambit.count") do
-      post player_character_gambits_url(@character), params: { gambit: { target: "enemy", condition: "any", action: "attack" } }
+      post player_character_gambits_url(@character), params: { gambit: { target: "enemy", criterion: "any", action: "attack" } }
     end
     assert_response :unprocessable_entity
     assert_select "#new_gambit_errors", /No máximo 6 gambits/
     assert_select "#new_gambit", 0
   end
 
-  test "update edits target, condition, value and action; an invalid combination re-renders with the error in the slot" do
+  test "update edits target, criterion, value and action; an invalid combination re-renders with the error in the slot" do
     patch player_character_gambit_url(@character, @attack),
-      params: { gambit: { target: "self", condition: "hp_below", condition_value: "30", action: "class_feature:#{class_features(:fighter_second_wind).id}" } }
+      params: { gambit: { target: "self", criterion: "hp_below", criterion_value: "30", action: "class_feature:#{class_features(:fighter_second_wind).id}" } }
     assert_redirected_to player_character_gambits_url(@character)
-    assert_equal [ "self", "hp_below", 30, "class_feature" ], @attack.reload.values_at(:target, :condition, :condition_value, :action_kind)
+    assert_equal [ "self", "hp_below", 30, "class_feature" ], @attack.reload.values_at(:target, :criterion, :criterion_value, :action_kind)
 
-    patch player_character_gambit_url(@character, @attack), params: { gambit: { target: "self", condition: "any", condition_value: "", action: "attack" } }
+    patch player_character_gambit_url(@character, @attack), params: { gambit: { target: "self", criterion: "any", criterion_value: "", action: "attack" } }
     assert_response :unprocessable_entity
     assert_select "##{ActionView::RecordIdentifier.dom_id(@attack)} .alert-danger", /O alvo não combina com a ação/
     assert_equal "class_feature", @attack.reload.action_kind
   end
 
-  test "a tampered target, condition or action is a validation error, never a 500" do
-    [ { target: "boss" }, { condition: "hp_maybe" }, { action: "potion:1" } ].each do |tampered|
+  test "a tampered target, criterion or action is a validation error, never a 500" do
+    [ { target: "boss" }, { criterion: "hp_maybe" }, { action: "potion:1" } ].each do |tampered|
       patch player_character_gambit_url(@character, @attack),
-        params: { gambit: { target: "enemy", condition: "any", condition_value: "", action: "attack" }.merge(tampered) }
+        params: { gambit: { target: "enemy", criterion: "any", criterion_value: "", action: "attack" }.merge(tampered) }
 
       assert_response :unprocessable_entity, tampered.inspect
-      assert_equal [ "enemy", "any", "attack" ], @attack.reload.values_at(:target, :condition, :action_kind)
+      assert_equal [ "enemy", "any", "attack" ], @attack.reload.values_at(:target, :criterion, :action_kind)
     end
   end
 
-  test "switching to a condition without a value saves and clears the stored value" do
-    @surge.update!(condition: :resource_at_least, condition_value: 1)
-    @attack.update!(condition: :hp_below, condition_value: 40)
+  test "switching to a criterion without a value saves and clears the stored value" do
+    @surge.update!(criterion: :resource_at_least, criterion_value: 1)
+    @attack.update!(criterion: :hp_below, criterion_value: 40)
 
-    # As the screen sends it: the hidden value field is disabled, so no condition_value at all.
-    patch player_character_gambit_url(@character, @attack), params: { gambit: { target: "enemy", condition: "any", action: "attack" } }
+    # As the screen sends it: the hidden value field is disabled, so no criterion_value at all.
+    patch player_character_gambit_url(@character, @attack), params: { gambit: { target: "enemy", criterion: "any", action: "attack" } }
     assert_redirected_to player_character_gambits_url(@character)
-    assert_equal [ "any", nil ], @attack.reload.values_at(:condition, :condition_value)
+    assert_equal [ "any", nil ], @attack.reload.values_at(:criterion, :criterion_value)
 
     # Without JS the stale value is still submitted: also cleared.
     patch player_character_gambit_url(@character, @surge),
-      params: { gambit: { target: "self", condition: "any", condition_value: "1", action: "class_feature:#{class_features(:fighter_action_surge).id}" } }
+      params: { gambit: { target: "self", criterion: "any", criterion_value: "1", action: "class_feature:#{class_features(:fighter_action_surge).id}" } }
     assert_redirected_to player_character_gambits_url(@character)
-    assert_equal [ "any", nil ], @surge.reload.values_at(:condition, :condition_value)
+    assert_equal [ "any", nil ], @surge.reload.values_at(:criterion, :criterion_value)
   end
 
   test "toggle flips enabled" do
@@ -85,7 +85,7 @@ class GambitsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "move swaps the middle rule with its neighbor only, up and down, and at either end moves nothing" do
-    lowest = Gambit.create!(owner: @character, position: 4, target: :enemy, condition: :lowest_hp, action_kind: :attack)
+    lowest = Gambit.create!(owner: @character, position: 4, target: :enemy, criterion: :lowest_hp, action_kind: :attack)
     order = -> { @character.gambits.reload.map { |gambit| [ gambit.id, gambit.position ] } }
     expected = ->(*gambits) { gambits.each.with_index(1).map { |gambit, position| [ gambit.id, position ] } }
 
@@ -131,7 +131,7 @@ class GambitsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "reorder refuses anything but an exact permutation of the character's gambits, changing nothing" do
-    foreign = Gambit.create!(owner: player_characters(:aragorn), position: 1, target: :enemy, condition: :any, action_kind: :attack)
+    foreign = Gambit.create!(owner: player_characters(:aragorn), position: 1, target: :enemy, criterion: :any, action_kind: :attack)
     before = @character.gambits.reload.map { |gambit| [ gambit.id, gambit.position ] }
 
     [
@@ -162,9 +162,9 @@ class GambitsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "another character's gambit is a 404 on every member action" do
-    foreign = Gambit.create!(owner: player_characters(:aragorn), position: 1, target: :enemy, condition: :any, action_kind: :attack)
+    foreign = Gambit.create!(owner: player_characters(:aragorn), position: 1, target: :enemy, criterion: :any, action_kind: :attack)
 
-    patch player_character_gambit_url(@character, foreign), params: { gambit: { target: "enemy", condition: "lowest_hp", action: "attack" } }
+    patch player_character_gambit_url(@character, foreign), params: { gambit: { target: "enemy", criterion: "lowest_hp", action: "attack" } }
     assert_response :not_found
     patch toggle_player_character_gambit_url(@character, foreign)
     assert_response :not_found
@@ -173,7 +173,7 @@ class GambitsControllerTest < ActionDispatch::IntegrationTest
     delete player_character_gambit_url(@character, foreign)
     assert_response :not_found
 
-    assert_equal [ "any", true ], foreign.reload.values_at(:condition, :enabled)
+    assert_equal [ "any", true ], foreign.reload.values_at(:criterion, :enabled)
   end
 
   test "save_preset creates a preset holding a copy of the character's rules" do
@@ -232,13 +232,13 @@ class GambitsControllerTest < ActionDispatch::IntegrationTest
 
   test "overwrite_preset from a character without rules is refused, leaving the preset as it was" do
     preset = GambitPreset.create!(name: "Cheio")
-    Gambit.create!(owner: preset, position: 1, target: :enemy, condition: :marked, action_kind: :attack)
+    Gambit.create!(owner: preset, position: 1, target: :enemy, criterion: :marked, action_kind: :attack)
 
     patch overwrite_preset_player_character_gambits_url(player_characters(:aragorn)), params: { preset_id: preset.id }
 
     assert_response :unprocessable_entity
     assert_select "#preset_errors", /sem regras para salvar/
-    assert_equal [ "marked" ], preset.gambits.reload.map(&:condition)
+    assert_equal [ "marked" ], preset.gambits.reload.map(&:criterion)
   end
 
   test "applying an empty preset is refused, leaving the character's rules" do
@@ -253,7 +253,7 @@ class GambitsControllerTest < ActionDispatch::IntegrationTest
 
   test "overwrite_preset replaces the preset's rules with a copy of the character's" do
     preset = GambitPreset.create!(name: "Velho")
-    Gambit.create!(owner: preset, position: 1, target: :enemy, condition: :marked, action_kind: :attack)
+    Gambit.create!(owner: preset, position: 1, target: :enemy, criterion: :marked, action_kind: :attack)
 
     patch overwrite_preset_player_character_gambits_url(@character), params: { preset_id: preset.id }
 
@@ -264,8 +264,8 @@ class GambitsControllerTest < ActionDispatch::IntegrationTest
 
   test "apply_preset replaces only this character's rules with a copy of the preset's" do
     preset = GambitPreset.create!(name: "Arqueiro")
-    Gambit.create!(owner: preset, position: 1, target: :enemy, condition: :lowest_hp, action_kind: :attack)
-    other = Gambit.create!(owner: player_characters(:aragorn), position: 1, target: :enemy, condition: :any, action_kind: :attack)
+    Gambit.create!(owner: preset, position: 1, target: :enemy, criterion: :lowest_hp, action_kind: :attack)
+    other = Gambit.create!(owner: player_characters(:aragorn), position: 1, target: :enemy, criterion: :any, action_kind: :attack)
 
     patch apply_preset_player_character_gambits_url(@character), params: { preset_id: preset.id }
 
@@ -281,8 +281,8 @@ class GambitsControllerTest < ActionDispatch::IntegrationTest
     second_wind.class_feature_unlocks.create!(level: 10, description: "Test: becomes an attack.",
                                               effect_payload: { kind: "damage", roll: "1d6", target: "enemy" })
     preset = GambitPreset.create!(name: "Alto nível")
-    Gambit.create!(owner: preset, position: 1, target: :enemy, condition: :lowest_hp, action_kind: :attack)
-    Gambit.create!(owner: preset, position: 2, target: :enemy, condition: :any, action_kind: :class_feature, class_feature: second_wind)
+    Gambit.create!(owner: preset, position: 1, target: :enemy, criterion: :lowest_hp, action_kind: :attack)
+    Gambit.create!(owner: preset, position: 2, target: :enemy, criterion: :any, action_kind: :class_feature, class_feature: second_wind)
     before = rule_rows(@character)
 
     patch apply_preset_player_character_gambits_url(@character), params: { preset_id: preset.id }
@@ -297,7 +297,7 @@ class GambitsControllerTest < ActionDispatch::IntegrationTest
     class_features(:fighter_second_wind).class_feature_unlocks.create!(level: 10, description: "Test: becomes an attack.",
                                                                        effect_payload: { kind: "damage", roll: "1d6", target: "enemy" })
     preset = GambitPreset.create!(name: "Existente")
-    Gambit.create!(owner: preset, position: 1, target: :enemy, condition: :lowest_hp, action_kind: :attack)
+    Gambit.create!(owner: preset, position: 1, target: :enemy, criterion: :lowest_hp, action_kind: :attack)
     before = rule_rows(preset)
 
     assert_no_difference -> { GambitPreset.count } do
@@ -315,7 +315,7 @@ class GambitsControllerTest < ActionDispatch::IntegrationTest
   test "apply_preset keeps a rule for a feature the character has not unlocked yet: an action it lacks, skipped at runtime" do
     level_one = player_characters(:aragorn)
     preset = GambitPreset.create!(name: "Mestre")
-    Gambit.create!(owner: preset, position: 1, target: :enemy, condition: :any, action_kind: :class_feature,
+    Gambit.create!(owner: preset, position: 1, target: :enemy, criterion: :any, action_kind: :class_feature,
                    class_feature: class_features(:fighter_battle_master_maneuver_precision_attack))
 
     patch apply_preset_player_character_gambits_url(level_one), params: { preset_id: preset.id }

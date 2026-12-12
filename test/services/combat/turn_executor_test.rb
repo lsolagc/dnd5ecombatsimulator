@@ -412,7 +412,7 @@ class Combat::TurnExecutorTest < ActiveSupport::TestCase
     caster = participant_of(encounter, caster)
     marked = participant_of(encounter, target)
     marked.add_status(Combat::Status.new(kind: "disadvantage_on_next_save", source: caster, ends: nil))
-    aimed = ->(option) { option.with(target: marked, gambit: Gambit.new(position: 1, target: :enemy, condition: :any, action_kind: :spell)) }
+    aimed = ->(option) { option.with(target: marked, gambit: Gambit.new(position: 1, target: :enemy, criterion: :any, action_kind: :spell)) }
 
     fire_bolt = Combat::ActionOption.new(type: :cast_spell, spell: spells(:fire_bolt), payload: spells(:fire_bolt).effect_payload.deep_stringify_keys)
     executor.run(actor: caster, option: aimed.(fire_bolt), round: 1, turn: 1)
@@ -458,7 +458,7 @@ class Combat::TurnExecutorTest < ActiveSupport::TestCase
       action.spell&.slug == "test-save-spell"
     end
     assert marker_action, "expected test-save-spell to be available to the marking attacker"
-    aimed = marker_action.with(target: participant_of(target_leak, unmarked_target), gambit: Gambit.new(position: 1, target: :enemy, condition: :any, action_kind: :spell)) # aimed, like a gambit pick
+    aimed = marker_action.with(target: participant_of(target_leak, unmarked_target), gambit: Gambit.new(position: 1, target: :enemy, criterion: :any, action_kind: :spell)) # aimed, like a gambit pick
 
     Random.srand(4)
     unmarked_turn = target_leak_executor.run(actor: marker, option: aimed, round: 1, turn: 1)
@@ -512,7 +512,7 @@ class Combat::TurnExecutorTest < ActiveSupport::TestCase
     enemies = %i[aragorn aragorn_copy elora fighter_archer fighter_defender].map { |name| fresh_character(name) }
     a, b, c, d, e = enemies
     @hit_points[a.combatant.id] = @hit_points[d.combatant.id] = 5 # below 50%: the rule's only candidates
-    gambit = add_gambit(actor, position: 1, condition: :hp_below, condition_value: 50)
+    gambit = add_gambit(actor, position: 1, criterion: :hp_below, criterion_value: 50)
     encounter, executor = fight(party_one: [ actor ], party_two: enemies, initiative_order: [ e, actor, c, a, d, b ])
     enemies.each { |enemy| participant_of(encounter, enemy).define_singleton_method(:take_damage) { |**| @current_hit_points = 0 } }
 
@@ -598,8 +598,8 @@ class Combat::TurnExecutorTest < ActiveSupport::TestCase
       target
     end
 
-    def add_gambit(character, position:, target: :enemy, condition: :any, action_kind: :attack, **attributes)
-      character.gambits.build(position:, target:, condition:, action_kind:, **attributes)
+    def add_gambit(character, position:, target: :enemy, criterion: :any, action_kind: :attack, **attributes)
+      character.gambits.build(position:, target:, criterion:, action_kind:, **attributes)
     end
 
     # Starts with enough HP that nobody falls over the few rounds a gambit test runs.

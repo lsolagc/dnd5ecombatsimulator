@@ -6,7 +6,7 @@ resource: app/services/combat/simulator.rb
 tags: [combat, evolution]
 generated:
   by: claude-code/claude-opus-5-5
-  at: 2026-12-08T00:00:00Z
+  at: 2026-12-12T00:00:00Z
 verified: { by: human:lsolagc, at: 2026-10-11T19:06:20Z }
 sources:
   - id: combat-simulator-rb
@@ -247,8 +247,8 @@ and the effects in `results` are still hashes.
 An actor with enabled gambits never samples: its rules are walked by
 `position` (1 first). A rule wins when its action is in `Participant#action_options`
 (attack always; a feature with uses, a known maneuver, a spell with a slot; a monster's multiattack or weapon) and
-its condition finds a target among the living combatants of the rule's side
-(`self`, `ally` = own party with the actor, `enemy`). Most conditions say who fits and the target is
+its criterion finds a target among the living combatants of the rule's side
+(`self`, `ally` = own party with the actor, `enemy`). Most criteria say who fits and the target is
 **drawn among them**: `any` fits everyone, `hp_below`/`hp_above` those
 strictly under/over X% of max HP, `marked`/`unmarked` those who do or do not
 carry a `next_attack_advantage` status from someone else (one the actor
@@ -267,7 +267,7 @@ simulation run and log from that copy, rebuilding unsaved `Gambit`s. The result
 does not list the rules: a batch's log lists them once in its header, from the
 same copy, through `Gambit.log_section` (per combatant `mode`, `"gambits"` or
 `"aleatório"` with no enabled rule, and every rule by priority: position,
-enabled, target, condition, action, rule; see
+enabled, target, criterion, action, rule; see
 [simulation-batches.md](/architecture/simulation-batches.md)). Every decision entry carries `gambit`: `{ position, rule }`,
 `"nenhum aplicável: parado"` or `"aleatório"` (random choice and the automatic
 Action Surge); the War Magic bonus inherits its spell's, passives carry none.

@@ -173,8 +173,8 @@ features:
         notes: "Recuperação automática por turno; exige suporte de gatilhos de início de turno no motor de combate."
         unlocks:
           - level: 18
-            description: "Regenera 5 + CON no início do turno sob as condições da habilidade."
-            effect_payload: { kind: heal, trigger: turn_start, roll: "5 + constitution_modifier", target: self, conditions: { current_hp_gt: 0, current_hp_lte_max_hp_fraction: 0.5 } }
+            description: "Regenera 5 + CON no início do turno, com metade dos PV ou menos e ao menos 1 PV."
+            effect_payload: { kind: heal, trigger: turn_start, roll: "5 + constitution_modifier", target: self, when: { current_hp_gt: 0, current_hp_lte_max_hp_fraction: 0.5 } }
 
   # Arquétipo Marcial: Battle Master (PHB 2014)
   - name: "Martial Archetype: Battle Master"

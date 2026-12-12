@@ -6,7 +6,7 @@ resource: app/views
 tags: [ui]
 generated:
   by: claude-code/claude-opus-5-5
-  at: 2026-10-11T00:00:00Z
+  at: 2026-12-12T00:00:00Z
 verified: { by: human:lsolagc, at: 2026-10-11T22:04:15Z }
 sources:
   - id: application-layout
@@ -99,11 +99,11 @@ submits.
   put a shared partial yet).
 - **`gambits#index`** (`/player_characters/:id/gambits`): the character's
   [gambits](/models/gambit.md) as 6 slots — each filled slot is its own form
-  (target/condition/value/action, Salvar) plus `button_to` forms for on/off,
+  (target/criterion/value/action, Salvar) plus `button_to` forms for on/off,
   ↑/↓ and Remover; the first empty slot is the "Novo gambit" form. The
   Stimulus `gambits_controller.js` does native HTML5 drag and drop (dropping
   a slot on another PATCHes the new id order to `reorder`, then reloads) and
-  hides the value field for conditions that take none. The sheet
+  hides the value field for criteria that take none. The sheet
   (`player_characters#show`) links to it and lists the rules read-only.
   Below the slots, a **Presets** panel saves the rules as a new preset (unique
   name) or overwrites a chosen one, and applies a preset to this character

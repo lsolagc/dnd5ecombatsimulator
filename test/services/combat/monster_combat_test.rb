@@ -160,7 +160,7 @@ class Combat::MonsterCombatTest < ActiveSupport::TestCase
 
   test "a rule picks the multiattack it names, or a lone weapon of a monster without one" do
     { sahuagin => [ "multiattack-claws", %w[ bite claws ] ], @goblin => [ "shortbow", %w[ shortbow ] ] }.each do |monster, (slug, weapons)|
-      monster.replace_gambits([ { target: :enemy, condition: :any, action_kind: :monster_feature, monster_feature: monster.monster_features.find_by!(slug:) } ])
+      monster.replace_gambits([ { target: :enemy, criterion: :any, action_kind: :monster_feature, monster_feature: monster.monster_features.find_by!(slug:) } ])
       encounter, executor = fight(monster, player_characters(:aragorn))
 
       assert_equal weapons, executor.take_turn(encounter.party_one.sole, round: 1, turn: 1).sole.results.pluck(:weapon_slug)
@@ -343,7 +343,7 @@ class Combat::MonsterCombatTest < ActiveSupport::TestCase
 
   test "every copy follows the gambits of its combatant id, whether the sheet's or the gambits: copy" do
     aragorn = player_characters(:aragorn)
-    aragorn.gambits.create!(position: 1, target: :enemy, condition: :any, action_kind: :attack)
+    aragorn.gambits.create!(position: 1, target: :enemy, criterion: :any, action_kind: :attack)
     copied = { aragorn.combatant.id.to_s => aragorn.gambits.map(&:snapshot) }
 
     [ nil, copied ].each do |gambits|

@@ -159,8 +159,8 @@ class SimulationBatchTest < ActiveSupport::TestCase
 
   test "copies every character's gambits, enabled or not and in priority order, when the batch is created" do
     aragorn = player_characters(:aragorn)
-    aragorn.gambits.create!(position: 2, target: :enemy, condition: :hp_below, condition_value: 50, action_kind: :attack, enabled: false)
-    aragorn.gambits.create!(position: 1, target: :self, condition: :any, action_kind: :class_feature, class_feature: class_features(:fighter_second_wind))
+    aragorn.gambits.create!(position: 2, target: :enemy, criterion: :hp_below, criterion_value: 50, action_kind: :attack, enabled: false)
+    aragorn.gambits.create!(position: 1, target: :self, criterion: :any, action_kind: :class_feature, class_feature: class_features(:fighter_second_wind))
 
     record = batch
     record.save!
@@ -168,12 +168,12 @@ class SimulationBatchTest < ActiveSupport::TestCase
     assert_equal [ aragorn.combatant.id, player_characters(:merlin).combatant.id ].map(&:to_s).sort, record.gambit_settings.keys.sort
     assert_equal [], record.gambit_settings[player_characters(:merlin).combatant.id.to_s]
     assert_equal [
-      { "position" => 1, "enabled" => true, "target" => "self", "condition" => "any", "condition_value" => nil, "action_kind" => "class_feature",
+      { "position" => 1, "enabled" => true, "target" => "self", "criterion" => "any", "criterion_value" => nil, "action_kind" => "class_feature",
         "class_feature_id" => class_features(:fighter_second_wind).id, "spell_id" => nil, "monster_feature_id" => nil,
-        "target_label" => "Self", "condition_label" => "qualquer", "action_label" => "Second Wind", "label" => "Self: qualquer → Second Wind" },
-      { "position" => 2, "enabled" => false, "target" => "enemy", "condition" => "hp_below", "condition_value" => 50, "action_kind" => "attack",
+        "target_label" => "Self", "criterion_label" => "qualquer", "action_label" => "Second Wind", "label" => "Self: qualquer → Second Wind" },
+      { "position" => 2, "enabled" => false, "target" => "enemy", "criterion" => "hp_below", "criterion_value" => 50, "action_kind" => "attack",
         "class_feature_id" => nil, "spell_id" => nil, "monster_feature_id" => nil,
-        "target_label" => "Inimigo", "condition_label" => "HP < 50%", "action_label" => "Ataque", "label" => "Inimigo: HP < 50% → Ataque" }
+        "target_label" => "Inimigo", "criterion_label" => "HP < 50%", "action_label" => "Ataque", "label" => "Inimigo: HP < 50% → Ataque" }
     ], SimulationBatch.find(record.id).gambit_settings[aragorn.combatant.id.to_s]
   end
 
@@ -194,15 +194,15 @@ class SimulationBatchTest < ActiveSupport::TestCase
 
   test "the gambits copy is never rewritten by later saves, even after the character's rules change" do
     aragorn = player_characters(:aragorn)
-    rule = aragorn.gambits.create!(position: 1, target: :enemy, condition: :any, action_kind: :attack)
+    rule = aragorn.gambits.create!(position: 1, target: :enemy, criterion: :any, action_kind: :attack)
     record = batch
     record.save!
     copied = record.gambit_settings
 
-    rule.update!(condition: :lowest_hp)
-    aragorn.gambits.create!(position: 2, target: :self, condition: :any, action_kind: :class_feature, class_feature: class_features(:fighter_second_wind))
+    rule.update!(criterion: :lowest_hp)
+    aragorn.gambits.create!(position: 2, target: :self, criterion: :any, action_kind: :class_feature, class_feature: class_features(:fighter_second_wind))
     merlin = player_characters(:merlin) # no rules at creation: its empty copy must stay empty too
-    merlin.gambits.create!(position: 1, target: :enemy, condition: :any, action_kind: :attack)
+    merlin.gambits.create!(position: 1, target: :enemy, criterion: :any, action_kind: :attack)
     SimulationBatch.find(record.id).update!(status: "running")
     SimulationBatch.find(record.id).cancel!
 
@@ -213,7 +213,7 @@ class SimulationBatchTest < ActiveSupport::TestCase
 
   test "a rerun does not copy the gambits: the new experiment takes the character's current rules" do
     aragorn = player_characters(:aragorn)
-    rule = aragorn.gambits.create!(position: 1, target: :enemy, condition: :any, action_kind: :attack)
+    rule = aragorn.gambits.create!(position: 1, target: :enemy, criterion: :any, action_kind: :attack)
     record = batch
     record.save!
     rule.update!(enabled: false)
@@ -228,7 +228,7 @@ class SimulationBatchTest < ActiveSupport::TestCase
 
   test "the log is one JSON: a header with the batch and each side's combatants, then every simulation in order" do
     aragorn, merlin = player_characters(:aragorn), player_characters(:merlin)
-    aragorn.gambits.create!(position: 1, target: :enemy, condition: :any, action_kind: :attack)
+    aragorn.gambits.create!(position: 1, target: :enemy, criterion: :any, action_kind: :attack)
     record = batch(requested_count: 2)
     record.save!
     2.times { SimulationRunJob.perform_now(record) }
@@ -245,7 +245,7 @@ class SimulationBatchTest < ActiveSupport::TestCase
     assert_equal %w[ id name settings gambits ], aragorn_entry.keys
     assert_equal [ aragorn.combatant.id, "Aragorn", record.combatant_settings[aragorn.combatant.id.to_s].except("name") ], aragorn_entry.values_at("id", "name", "settings")
     assert_equal({ "mode" => "gambits", "rules" => [
-      { "position" => 1, "enabled" => true, "target" => "Inimigo", "condition" => "qualquer", "action" => "Ataque", "rule" => "Inimigo: qualquer → Ataque" }
+      { "position" => 1, "enabled" => true, "target" => "Inimigo", "criterion" => "qualquer", "action" => "Ataque", "rule" => "Inimigo: qualquer → Ataque" }
     ] }, aragorn_entry["gambits"])
     assert_equal [ merlin.combatant.id, merlin.name, { "mode" => "aleatório", "rules" => [] } ],
                  log.dig("header", "parties", "party_two").sole.values_at("id", "name", "gambits")

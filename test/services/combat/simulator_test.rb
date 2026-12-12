@@ -196,7 +196,7 @@ class Combat::SimulatorTest < ActiveSupport::TestCase
     assert_equal 3, unlock_lookups
   end
 
-  test "respects max_rounds stop condition" do
+  test "respects max_rounds stop criterion" do
     result = simulator(
       party_one: [ fresh_character(:thorin) ],
       party_two: [ fresh_character(:aragorn) ],
@@ -226,7 +226,7 @@ class Combat::SimulatorTest < ActiveSupport::TestCase
     battle_master = battle_master_with_known_maneuvers(:battle_master_seven)
     ally = fresh_character(:aragorn_copy)
     target = hittable_target(armor_class: 1)
-    add_gambit(battle_master, position: 1, condition: :hp_below, condition_value: 1) # it stands idle, so no attack spends a mark
+    add_gambit(battle_master, position: 1, criterion: :hp_below, criterion_value: 1) # it stands idle, so no attack spends a mark
     simulation = simulator(party_one: [ battle_master, ally ], party_two: [ target ], seed: 1, max_rounds: 1)
 
     simulation.call { |encounter| mark_and_play_first(encounter, target:, sources: [ ally, battle_master ], first: battle_master) }
@@ -295,9 +295,9 @@ class Combat::SimulatorTest < ActiveSupport::TestCase
     assert_equal({ position: 2, rule: "Inimigo: qualquer → Ataque" }, turns.second[:gambit])
   end
 
-  test "gambits: a rule whose condition finds no target is skipped and the next one fires" do
+  test "gambits: a rule whose criterion finds no target is skipped and the next one fires" do
     actor = sturdy(fresh_character(:aragorn))
-    add_gambit(actor, position: 1, condition: :hp_below, condition_value: 10)
+    add_gambit(actor, position: 1, criterion: :hp_below, criterion_value: 10)
     add_gambit(actor, position: 2, target: :self, action_kind: :class_feature, class_feature: class_features(:fighter_second_wind))
 
     turn = actor_turns(actor:, result: gambit_simulation(actor:).call).first
@@ -322,7 +322,7 @@ class Combat::SimulatorTest < ActiveSupport::TestCase
   test "gambits: when no rule fires the character stands idle" do
     actor = sturdy(fresh_character(:aragorn))
     enemy = sturdy(fresh_character(:merlin))
-    add_gambit(actor, position: 1, condition: :hp_below, condition_value: 10)
+    add_gambit(actor, position: 1, criterion: :hp_below, criterion_value: 10)
 
     simulation = gambit_simulation(actor:, enemy:)
     result = simulation.call
@@ -339,7 +339,7 @@ class Combat::SimulatorTest < ActiveSupport::TestCase
       actor = sturdy(fresh_character(:thorin))
       enemies = [ fresh_character(:aragorn), fresh_character(:aragorn_copy) ]
       enemies.find { |enemy| enemy.combatant.id == weaken }&.then { |enemy| @hit_points[enemy.combatant.id] = enemy.max_hit_points - 5 }
-      add_gambit(actor, position: 1, condition: :lowest_hp)
+      add_gambit(actor, position: 1, criterion: :lowest_hp)
       simulation = simulator(party_one: [ actor ], party_two: enemies, seed: SEED_WITH_REVERSED_INITIATIVE, max_rounds: 1)
       first_target = actor_turns(actor:, result: simulation.call).first[:results].first[:target_id]
       [ first_target, simulation.encounter.initiative_order.map(&:id) - [ actor.combatant.id ] ]
@@ -363,8 +363,8 @@ class Combat::SimulatorTest < ActiveSupport::TestCase
       party_one = %i[aragorn fighter_archer merlin].map { |name| fresh_character(name) }
       party_two = %i[aragorn_copy fighter_defender elora].map { |name| fresh_character(name) }
       (party_one + party_two).each do |character|
-        add_gambit(character, position: 1, condition: :hp_below, condition_value: 99)
-        (2..6).each { |position| add_gambit(character, position:, condition: position.even? ? :any : :lowest_hp) }
+        add_gambit(character, position: 1, criterion: :hp_below, criterion_value: 99)
+        (2..6).each { |position| add_gambit(character, position:, criterion: position.even? ? :any : :lowest_hp) }
       end
       simulator(party_one:, party_two:, seed: 4, max_rounds: 3).call
     end
@@ -383,8 +383,8 @@ class Combat::SimulatorTest < ActiveSupport::TestCase
   test "gambits: given a copy of the rules, the simulation plays and logs the copy, not the combatant's own gambits" do
     actor = sturdy(fresh_character(:aragorn))
     add_gambit(actor, position: 1) # its own rule: an attack
-    second_wind = Gambit.new(position: 1, target: :self, condition: :any, action_kind: :class_feature, class_feature: class_features(:fighter_second_wind))
-    disabled = Gambit.new(position: 2, target: :enemy, condition: :any, action_kind: :attack, enabled: false)
+    second_wind = Gambit.new(position: 1, target: :self, criterion: :any, action_kind: :class_feature, class_feature: class_features(:fighter_second_wind))
+    disabled = Gambit.new(position: 2, target: :enemy, criterion: :any, action_kind: :attack, enabled: false)
     copy = { actor.combatant.id.to_s => [ disabled.snapshot, second_wind.snapshot.merge("label" => "rótulo da cópia") ] }
 
     result = simulator(party_one: [ actor ], party_two: [ sturdy(fresh_character(:merlin)) ], seed: 5, max_rounds: 1, gambits: copy).call
@@ -448,7 +448,7 @@ class Combat::SimulatorTest < ActiveSupport::TestCase
         enemies = %i[aragorn aragorn_copy elora].map { |name| fresh_character(name) }
         sturdy(enemies.first)
         sturdy(enemies.third)
-        add_gambit(actor, position: 1, condition: :lowest_hp, **action)
+        add_gambit(actor, position: 1, criterion: :lowest_hp, **action)
 
         turn = actor_turns(actor:, result: simulator(party_one: [ actor ], party_two: enemies, seed:, max_rounds: 1).call).first
 
@@ -472,9 +472,9 @@ class Combat::SimulatorTest < ActiveSupport::TestCase
     party_one = [ fresh_character(:aragorn), fresh_character(:fighter_archer) ]
     party_two = [ fresh_character(:aragorn_copy), fresh_character(:fighter_defender) ]
     (party_one + party_two).each do |character|
-      add_gambit(character, position: 1, target: :self, condition: :hp_below, condition_value: 30, action_kind: :class_feature,
+      add_gambit(character, position: 1, target: :self, criterion: :hp_below, criterion_value: 30, action_kind: :class_feature,
                                          class_feature: class_features(:fighter_second_wind))
-      add_gambit(character, position: 2, condition: :lowest_hp)
+      add_gambit(character, position: 2, criterion: :lowest_hp)
     end
     simulation = simulator(party_one:, party_two:, seed:, max_rounds: 5)
     untouched = Marshal.dump(simulation.rng)
@@ -509,8 +509,8 @@ class Combat::SimulatorTest < ActiveSupport::TestCase
     second_wind = class_features(:fighter_second_wind)
     actor = sturdy(player_characters(:aragorn))
     actor.gambits.load # already loaded, as after editing the rules: new records stay in creation order in memory
-    attack = actor.gambits.create!(position: 2, target: :enemy, condition: :any, action_kind: :attack)
-    heal = actor.gambits.create!(position: 1, target: :self, condition: :any, action_kind: :class_feature, class_feature: second_wind)
+    attack = actor.gambits.create!(position: 2, target: :enemy, criterion: :any, action_kind: :attack)
+    heal = actor.gambits.create!(position: 1, target: :self, criterion: :any, action_kind: :class_feature, class_feature: second_wind)
     assert_operator attack.id, :<, heal.id
     first_action = -> { actor_turns(actor:, result: gambit_simulation(actor:).call).first.dig(:action, :type) }
 
@@ -542,7 +542,7 @@ class Combat::SimulatorTest < ActiveSupport::TestCase
     seed = 9
     party_one = [ sturdy(fresh_character(:aragorn)) ]
     party_two = [ sturdy(fresh_character(:aragorn_copy)) ]
-    (party_one + party_two).each { |character| add_gambit(character, position: 1, condition: :hp_below, condition_value: 10) }
+    (party_one + party_two).each { |character| add_gambit(character, position: 1, criterion: :hp_below, criterion_value: 10) }
     simulation = simulator(party_one:, party_two:, seed:, max_rounds: 3)
     untouched = Marshal.dump(simulation.rng)
 
@@ -573,7 +573,7 @@ class Combat::SimulatorTest < ActiveSupport::TestCase
       actor.gambits.reset
       sturdy(actor)
       enemies = [ sturdy(fresh_character(:aragorn)), fresh_character(:aragorn_copy), sturdy(fresh_character(:elora)) ]
-      add_gambit(actor, position: 1, condition: :lowest_hp, action_kind: :class_feature,
+      add_gambit(actor, position: 1, criterion: :lowest_hp, action_kind: :class_feature,
                         class_feature: class_features(:fighter_battle_master_maneuver_precision_attack))
 
       turn = actor_turns(actor:, result: simulator(party_one: [ actor ], party_two: enemies, seed:, max_rounds: 1).call).first
@@ -623,8 +623,8 @@ class Combat::SimulatorTest < ActiveSupport::TestCase
       encounter.initiative_order = [ participant_of(encounter, first) ]
     end
 
-    def add_gambit(character, position:, target: :enemy, condition: :any, action_kind: :attack, **attributes)
-      character.gambits.build(position:, target:, condition:, action_kind:, **attributes)
+    def add_gambit(character, position:, target: :enemy, criterion: :any, action_kind: :attack, **attributes)
+      character.gambits.build(position:, target:, criterion:, action_kind:, **attributes)
     end
 
     # Starts with enough HP that nobody falls over the few rounds a gambit test runs.

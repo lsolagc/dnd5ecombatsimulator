@@ -14,3 +14,8 @@
 # ActiveSupport::Inflector.inflections(:en) do |inflect|
 #   inflect.acronym "RESTful"
 # end
+
+# A gambit rule's criterion (Gambit.criteria, the enum's values).
+ActiveSupport::Inflector.inflections(:en) do |inflect|
+  inflect.irregular "criterion", "criteria"
+end

@@ -6,7 +6,7 @@ resource: docs/design-system
 tags: [ui]
 generated:
   by: claude-code/claude-opus-5-5
-  at: 2026-10-11T00:00:00Z
+  at: 2026-12-12T00:00:00Z
 verified: { by: human:lsolagc, at: 2026-10-11T22:04:15Z }
 sources:
   - id: ds-readme
@@ -63,7 +63,7 @@ across screens:[^ds-readme]
 - **No shadows:** separation is a 1 px border.
 - **Copy:** pt-BR, short, imperative, no exclamation marks or emoji; game
   terms stay as in D&D (feature and maneuver names in English); numbers in
-  Brazilian format ("58,0%"). A gambit is written "Alvo: condição → ação";
+  Brazilian format ("58,0%"). A gambit is written "Alvo: critério → ação";
   the word for a gambit's test is changing to "critério"
   ([ubiquitous language](/ubiquitous-language.md)).
 

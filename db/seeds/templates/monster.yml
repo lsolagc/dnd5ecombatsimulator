@@ -23,5 +23,5 @@ features:
     effect_payload: { kind: grants_activity, activity: [disengage, hide], count: 1, as: bonus_action }
 # Opcional, da maior para a menor prioridade; action é o slug de um ataque. Cada db:seed substitui as regras do monstro por estas.
 gambits:
-  - { target: enemy, condition: hp_below, condition_value: 50, action: bite }
-  - { target: enemy, condition: any, action: bite }
+  - { target: enemy, criterion: hp_below, criterion_value: 50, action: bite }
+  - { target: enemy, criterion: any, action: bite }

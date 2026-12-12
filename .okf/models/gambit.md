@@ -1,12 +1,12 @@
 ---
 type: Model
 title: "Gambit"
-description: One FFXII-style turn rule (target + condition → action) owned by a PlayerCharacter, a Monster or a GambitPreset, up to 6 per owner, evaluated by position in Combat::GambitPolicy.
+description: One FFXII-style turn rule (target + criterion → action) owned by a PlayerCharacter, a Monster or a GambitPreset, up to 6 per owner, evaluated by position in Combat::GambitPolicy.
 resource: app/models/gambit.rb
 tags: [combat, gambits]
 generated:
   by: claude-code/claude-opus-5-5
-  at: 2026-10-22T00:00:00Z
+  at: 2026-12-12T00:00:00Z
 verified: { by: human:lsolagc, at: 2026-10-11T21:20:29Z }
 sources:
   - id: gambit-rb
@@ -34,9 +34,9 @@ its YAML file: no screen edits them (issue #55). The owner is the sheet, not the
 weighed it and was closed, since the polymorphic owner already serves.[^issue-46]
 
 - `target`: `self` / `ally` / `enemy` (prefixed: `target_self?`).
-- `condition` (enum in code, prefixed `condition_*`): `any`, `hp_below`
-  (`condition_value` 1..100 %; 100 is "wounded", any HP missing), `hp_above` (1..99 %), `lowest_hp`, `highest_hp`, `marked`,
-  `unmarked`, `resource_at_least` (`condition_value` 1..20; rejected with Ataque,
+- `criterion` (enum in code, prefixed `criterion_*`; `Gambit.criteria`): `any`, `hp_below`
+  (`criterion_value` 1..100 %; 100 is "wounded", any HP missing), `hp_above` (1..99 %), `lowest_hp`, `highest_hp`, `marked`,
+  `unmarked`, `resource_at_least` (`criterion_value` 1..20; rejected with Ataque,
   a monster's attacks and cantrips). New values are appended, never renumbered.
 - Action: `action_kind` `attack` (no record) / `class_feature` (FK) / `spell` (FK) /
   `monster_feature` (FK): a monster's rule takes only this last kind, with one of its

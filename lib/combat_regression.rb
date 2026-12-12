@@ -20,13 +20,13 @@ module CombatRegression
         { name: "Mestre de Batalha", maneuvers: %w[distracting-strike precision-attack riposte],
           gambits: [ { feature: "battle-master-maneuver-distracting-strike" }, {} ] },
         { name: "Cavaleiro Arcano", level: 7,
-          gambits: [ { condition: :marked }, { spell: "fire-bolt" } ] }
+          gambits: [ { criterion: :marked }, { spell: "fire-bolt" } ] }
       ],
       party_two: [
         { name: "Campeão", level: 10,
           gambits: [ { target: :self, feature: "action-surge" },
-                     { target: :self, condition: :hp_below, condition_value: 50, feature: "second-wind" },
-                     { condition: :hp_below, condition_value: 90 } ] }
+                     { target: :self, criterion: :hp_below, criterion_value: 50, feature: "second-wind" },
+                     { criterion: :hp_below, criterion_value: 90 } ] }
       ]
     },
     # 1v1, random caster: Eldritch Strike before Fireball (disadvantage on the save), War Magic after cantrips.
@@ -189,11 +189,11 @@ module CombatRegression
 
   def feature(character, slug) = character.player_class.class_features.find_by!(slug:)
 
-  def add_rule!(character, position:, target: :enemy, condition: :any, feature: nil, spell: nil, **attributes)
+  def add_rule!(character, position:, target: :enemy, criterion: :any, feature: nil, spell: nil, **attributes)
     action = if feature then { action_kind: :class_feature, class_feature: feature(character, feature) }
     elsif spell then { action_kind: :spell, spell: Spell.find_by!(slug: spell) }
     else { action_kind: :attack }
     end
-    character.gambits.create!(position:, target:, condition:, **action, **attributes)
+    character.gambits.create!(position:, target:, criterion:, **action, **attributes)
   end
 end

@@ -35,5 +35,5 @@ features:
     slug: blood-frenzy
     effect_payload: { kind: advantage, roll: weapon_attack, when: target_wounded }
 gambits:
-  - { target: enemy, condition: hp_below, condition_value: 100, action: multiattack }
-  - { target: enemy, condition: any, action: multiattack }
+  - { target: enemy, criterion: hp_below, criterion_value: 100, action: multiattack }
+  - { target: enemy, criterion: any, action: multiattack }
