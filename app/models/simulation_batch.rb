@@ -25,7 +25,31 @@ class SimulationBatch < ApplicationRecord
     settings = { "current_hit_points" => sheet.max_hit_points, "armor_class" => combatant.armor_class, "defenses" => combatant.defenses.to_h }
     return settings.merge("quantity" => 1) if combatant.monster?
 
-    settings.merge("attack_bonus" => combatant.attack_bonus, "damage_dice" => combatant.damage_dice, "damage_type" => combatant.damage_type)
+    settings.merge("attack_bonus" => combatant.attack_bonus, "damage_dice" => combatant.damage_dice, "damage_type" => combatant.damage_type,
+                   "resources" => starting_resources(resource_limits(sheet)))
+  end
+
+  # A character's limited resources (none with a maximum of 0: nothing to adjust), frozen into the experiment when it is created: { "uses" => { feature id => { "name", "max" } },
+  # "spell_slots" => { level => max } }. No maximum rolls dice in the 5e rules: .okf/models/feature-resources.md
+  def self.resource_limits(sheet)
+    features = sheet.feature_unlocks.to_h { |unlock| [ unlock.class_feature_id, unlock.class_feature ] }
+    uses = Combat::FeatureBook.new(sheet).initial_uses.select { |_id, max| max.positive? }.to_h do |id, max|
+      [ id.to_s, { "name" => features[id].resource_name.presence || features[id].name, "max" => max } ]
+    end
+    { "uses" => uses, "spell_slots" => sheet.spell_slots.select { |_level, slots| slots.positive? }.transform_keys(&:to_s) }
+  end
+
+  # Every resource at its maximum, or at its start in +given+ ({ kind => { key => n } }); anything else in +given+ is dropped.
+  def self.starting_resources(limits, given = {})
+    limits.to_h do |kind, maxima|
+      starts = given.is_a?(Hash) && given[kind].is_a?(Hash) ? given[kind] : {}
+      [ kind, maxima.to_h { |key, limit| [ key, starts.fetch(key) { kind == "uses" ? limit["max"] : limit } ] } ]
+    end
+  end
+
+  # How a resource is named on the card, the experiment page and in errors.
+  def self.resource_label(kind, key, limits)
+    kind == "uses" ? limits.dig("uses", key, "name") : "Espaços de #{key}º nível"
   end
 
   # Reads the form's { combatant id => { "side" => ..., settings } } into the sides and combatant_settings: .okf/architecture/simulation-batches.md
@@ -41,7 +65,8 @@ class SimulationBatch < ApplicationRecord
         "damage_dice" => entry["damage_dice"].to_s.strip.downcase,
         "damage_type" => entry["damage_type"].to_s,
         "defenses" => (entry["defenses"] || {}).to_h.compact_blank,
-        "quantity" => to_integer(entry["quantity"])
+        "quantity" => to_integer(entry["quantity"]),
+        "resources" => (entry["resources"] || {}).to_h.transform_values { |starts| starts.to_h.transform_values { |start| to_integer(start) } }
       }
     end
   end
@@ -50,7 +75,7 @@ class SimulationBatch < ApplicationRecord
   # The names are left out: the new batch freezes each combatant's name as it is then.
   def rerun
     SimulationBatch.new(slice(:party_one_ids, :party_two_ids, :requested_count, :seed)
-      .merge(combatant_settings: combatant_settings.transform_values { |settings| settings.except("name") }))
+      .merge(combatant_settings: combatant_settings.transform_values { |settings| settings.except("name", "resource_limits") }))
   end
 
   def settings_for(sheet)
@@ -74,6 +99,12 @@ class SimulationBatch < ApplicationRecord
   # The experiment's starting HP, { combatant id => HP }, for Combat::Simulator's hit_points:.
   def hit_points
     (party_one_ids + party_two_ids).index_with { |id| combatant_settings.dig(id.to_s, "current_hit_points") }
+  end
+
+  # The characters' starting resources, { combatant id => { "uses" => ..., "spell_slots" => ... } }, for Combat::Simulator's
+  # resources:. An experiment saved before they existed has none: its characters start full.
+  def resources
+    (party_one_ids + party_two_ids).index_with { |id| combatant_settings.dig(id.to_s, "resources") }.compact
   end
 
   def cancel!
@@ -191,9 +222,18 @@ class SimulationBatch < ApplicationRecord
       self.combatant_settings = blueprints.to_h do |id, sheet|
         blueprint = self.class.blueprint_settings(sheet)
         settings = combatant_settings[id.to_s] || blueprint
-        settings = settings.slice("name", *blueprint.keys).reverse_merge("name" => sheet.name) if new_record?
+        settings = new_settings(sheet, settings, blueprint) if new_record?
         [ id.to_s, settings ]
       end
+    end
+
+    # The kind's keys and the name frozen; a character's resources checked against limits frozen from the sheet, not the form.
+    def new_settings(sheet, settings, blueprint)
+      settings = settings.slice("name", *blueprint.keys).reverse_merge("name" => sheet.name)
+      return settings unless blueprint.key?("resources")
+
+      limits = self.class.resource_limits(sheet)
+      settings.merge("resources" => self.class.starting_resources(limits, settings["resources"]), "resource_limits" => limits)
     end
 
     # Copies each combatant's gambits (every rule, in priority order) once, when the batch is created:
@@ -225,6 +265,7 @@ class SimulationBatch < ApplicationRecord
       problems << "CA deve ser um número inteiro a partir de 0" unless armor_class.is_a?(Integer) && armor_class >= 0
       problems.concat(sheet.combatant.monster? ? quantity_problems(quantity_of(sheet)) : weapon_problems(settings))
       problems << "defesas inválidas" unless valid_defenses?(settings["defenses"] || {})
+      problems.concat(resource_problems(settings))
       problems.each { |problem| errors.add(:base, "#{sheet.name}: #{problem}") }
     end
 
@@ -238,6 +279,17 @@ class SimulationBatch < ApplicationRecord
       problems << "dano deve ter o formato 1d8" unless DICE_FORMAT.match?(settings["damage_dice"].to_s)
       problems << "tipo de dano inválido" unless Combatant::Defenses::TYPES.include?(settings["damage_type"])
       problems
+    end
+
+    def resource_problems(settings)
+      limits = settings["resource_limits"] || {}
+      limits.flat_map do |kind, maxima|
+        maxima.filter_map do |key, limit|
+          max = kind == "uses" ? limit["max"] : limit
+          start = settings.dig("resources", kind, key)
+          "#{self.class.resource_label(kind, key, limits)} deve estar entre 0 e #{max}" unless start.is_a?(Integer) && start.between?(0, max)
+        end
+      end
     end
 
     def valid_defenses?(defenses)
