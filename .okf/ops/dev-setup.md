@@ -22,7 +22,7 @@ status: stable
 
 # Overview
 
-Prerequisites: Ruby 3.x (`.ruby-version` pins 3.4.2), Rails 8.x, Node.js 18+,
+Prerequisites: Ruby 3.x (`.ruby-version` pins 3.4.13), Rails 8.x, Node.js 18+,
 Yarn or npm, PostgreSQL (development uses three databases: the app's,
 `dnd_development_queue` for Solid Queue and `dnd_development_cable` for Solid
 Cable; credentials from `DB_USER`/`DB_PASS`), Git.[^gemfile]

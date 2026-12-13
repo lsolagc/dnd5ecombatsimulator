@@ -1,7 +1,7 @@
 # Development image for compose.yaml (the production image is ./Dockerfile). The app code is
 # bind-mounted, not copied, and the app's gems live in the "bundle" volume, so a Gemfile
 # change needs a container restart, not a rebuild.
-ARG RUBY_VERSION=3.4.2
+ARG RUBY_VERSION=3.4.13
 FROM docker.io/library/ruby:$RUBY_VERSION
 
 # foreman runs Procfile.dev (bin/dev); okf serves the .okf bundle.
