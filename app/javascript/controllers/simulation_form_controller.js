@@ -44,6 +44,15 @@ export default class extends Controller {
     this.refresh(event.target.closest(".sim-card"))
   }
 
+  // A resource's − / + : one less or one more, within 0 and the sheet's maximum.
+  step(event) {
+    const button = event.currentTarget
+    const input = button.parentElement.querySelector("input")
+    const value = (parseInt(input.value, 10) || 0) + Number(button.dataset.step)
+    input.value = Math.max(0, Math.min(Number(input.max), value))
+    this.refresh(button.closest(".sim-card"))
+  }
+
   cycleDefense(event) {
     const chip = event.currentTarget.closest(".sim-chip")
     const input = chip.querySelector("[data-defense-input]")

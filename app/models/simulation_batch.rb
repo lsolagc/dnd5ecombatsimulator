@@ -47,9 +47,14 @@ class SimulationBatch < ApplicationRecord
     end
   end
 
-  # How a resource is named on the card, the experiment page and in errors.
-  def self.resource_label(kind, key, limits)
-    kind == "uses" ? limits.dig("uses", key, "name") : "Espaços de #{key}º nível"
+  # One resource as the card, the experiment page and the errors show it: kind and key address it in resources.
+  Resource = Data.define(:kind, :key, :name, :max)
+
+  # The resources of +limits+ (see resource_limits): features' uses by name, then spell slots by level (jsonb keeps no key order).
+  def self.resource_list(limits)
+    uses = limits.to_h.fetch("uses", {}).map { |key, limit| Resource.new(kind: "uses", key:, name: limit["name"], max: limit["max"]) }
+    slots = limits.to_h.fetch("spell_slots", {}).map { |key, max| Resource.new(kind: "spell_slots", key:, name: "Espaços de #{key}º nível", max:) }
+    uses.sort_by(&:name) + slots.sort_by { |slot| slot.key.to_i }
   end
 
   # Reads the form's { combatant id => { "side" => ..., settings } } into the sides and combatant_settings: .okf/architecture/simulation-batches.md
@@ -282,13 +287,9 @@ class SimulationBatch < ApplicationRecord
     end
 
     def resource_problems(settings)
-      limits = settings["resource_limits"] || {}
-      limits.flat_map do |kind, maxima|
-        maxima.filter_map do |key, limit|
-          max = kind == "uses" ? limit["max"] : limit
-          start = settings.dig("resources", kind, key)
-          "#{self.class.resource_label(kind, key, limits)} deve estar entre 0 e #{max}" unless start.is_a?(Integer) && start.between?(0, max)
-        end
+      self.class.resource_list(settings["resource_limits"]).filter_map do |resource|
+        start = settings.dig("resources", resource.kind, resource.key)
+        "#{resource.name} deve estar entre 0 e #{resource.max}" unless start.is_a?(Integer) && start.between?(0, resource.max)
       end
     end
 

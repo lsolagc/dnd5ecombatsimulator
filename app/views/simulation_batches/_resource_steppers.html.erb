@@ -1,0 +1,21 @@
+<%# Locals: sheet (a character), settings, prefix, dom. Each limited resource's start, the sheet's maximum by default (#60). %>
+<% resources = SimulationBatch.resource_list(SimulationBatch.resource_limits(sheet)) %>
+<% if resources.any? %>
+  <p class="sim-card__defenses-title sim-resources__title">Recursos no início</p>
+  <div class="sim-resources" data-action="input->simulation-form#edited">
+    <% resources.each do |resource| %>
+      <% start = settings.dig("resources", resource.kind, resource.key) || resource.max %>
+      <% id = "#{dom}_#{resource.kind}_#{resource.key}" %>
+      <%= tag.div class: [ "sim-field", ("is-edited" if start.to_s != resource.max.to_s) ], data: { field: "resource" } do %>
+        <label for="<%= id %>"><%= resource.name %></label>
+        <div class="sim-stepper">
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-action="simulation-form#step" data-step="-1" aria-label="Um a menos: <%= resource.name %>">−</button>
+          <%= number_field_tag "#{prefix}[resources][#{resource.kind}][#{resource.key}]", start, id:, min: 0, max: resource.max, required: true,
+                class: "form-control form-control-sm font-monospace sim-stepper__input", data: { blueprint: resource.max } %>
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-action="simulation-form#step" data-step="1" aria-label="Um a mais: <%= resource.name %>">+</button>
+          <span class="font-monospace text-body-secondary small">/<%= resource.max %></span>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

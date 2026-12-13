@@ -1,0 +1,30 @@
+<%# Locals: sheet, settings. The experiment's starting resources (#60): a tag per adjusted one, all of them in a popover. %>
+<% resources = SimulationBatch.resource_list(settings["resource_limits"]) %>
+<% if resources.any? %>
+  <% start = ->(resource) { settings.dig("resources", resource.kind, resource.key) } %>
+  <% adjusted = resources.reject { |resource| start.(resource) == resource.max } %>
+  <% if adjusted.any? %>
+    <div class="sim-roster__defenses">
+      <% adjusted.each do |resource| %>
+        <span class="sim-tag sim-tag--adjusted" title="Ajustado neste experimento (ficha: <%= resource.max %>)"><%= resource.name %> <%= start.(resource) %>/<%= resource.max %></span>
+      <% end %>
+    </div>
+  <% end %>
+  <% popover = "resources_#{sheet.combatant.id}" %>
+  <button type="button" class="sim-popover-button" popovertarget="<%= popover %>">Ver recursos <span aria-hidden="true">▾</span></button>
+  <div popover id="<%= popover %>" class="sim-popover" data-controller="anchored-popover" data-action="beforetoggle->anchored-popover#place">
+    <p class="fw-semibold small mb-2"><%= sheet.name %>: recursos no início</p>
+    <table class="table table-sm small mb-0">
+      <thead><tr><th>Recurso</th><th class="text-end">Início</th><th class="text-end">Máx.</th></tr></thead>
+      <tbody>
+        <% resources.each do |resource| %>
+          <tr>
+            <td><%= resource.name %></td>
+            <%= tag.td class: [ "text-end font-monospace", ("sim-adjusted" if adjusted.include?(resource)) ] do %><%= start.(resource) %><%= " •" if adjusted.include?(resource) %><% end %>
+            <td class="text-end font-monospace"><%= resource.max %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>
