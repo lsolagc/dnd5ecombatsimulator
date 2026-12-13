@@ -12,6 +12,18 @@ module ActiveSupport
 
     # Add more helper methods to be used by all tests here...
 
+    # A monster from db/seeds/monsters/<slug>.yml, loaded on first use: seed_monster("goblin").
+    def seed_monster(slug)
+      path = SeedData::ROOT.join("monsters/#{slug}.yml")
+      name = YAML.safe_load_file(path).fetch("name")
+      Monster.find_by(name:) || SeedData.load_monster(path).then { Monster.find_by!(name:) }
+    end
+
+    # A valid monster made for the test: a Kobold, with +attributes+ over it.
+    def create_monster(**attributes)
+      Monster.create!(name: "Kobold", challenge_rating: 0.125, size: "small", creature_type: "humanoid", hit_dice: "2d6", **attributes)
+    end
+
     # The Combat::Participant the character fights as: in a Combat::Encounter, or a Combat::Simulator's (after #call).
     def participant_of(source, character)
       encounter = source.is_a?(Combat::Encounter) ? source : source.encounter

@@ -231,8 +231,7 @@ class SimulationBatchTest < ActiveSupport::TestCase
   end
 
   test "a monster's rules are copied too, and every one of its copies follows them, whatever the rules become" do
-    SeedData.load_monster(SeedData::ROOT.join("monsters/sahuagin.yml"))
-    sahuagin, aragorn = Monster.find_by!(name: "Sahuagin"), player_characters(:aragorn)
+    sahuagin, aragorn = seed_monster("sahuagin"), player_characters(:aragorn)
     record = SimulationBatch.create!(requested_count: 1, party_one_ids: [ aragorn.combatant.id ], party_two_ids: [ sahuagin.combatant.id ],
                                      combatant_settings: { sahuagin.combatant.id.to_s => SimulationBatch.blueprint_settings(sahuagin).merge("quantity" => 3) })
     sahuagin.gambits.destroy_all
@@ -561,15 +560,15 @@ class SimulationBatchTest < ActiveSupport::TestCase
   private
 
     def goblin
-      @goblin ||= Monster.find_by(name: "Goblin") || SeedData.load_monster(SeedData::ROOT.join("monsters/goblin.yml")).then { Monster.find_by!(name: "Goblin") }
+      @goblin ||= seed_monster("goblin")
     end
 
     def sahuagin
-      @sahuagin ||= Monster.find_by(name: "Sahuagin") || SeedData.load_monster(SeedData::ROOT.join("monsters/sahuagin.yml")).then { Monster.find_by!(name: "Sahuagin") }
+      @sahuagin ||= seed_monster("sahuagin")
     end
 
     def kobold
-      @kobold ||= Monster.create!(name: "Kobold", challenge_rating: 0.125, size: "small", creature_type: "humanoid", hit_dice: "2d6", combatant_attributes: { armor_class: 12, max_hit_points: 9 }).tap do |monster|
+      @kobold ||= create_monster(combatant_attributes: { armor_class: 12, max_hit_points: 9 }).tap do |monster|
         monster.monster_features.create!(name: "Adaga", slug: "dagger", effect_payload: { kind: "damage", attack: "weapon", attack_bonus: 4, roll: "1d4 + 2", damage_type: "piercing", target: "enemy" })
       end
     end
