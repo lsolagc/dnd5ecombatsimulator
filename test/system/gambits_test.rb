@@ -127,6 +127,7 @@ class GambitsTest < ApplicationSystemTestCase
   private
 
     def add_rule(target:, criterion:, action:)
+      count = all("[data-gambits-target=slot]").size
       within("#new_gambit") do
         select target, from: "Alvo"
         select criterion, from: "Critério"
@@ -134,6 +135,8 @@ class GambitsTest < ApplicationSystemTestCase
         click_on "Adicionar"
       end
       assert_text "Gambit criado."
+      # The notice is already on screen from the previous rule, so wait for the new row too.
+      assert_selector "[data-gambits-target=slot]", count: count + 1
     end
 
     # [position, label] of Thorin's stored rules, by position.
