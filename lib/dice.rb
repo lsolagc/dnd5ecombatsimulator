@@ -1,4 +1,3 @@
-# Rolagem de dados: Dice.roll(dice: "4d8", modifier: 2) e os atalhos Dice.d20 ... Dice.d100.
 module Dice
   @@dice_calls = []
 
@@ -18,8 +17,6 @@ module Dice
   def self.reset_dice_logs
     @@dice_calls = []
   end
-  # Rola dice ("4d8") + modifier (Integer) e devolve um Dice::RollResult, com o valor de cada dado em rolls.
-  # crit: regra do acerto crítico em .okf/architecture/combat-effect-pipeline.md
   def self.roll(dice:, modifier: 0, crit: false)
     dice = dice.to_s.downcase
     raise ArgumentError, "dice must be formatted like [number of dice]d[type of die] (e.g. 4d8)" unless dice.match?(/\d+d\d+/)
@@ -35,12 +32,10 @@ module Dice
     Dice::RollResult.new(natural:, total: natural + modifier, rolls:)
   end
 
-  # Regra de acerto de um ataque (5e): .okf/architecture/combat-effect-pipeline.md
   def self.hit?(natural:, total:, armor_class:)
     natural == 20 || (natural != 1 && total >= armor_class)
   end
 
-  # Rola 1d20 + modifier; o Dice::D20Roll re-rola uma vez com vantagem/desvantagem (#with_advantage/#with_disadvantage).
   def self.d20(modifier: 0)
     roll_result = roll(dice: "1d20", modifier:)
     total = roll_result.natural + modifier
@@ -48,7 +43,6 @@ module Dice
     Dice::D20Roll.new(natural: roll_result.natural, total:, modifier:)
   end
 
-  # Rola 1d12 + modifier (Integer) e devolve um Dice::RollResult.
   def self.d12(modifier: 0)
     roll_result = roll(dice: "1d12", modifier:)
     total = roll_result.natural + modifier
@@ -56,7 +50,6 @@ module Dice
     Dice::RollResult.new(natural: roll_result.natural, total:)
   end
 
-  # Rola 1d10 + modifier (Integer) e devolve um Dice::RollResult.
   def self.d10(modifier: 0)
     roll_result = roll(dice: "1d10", modifier:)
     total = roll_result.natural + modifier
@@ -64,7 +57,6 @@ module Dice
     Dice::RollResult.new(natural: roll_result.natural, total:)
   end
 
-  # Rola 1d8 + modifier (Integer) e devolve um Dice::RollResult.
   def self.d8(modifier: 0)
     roll_result = roll(dice: "1d8", modifier:)
     total = roll_result.natural + modifier
@@ -72,7 +64,6 @@ module Dice
     Dice::RollResult.new(natural: roll_result.natural, total:)
   end
 
-  # Rola 1d6 + modifier (Integer) e devolve um Dice::RollResult.
   def self.d6(modifier: 0)
     roll_result = roll(dice: "1d6", modifier:)
     total = roll_result.natural + modifier
@@ -80,7 +71,6 @@ module Dice
     Dice::RollResult.new(natural: roll_result.natural, total:)
   end
 
-  # Rola 1d4 + modifier (Integer) e devolve um Dice::RollResult.
   def self.d4(modifier: 0)
     roll_result = roll(dice: "1d4", modifier:)
     total = roll_result.natural + modifier
@@ -88,7 +78,6 @@ module Dice
     Dice::RollResult.new(natural: roll_result.natural, total:)
   end
 
-  # Rola 1d100 + modifier (Integer) e devolve um Dice::RollResult.
   def self.d100(modifier: 0)
     roll_result = roll(dice: "1d100", modifier:)
     total = roll_result.natural + modifier
