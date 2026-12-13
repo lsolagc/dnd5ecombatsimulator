@@ -130,7 +130,7 @@ class SimulationBatchesControllerTest < ActionDispatch::IntegrationTest
 
   test "new offers the characters and the monsters apart, a monster by its CR as a fraction" do
     goblin = create_goblin
-    Monster.create!(name: "Ogro", challenge_rating: 2, size: "large", creature_type: "giant")
+    Monster.create!(name: "Ogro", challenge_rating: 2, size: "large", creature_type: "giant", hit_dice: "7d10")
 
     get new_simulation_batch_url
 
@@ -175,7 +175,7 @@ class SimulationBatchesControllerTest < ActionDispatch::IntegrationTest
     count.call # warm up
     before = count.call
     3.times do |n|
-      ogre = Monster.create!(name: "Ogro #{n}", challenge_rating: 2, size: "large", creature_type: "giant")
+      ogre = Monster.create!(name: "Ogro #{n}", challenge_rating: 2, size: "large", creature_type: "giant", hit_dice: "7d10")
       ogre.monster_features.create!(name: "Clava", slug: "club", effect_payload: { kind: "damage", attack: "weapon", attack_bonus: 6, roll: "2d8 + 4", damage_type: "bludgeoning", target: "enemy" })
       rule.(ogre)
     end

@@ -525,7 +525,7 @@ class SimulationBatchTest < ActiveSupport::TestCase
     end
 
     def kobold
-      @kobold ||= Monster.create!(name: "Kobold", challenge_rating: 0.125, size: "small", creature_type: "humanoid", combatant_attributes: { armor_class: 12, max_hit_points: 9 }).tap do |monster|
+      @kobold ||= Monster.create!(name: "Kobold", challenge_rating: 0.125, size: "small", creature_type: "humanoid", hit_dice: "2d6", combatant_attributes: { armor_class: 12, max_hit_points: 9 }).tap do |monster|
         monster.monster_features.create!(name: "Adaga", slug: "dagger", effect_payload: { kind: "damage", attack: "weapon", attack_bonus: 4, roll: "1d4 + 2", damage_type: "piercing", target: "enemy" })
       end
     end

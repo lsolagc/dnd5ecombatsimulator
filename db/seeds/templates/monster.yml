@@ -3,6 +3,7 @@ name: Monstro de Exemplo
 challenge_rating: 0.5
 size: medium
 creature_type: beast
+hit_dice: 2d8
 combatant:
   armor_class: 13
   max_hit_points: 11

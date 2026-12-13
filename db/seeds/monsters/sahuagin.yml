@@ -3,6 +3,7 @@ name: Sahuagin
 challenge_rating: 0.5
 size: medium
 creature_type: humanoid
+hit_dice: 4d8
 combatant:
   armor_class: 12
   max_hit_points: 22

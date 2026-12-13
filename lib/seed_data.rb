@@ -3,7 +3,7 @@ module SeedData
   ROOT = Rails.root.join("db/seeds")
   CLASS_KEYS = %w[ name hit_die description spellcasting_modifier progression features ].freeze
   CHARACTER_KEYS = %w[ name level class fighting_style martial_archetype combatant spells maneuvers ].freeze
-  MONSTER_KEYS = %w[ name challenge_rating size creature_type combatant features gambits ].freeze
+  MONSTER_KEYS = %w[ name challenge_rating size creature_type hit_dice combatant features gambits ].freeze
 
   module_function
 
@@ -50,7 +50,7 @@ module SeedData
   def load_monster(path)
     data = read(path, MONSTER_KEYS)
     monster = Monster.find_or_create_by!(name: data.fetch("name")) do |m|
-      m.assign_attributes(data.slice("challenge_rating", "size", "creature_type"))
+      m.assign_attributes(data.slice("challenge_rating", "size", "creature_type", "hit_dice"))
       m.combatant_attributes = data["combatant"] if data["combatant"]
     end
     Array(data["features"]).each { save(monster.monster_features.find_or_initialize_by(slug: it.fetch("slug")), it) }

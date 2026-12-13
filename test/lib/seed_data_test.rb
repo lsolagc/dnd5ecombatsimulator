@@ -126,7 +126,17 @@ class SeedDataTest < ActiveSupport::TestCase
 
     assert_raises(ArgumentError) { SeedData.load_class(file.path) }
 
-    monster = Tempfile.new([ "monster", ".yml" ]).tap { |f| f.write("name: X\nchallenge_rating: 1\nhit_dice: 2d6\n"); f.close }
+    monster = Tempfile.new([ "monster", ".yml" ]).tap { |f| f.write("name: X\nchallenge_rating: 1\nhit_points: 9\n"); f.close }
     assert_raises(ArgumentError) { SeedData.load_monster(monster.path) }
+  end
+
+  test "every seeded monster's hit points are the average of its hit dice" do
+    SeedData.load_all
+
+    assert_equal Dir[SeedData::ROOT.join("monsters/*.yml")].size, Monster.count
+    Monster.find_each do |monster|
+      range = monster.hit_points_range
+      assert_equal monster.max_hit_points, (range.min + range.max) / 2, "#{monster.name} (#{monster.hit_dice})"
+    end
   end
 end
