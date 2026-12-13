@@ -9,6 +9,7 @@ class SimulationRunJob < ApplicationJob
     started_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
     result = Combat::Simulator.new(
       party_one: batch.party_one, party_two: batch.party_two, seed:, gambits: batch.gambit_settings, hit_points: batch.hit_points, resources: batch.resources,
+      max_hit_points: batch.max_hit_points, roll_hit_points: batch.roll_hit_points,
       abort_if: -> { batch.cancelled_in_database? }
     ).call
     elapsed_ms = (Process.clock_gettime(Process::CLOCK_MONOTONIC) - started_at) * 1000

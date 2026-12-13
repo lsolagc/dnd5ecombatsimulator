@@ -23,7 +23,7 @@ class SimulationBatch < ApplicationRecord
   def self.blueprint_settings(sheet)
     combatant = sheet.combatant
     settings = { "current_hit_points" => sheet.max_hit_points, "armor_class" => combatant.armor_class, "defenses" => combatant.defenses.to_h }
-    return settings.merge("quantity" => 1) if combatant.monster?
+    return settings.merge("quantity" => 1, "max_hit_points" => sheet.max_hit_points, "roll_hit_points" => false) if combatant.monster?
 
     settings.merge("attack_bonus" => combatant.attack_bonus, "damage_dice" => combatant.damage_dice, "damage_type" => combatant.damage_type,
                    "resources" => starting_resources(resource_limits(sheet)))
@@ -71,6 +71,8 @@ class SimulationBatch < ApplicationRecord
         "damage_type" => entry["damage_type"].to_s,
         "defenses" => (entry["defenses"] || {}).to_h.compact_blank,
         "quantity" => to_integer(entry["quantity"]),
+        "max_hit_points" => to_integer(entry["max_hit_points"]),
+        "roll_hit_points" => entry["roll_hit_points"].to_s == "true",
         "resources" => hash_or_empty(entry["resources"]).transform_values { |starts| hash_or_empty(starts).transform_values { |start| to_integer(start) } }
       }
     end
@@ -104,6 +106,17 @@ class SimulationBatch < ApplicationRecord
   # The experiment's starting HP, { combatant id => HP }, for Combat::Simulator's hit_points:.
   def hit_points
     (party_one_ids + party_two_ids).index_with { |id| combatant_settings.dig(id.to_s, "current_hit_points") }
+  end
+
+  # The monsters' informed maximum HP, { combatant id => HP }, for Combat::Simulator's max_hit_points:. Characters, and an
+  # experiment saved before it existed, have none: the sheet's.
+  def max_hit_points
+    (party_one_ids + party_two_ids).index_with { |id| combatant_settings.dig(id.to_s, "max_hit_points") }.compact
+  end
+
+  # The combatant ids whose copies roll their maximum HP in every simulation, for Combat::Simulator's roll_hit_points:.
+  def roll_hit_points
+    (party_one_ids + party_two_ids).select { |id| combatant_settings.dig(id.to_s, "roll_hit_points") == true }
   end
 
   # The characters' starting resources, { combatant id => { "uses" => ..., "spell_slots" => ... } }, for Combat::Simulator's
@@ -237,9 +250,11 @@ class SimulationBatch < ApplicationRecord
       end
     end
 
-    # The kind's keys and the name frozen; a character's resources checked against limits frozen from the sheet, not the form.
+    # The kind's keys (any missing from the blueprint) and the name frozen; a rolled monster's HP fields, unread, the blueprint's;
+    # a character's resources checked against limits frozen from the sheet, not the form.
     def new_settings(sheet, settings, blueprint)
-      settings = settings.slice("name", *blueprint.keys).reverse_merge("name" => sheet.name)
+      settings = settings.slice("name", *blueprint.keys).reverse_merge("name" => sheet.name, **blueprint)
+      settings.merge!(blueprint.slice("max_hit_points", "current_hit_points")) if settings["roll_hit_points"] == true
       return settings unless blueprint.key?("resources")
 
       limits = self.class.resource_limits(sheet)
@@ -268,15 +283,30 @@ class SimulationBatch < ApplicationRecord
 
     def validate_settings(sheet)
       settings = combatant_settings[sheet.combatant.id.to_s]
-      hit_points, armor_class = settings.values_at("current_hit_points", "armor_class")
+      armor_class = settings["armor_class"]
 
-      problems = []
-      problems << "HP inicial deve estar entre 1 e #{sheet.max_hit_points}" unless hit_points.is_a?(Integer) && hit_points.between?(1, sheet.max_hit_points)
+      problems = hit_point_problems(sheet, settings)
       problems << "CA deve ser um número inteiro a partir de 0" unless armor_class.is_a?(Integer) && armor_class >= 0
       problems.concat(sheet.combatant.monster? ? quantity_problems(quantity_of(sheet)) : weapon_problems(settings))
       problems << "defesas inválidas" unless valid_defenses?(settings["defenses"] || {})
       problems.concat(resource_problems(settings))
       problems.each { |problem| errors.add(:base, "#{sheet.name}: #{problem}") }
+    end
+
+    # A rolled monster's are not read. An informed maximum within the hit dice's range (else the starting HP goes up to the sheet's).
+    def hit_point_problems(sheet, settings)
+      return [] if settings["roll_hit_points"] == true
+
+      problems = []
+      max = settings.fetch("max_hit_points", sheet.max_hit_points)
+      if sheet.combatant.monster? && !(max.is_a?(Integer) && sheet.hit_points_range.cover?(max))
+        range = sheet.hit_points_range
+        problems << "HP máximo deve estar entre #{range.min} e #{range.max}"
+        max = sheet.max_hit_points
+      end
+      hit_points = settings["current_hit_points"]
+      problems << "HP inicial deve estar entre 1 e #{max}" unless hit_points.is_a?(Integer) && hit_points.between?(1, max)
+      problems
     end
 
     def quantity_problems(quantity)

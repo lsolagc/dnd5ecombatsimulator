@@ -79,12 +79,14 @@ files, queries and time as the single class it replaced (see
 result = Combat::Simulator.new(
   party_one:, party_two:, seed: 1234, max_rounds: 20,
   hit_points: { 7 => 9 }, resources: { 7 => { "uses" => { "17" => 0 }, "spell_slots" => { "1" => 2 } } },
+  max_hit_points: { 8 => 10 }, roll_hit_points: [ 9 ],
   gambits: nil, abort_if: nil # all optional
 ).call
 # => {
 #   winning_party: :party_one | :party_two | nil,
 #   total_rounds: 6,
 #   initiative: [ { actor_id: 7, natural: 14, total: 16 }, ... ], # in the order they act
+#   rolled_hit_points: [ { actor_id: "9-1", max_hit_points: 5 }, ... ], # only when roll_hit_points rolled any
 #   round_log: [ { round: 1, turns: [ {...} ] }, ... ],
 #   draw: false,
 #   outcome: :victory | :draw | :max_rounds_reached
@@ -102,7 +104,15 @@ result = Combat::Simulator.new(
   can share an id).
 - `hit_points`: optional starting HP, `{ combatant id => HP }` (a
   [batch](/architecture/simulation-batches.md)'s `current_hit_points`
-  settings), for every copy of it; a combatant left out starts at its `max_hit_points`.
+  settings), for every copy of it; a combatant left out starts at its maximum.
+- `max_hit_points`: optional maximum HP, `{ combatant id => HP }` (a batch's monster
+  `max_hit_points`, #58), for every copy; a combatant left out has its sheet's. It is the
+  participant's maximum (see Participant), so it caps healing and the HP gambits read it.
+- `roll_hit_points`: optional combatant ids (a batch's monsters with "Rolar", #58) whose every
+  copy rolls its maximum (`Monster#roll_max_hit_points`, hit dice plus the CON modifier per die)
+  and starts full, whatever `hit_points` says. The rolls draw from a third stream (see Two
+  streams), by combatant id then copy number, and the result lists them in `rolled_hit_points`.
+  Without it the result and every fight are the same as before, seed for seed.
 - `resources`: optional starting resources, `{ combatant id => { "uses" => { feature id => n },
   "spell_slots" => { level => n } } }` (a batch's `resources` settings, #60); a resource left out
   starts at the sheet's maximum (`FeatureBook#initial_uses`, `PlayerCharacter#spell_slots`). Without
@@ -141,7 +151,9 @@ The **dice** roll on the global `Random` (`Random.srand(seed)`, restored after `
 seed of its own: until 2026-12-08 both took the fight's seed, so they ran the same sequence of numbers and
 the first initiative die gave away the first pick about 80% of the time. The choices now take the SHA-256 of
 the seed and the stream's name. The same seed still replays the same fight, and drawing one more target does
-not shift the dice. A third stream, if one is ever needed, takes its seed the same way, never `seed + constant`.
+not shift the dice. The third stream, the rolled maximum HP (`roll_hit_points:`, #58), takes its seed the
+same way (`"#{seed}:hit_points"`), so rolling HP moves neither the dice nor the choices; any further stream
+does too, never `seed + constant`.
 Measured: [rng-streams-impact.md](/architecture/rng-streams-impact.md) (user decision, 2026-12-08).[^combat-simulator-rb]
 
 # Turn resolution
@@ -361,6 +373,7 @@ owns what changes during the fight, and nothing writes the sheet:
 
 | State | API |
 |---|---|
+| maximum HP | `max_hit_points`: its own (`max_hit_points:`, the sheet's when not given, or rolled), fixed for the fight; `wounded?`, healing, the HP gambits and the HP-fraction passives read it, never the sheet's (#58) |
 | current HP | `current_hit_points`, `dead?`, `take_damage(amount:, damage_type:)` (after `defenses.apply`, floored at 0), `heal(amount)` (capped at the maximum) |
 | spell slots left | `available_spell_slots` (from `PlayerCharacter#spell_slots`, a level in `resources:` replacing it), `cast_spell(spell, targets:, disadvantage_on_save:)` (spends a slot of the spell's level, none for a cantrip) |
 | uses left | `uses_left(class_feature_id)` (nil: unlimited), `spend_use!(class_feature_id)` (floored at 0), from `FeatureBook#initial_uses`, a feature in `resources:` replacing it |
@@ -374,14 +387,14 @@ one participant per time, each with its own state; the simulator numbers them
 (`copy:`, 1 up), and the number goes in what the log identifies it by: `name`
 "Goblin 2" and `id` `"7-2"` (`"#{combatant_id}-#{copy}"`, a String). A sheet that
 fights once keeps its name and the Integer id. `combatant_id` is the plain
-Combatant id, the same for every copy: the key of `hit_points:`, `resources:` and `gambits:`
+Combatant id, the same for every copy: the key of `hit_points:`, `max_hit_points:`, `roll_hit_points:`, `resources:` and `gambits:`
 (`GambitPolicy#rules_for`).
 
 Everything else it reads from the sheet through one explicit `delegate` list,
 the contract `PlayerCharacter` and [Monster](/models/monster.md) meet (a Monster
 only what its attacks need: no `weapon_attack_bonus`, `weapon_damage_modifier`
 or spell numbers): `level`,
-`max_hit_points`, `initiative`, `armor_class`, `damage_dice`, `damage_type`,
+`initiative`, `armor_class`, `damage_dice`, `damage_type`,
 `attacks_per_action`, `weapon_attack_bonus`, `weapon_damage_modifier`,
 `critical_hit_threshold`, `proficiency_bonus`, `spellcasting_feature`,
 `spell_save_dc`, `spell_attack_bonus`, `spells`, `gambits`,

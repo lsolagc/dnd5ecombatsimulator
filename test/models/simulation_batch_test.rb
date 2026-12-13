@@ -375,7 +375,8 @@ class SimulationBatchTest < ActiveSupport::TestCase
   test "a monster fights in a batch, in as many copies as its quantity, with its settings and never changed" do
     record = monster_batch(quantity: "4", current_hit_points: "5", armor_class: "12", defenses: { "fire" => "R", "cold" => "" })
 
-    assert_equal({ "name" => "Goblin", "current_hit_points" => 5, "armor_class" => 12, "defenses" => { "fire" => "R" }, "quantity" => 4 },
+    assert_equal({ "name" => "Goblin", "current_hit_points" => 5, "armor_class" => 12, "defenses" => { "fire" => "R" }, "quantity" => 4,
+                   "max_hit_points" => 7, "roll_hit_points" => false },
                  record.combatant_settings[goblin.combatant.id.to_s])
     assert_equal [ [ "Goblin" ] * 4, [ "Aragorn" ] ], [ record.party_two, record.party_one ].map { it.map(&:name) }
     assert_equal({ goblin.combatant.id => 5, player_characters(:aragorn).combatant.id => 8 }, record.hit_points)
@@ -395,13 +396,16 @@ class SimulationBatchTest < ActiveSupport::TestCase
     record = batch(party_two_ids: [ goblin.combatant.id ])
     record.save!
 
-    assert_equal({ "name" => "Goblin", "current_hit_points" => 7, "armor_class" => 15, "defenses" => {}, "quantity" => 1 }, record.combatant_settings[goblin.combatant.id.to_s])
+    assert_equal({ "name" => "Goblin", "current_hit_points" => 7, "armor_class" => 15, "defenses" => {}, "quantity" => 1, "max_hit_points" => 7, "roll_hit_points" => false },
+                 record.combatant_settings[goblin.combatant.id.to_s])
     assert_equal [ "Goblin" ], record.party_two.map(&:name)
 
-    record.update_columns(combatant_settings: record.combatant_settings.transform_values { it.except("quantity") })
+    record.update_columns(combatant_settings: record.combatant_settings.transform_values { it.except("quantity", "max_hit_points", "roll_hit_points") })
     old = SimulationBatch.find(record.id)
     assert_equal 1, old.party_two.size
-    assert old.rerun.valid?
+    assert old.valid?
+    assert_equal [ {}, [] ], [ old.max_hit_points, old.roll_hit_points ], "an experiment from before them keeps the stat block's maximum, unrolled"
+    assert old.rerun.tap(&:save!).combatant_settings[goblin.combatant.id.to_s].values_at("max_hit_points", "roll_hit_points") == [ 7, false ]
   end
 
   test "a later save never changes the settings the experiment ran with" do
@@ -452,6 +456,46 @@ class SimulationBatchTest < ActiveSupport::TestCase
     assert_equal 4, copy.party_two.size
   end
 
+  test "a monster's maximum HP is informed between its hit dice's minimum and maximum, and its starting HP goes up to it" do
+    id = goblin.combatant.id
+    record = monster_batch(max_hit_points: "12", current_hit_points: "12")
+    assert_equal [ 12, 12 ], record.combatant_settings[id.to_s].values_at("max_hit_points", "current_hit_points")
+    assert_equal({ id => 12 }, record.max_hit_points)
+    assert_equal 2, monster_batch(max_hit_points: "2", current_hit_points: "2").settings_for(goblin)["max_hit_points"]
+
+    { "1" => 1, "13" => 13, "" => "", "abc" => "abc" }.each do |typed, kept|
+      record = monster_batch(max_hit_points: typed)
+      assert_equal [ "Goblin: HP máximo deve estar entre 2 e 12" ], record.errors[:base], typed.inspect
+      assert_equal kept, record.settings_for(goblin)["max_hit_points"]
+    end
+    assert_equal [ "Goblin: HP inicial deve estar entre 1 e 5" ], monster_batch(max_hit_points: "5", current_hit_points: "7").errors[:base]
+  end
+
+  test "a rolled monster reads neither HP field: every copy rolls its own maximum in every simulation, and the log has them" do
+    id = goblin.combatant.id
+    record = monster_batch(quantity: "2", seed: 1, roll_hit_points: "true", max_hit_points: nil, current_hit_points: nil)
+
+    assert record.persisted?, record.errors.full_messages.inspect
+    assert_equal [ 7, 7, true ], record.combatant_settings[id.to_s].values_at("max_hit_points", "current_hit_points", "roll_hit_points"), "the stat block's, unread"
+    assert_equal [ id ], record.roll_hit_points
+    assert_equal [ false, false ], [ "false", "abc" ].map { monster_batch(roll_hit_points: it).settings_for(goblin)["roll_hit_points"] }
+
+    SimulationRunJob.perform_now(record)
+    log = JSON.parse(record.reload.logs_json)
+    assert_equal true, log.dig("header", "parties", "party_two").sole.dig("settings", "roll_hit_points")
+    rolls = log["simulations"].sole["rolled_hit_points"]
+    assert_equal [ "#{id}-1", "#{id}-2" ], rolls.pluck("actor_id")
+    rolls.each { assert_includes 2..12, it["max_hit_points"] }
+    assert_equal %w[ outcome winning_party total_rounds draw initiative rolled_hit_points round_log ], log["simulations"].sole.keys.drop(3)
+
+    aragorn = player_characters(:aragorn)
+    characters = SimulationBatch.create!(requested_count: 1, combatants: {
+      aragorn.combatant.id => form_entry("party_one", roll_hit_points: "true"), player_characters(:merlin).combatant.id => form_entry("party_two")
+    })
+    assert_empty characters.roll_hit_points, "a character never rolls"
+    assert_not characters.combatant_settings[aragorn.combatant.id.to_s].key?("roll_hit_points")
+  end
+
   test "loading the monsters queries the same whatever their number and copies, features included" do
     queries = lambda do |monsters, quantity|
       record = monster_batch(quantity: quantity.to_s, monsters:)
@@ -464,7 +508,7 @@ class SimulationBatchTest < ActiveSupport::TestCase
   # .okf/architecture/combat-simulator.md (Only the seed decides)
   test "only the seed decides an experiment with copies: the sides, the cards' order and the run change nothing" do
     aragorn, thorin = player_characters(:aragorn), player_characters(:thorin)
-    cards = { aragorn => {}, goblin => { quantity: "3", current_hit_points: "6" }, thorin => {}, sahuagin => { quantity: "2" } }
+    cards = { aragorn => {}, goblin => { quantity: "3", max_hit_points: "7", current_hit_points: "6" }, thorin => {}, sahuagin => { quantity: "2", max_hit_points: "22" } }
     story = lambda do |order, swapped, seed|
       sides = { aragorn => 0, sahuagin => 0, thorin => 1, goblin => 1 }
       record = SimulationBatch.create!(seed:, combatants: order.to_h do |sheet|
@@ -505,7 +549,7 @@ class SimulationBatchTest < ActiveSupport::TestCase
   end
 
   test "the log has a multiattack as one turn with each attack's own weapon" do
-    record = monster_batch(monsters: [ sahuagin ], current_hit_points: "22", seed: 1)
+    record = monster_batch(monsters: [ sahuagin ], max_hit_points: "22", current_hit_points: "22", seed: 1)
     SimulationRunJob.perform_now(record)
     turn = JSON.parse(record.reload.logs_json).dig("simulations", 0, "round_log").flat_map { |round| round["turns"] }.find { |entry| entry["actor_name"] == "Sahuagin" }
 
@@ -532,7 +576,7 @@ class SimulationBatchTest < ActiveSupport::TestCase
 
     # Aragorn against the monsters, each with the form's entry of a monster's card.
     def monster_batch(monsters: [ goblin ], seed: nil, **overrides)
-      entry = { side: "party_two", quantity: "1", current_hit_points: "7", armor_class: "15", defenses: {} }.merge(overrides)
+      entry = { side: "party_two", quantity: "1", max_hit_points: "7", current_hit_points: "7", armor_class: "15", defenses: {} }.merge(overrides)
       SimulationBatch.create(requested_count: 1, seed:, combatants: {
         player_characters(:aragorn).combatant.id => form_entry("party_one"), **monsters.to_h { [ it.combatant.id, entry ] }
       })

@@ -37,6 +37,11 @@ export default class extends Controller {
   reset(event) {
     const card = event.currentTarget.closest(".sim-card")
     card.querySelectorAll("[data-blueprint]").forEach((input) => { input.value = input.dataset.blueprint })
+    const max = card.querySelector("[name$='[max_hit_points]']")
+    if (max) {
+      card.querySelector("[name$='[current_hit_points]']").max = max.value
+      card.querySelector("[data-max-suffix]").textContent = `/${max.value}`
+    }
     this.refresh(card)
   }
 
@@ -51,6 +56,23 @@ export default class extends Controller {
     const value = (parseInt(input.value, 10) || 0) + Number(button.dataset.step)
     input.value = Math.max(0, Math.min(Number(input.max), value))
     this.refresh(button.closest(".sim-card"))
+  }
+
+  // A monster's starting HP follows its maximum while it is full; the maximum caps it.
+  followMax(event) {
+    const card = event.currentTarget.closest(".sim-card")
+    const current = card.querySelector("[name$='[current_hit_points]']")
+    const suffix = card.querySelector("[data-max-suffix]")
+    if (current.value === suffix.textContent.slice(1)) current.value = event.currentTarget.value
+    current.max = event.currentTarget.value
+    suffix.textContent = `/${event.currentTarget.value}`
+  }
+
+  // "Rolar": every copy rolls its maximum HP in every simulation, so neither HP field is read.
+  toggleRoll(event) {
+    const card = event.currentTarget.closest(".sim-card")
+    card.querySelector("[data-roll-input]").value = String(event.currentTarget.checked)
+    this.refresh(card)
   }
 
   cycleDefense(event) {
@@ -86,6 +108,13 @@ export default class extends Controller {
     badge.textContent = edits === 1 ? "1 ajuste" : `${edits} ajustes`
     badge.hidden = edits === 0
     card.querySelector("[data-reset-button]").hidden = edits === 0
+
+    const roll = card.querySelector("[data-roll-input]")
+    if (roll) {
+      const rolled = roll.value === "true"
+      card.querySelector(".btn-check").checked = rolled
+      card.querySelectorAll("[data-hit-points-input]").forEach((input) => { input.disabled = rolled })
+    }
 
     const active = []
     card.querySelectorAll(".sim-chip").forEach((chip) => {
