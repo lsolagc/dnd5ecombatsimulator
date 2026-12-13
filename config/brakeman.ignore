@@ -1,0 +1,47 @@
+{
+  "ignored_warnings": [
+    {
+      "warning_type": "Remote Code Execution",
+      "warning_code": 25,
+      "fingerprint": "5003fd1a5e882ee3fd9784de6da9ec3e3fd31cfee9babe77183eeed9b7fbc949",
+      "check_name": "Deserialize",
+      "message": "Use of `Marshal.load` may be dangerous",
+      "file": "lib/combat_regression.rb",
+      "line": 175,
+      "link": "https://brakemanscanner.org/docs/warning_types/unsafe_deserialization",
+      "code": "Marshal.load(Marshal.dump(REFERENCE_DATA))",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "CombatRegression",
+        "method": "reference_ms"
+      },
+      "user_input": null,
+      "confidence": "Weak",
+      "cwe_id": [
+        502
+      ],
+      "note": "False positive: Marshal round-trip deep-copies a frozen in-repo constant; no external input."
+    },
+    {
+      "warning_type": "Unmaintained Dependency",
+      "warning_code": 120,
+      "fingerprint": "d84924377155b41e094acae7404ec2e521629d86f97b0ff628e3d1b263f8101c",
+      "check_name": "EOLRails",
+      "message": "Support for Rails 8.0.2 ended on 2026-11-07",
+      "file": "Gemfile.lock",
+      "line": 236,
+      "link": "https://brakemanscanner.org/docs/warning_types/unmaintained_dependency/",
+      "code": null,
+      "render_path": null,
+      "location": null,
+      "user_input": null,
+      "confidence": "High",
+      "cwe_id": [
+        1104
+      ],
+      "note": "Rails 8.0 left security support on 2026-11-07. Upgrade tracked in #64; drop this entry then."
+    }
+  ],
+  "brakeman_version": "8.1.1"
+}
