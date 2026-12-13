@@ -51,7 +51,7 @@ value on an existing one, so removing a key from a seed takes a data
 migration.[^seed-data]
 
 Monsters (`db/seeds/monsters/*.yml`, format in `db/seeds/templates/monster.yml`,
-`SeedData::MONSTER_KEYS`: `name`, `challenge_rating`, `size`, `creature_type`,
+`SeedData::MONSTER_KEYS`: `name`, `challenge_rating`, `size`, `creature_type`, `hit_dice`,
 `combatant`, `features`, `gambits`) load last, through `SeedData.load_monster`, with the
 characters' rule: a monster is created once by `name` (with its `combatant`
 attributes) and never updated; its `features` (`name`, `slug`,

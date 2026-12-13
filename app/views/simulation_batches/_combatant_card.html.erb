@@ -3,6 +3,8 @@
 <% prefix = "simulation_batch[combatants][#{sheet.combatant.id}]" %>
 <% monster = sheet.combatant.monster? %>
 <% dom = "combatant_#{sheet.combatant.id}" %>
+<% max_hit_points = monster ? settings.fetch("max_hit_points", sheet.max_hit_points) : sheet.max_hit_points %>
+<% rolled = settings["roll_hit_points"] == true %>
 <% field = ->(key) { { class: [ "sim-field", ("is-edited" if settings[key].to_s != blueprint[key].to_s) ], data: { field: key } } } %>
 <article class="sim-card" data-simulation-form-target="card" data-combatant-id="<%= sheet.combatant.id %>" aria-label="<%= sheet.name %>">
   <%= hidden_field_tag "#{prefix}[side]", side, id: nil, data: { side_input: true } %>
@@ -27,13 +29,28 @@
         <%= number_field_tag "#{prefix}[quantity]", settings.fetch("quantity", 1), id: "#{dom}_quantity", min: 1, max: SimulationBatch::MAX_QUANTITY, required: true,
               class: "form-control form-control-sm font-monospace", data: { quantity_input: true, action: "input->simulation-form#sync" } %>
       </div>
+      <% range = sheet.hit_points_range %>
+      <%= tag.div(**field.("max_hit_points")) do %>
+        <label for="<%= dom %>_max_hp">HP máx.</label>
+        <div class="input-group input-group-sm">
+          <%= number_field_tag "#{prefix}[max_hit_points]", max_hit_points, id: "#{dom}_max_hp", min: range.min, max: range.max, required: true, disabled: rolled,
+                class: "form-control font-monospace", data: { blueprint: blueprint["max_hit_points"], hit_points_input: true, action: "input->simulation-form#followMax" } %>
+          <%= tag.input type: "checkbox", id: "#{dom}_roll", class: "btn-check", autocomplete: "off", checked: rolled, data: { action: "simulation-form#toggleRoll" } %>
+          <label class="btn sim-roll-button" for="<%= dom %>_roll" title="Rolar <%= sheet.hit_dice %> a cada simulação, para cada cópia">Rolar</label>
+        </div>
+        <div class="form-text mt-1 font-monospace"><%= sheet.hit_dice %> · <%= range.min %>–<%= range.max %></div>
+      <% end %>
+      <%# "Rolar" counts as an edit and goes back off with "Restaurar ficha", through its hidden state. %>
+      <%= tag.span(**field.("roll_hit_points"), hidden: true) do %>
+        <%= hidden_field_tag "#{prefix}[roll_hit_points]", rolled, id: nil, data: { blueprint: "false", roll_input: true } %>
+      <% end %>
     <% end %>
     <%= tag.div(**field.("current_hit_points")) do %>
       <label for="<%= dom %>_hp">HP inicial</label>
       <div class="input-group input-group-sm">
-        <%= number_field_tag "#{prefix}[current_hit_points]", settings["current_hit_points"], id: "#{dom}_hp", min: 1, max: sheet.max_hit_points, required: true,
-              class: "form-control font-monospace", data: { blueprint: blueprint["current_hit_points"] } %>
-        <span class="input-group-text font-monospace">/<%= sheet.max_hit_points %></span>
+        <%= number_field_tag "#{prefix}[current_hit_points]", settings["current_hit_points"], id: "#{dom}_hp", min: 1, max: max_hit_points, required: true, disabled: rolled,
+              class: "form-control font-monospace", data: { blueprint: blueprint["current_hit_points"], hit_points_input: true } %>
+        <span class="input-group-text font-monospace" data-max-suffix>/<%= max_hit_points %></span>
       </div>
     <% end %>
     <%= tag.div(**field.("armor_class")) do %>

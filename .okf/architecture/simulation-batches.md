@@ -49,13 +49,13 @@ the Monster epic's G3) and aggregates the results.[^batch-model]
   by sheet id) were deleted by a migration (runs cascade).
 - **Sheets are blueprints.** `combatant_settings` (jsonb, keyed by
   combatant id) holds each combatant's experiment parameters: starting
-  `current_hit_points` (1..the sheet's max HP; the max itself is never
-  edited), `armor_class`, `attack_bonus`, `damage_dice` (`NdM`),
+  `current_hit_points` (1..the maximum: a character's sheet's, never edited; a monster's
+  `max_hit_points`), `armor_class`, `attack_bonus`, `damage_dice` (`NdM`),
   `damage_type` and `defenses` (`{ damage_type => "R" | "I" | "V" }`, one
   flag per type, a `Combatant::Defenses#to_h`; applied through
   `Combatant#defenses=`). A monster's entry has only `current_hit_points`,
-  `armor_class`, `defenses` and `quantity` (see Copies): its weapons are the
-  stat block's. A character's entry also has its starting resources (#60), `resources`
+  `armor_class`, `defenses`, `quantity` (see Copies), `max_hit_points` and `roll_hit_points`
+  (#58; see Monster HP): its weapons are the stat block's. A character's entry also has its starting resources (#60), `resources`
   (`{ "uses" => { feature id => n }, "spell_slots" => { level => n } }`, 0..the maximum, the
   maximum by default; a feature or level the sheet does not have is dropped), checked against
   `resource_limits` (`{ "uses" => { feature id => { "name", "max" } }, "spell_slots" => { level => max } }`),
@@ -64,7 +64,7 @@ the Monster epic's G3) and aggregates the results.[^batch-model]
   `SimulationBatch#resources` passes them to the simulator's `resources:`. A batch saved before
   has neither key: its characters start full and nothing is validated. `before_validation` keeps exactly one entry per
   selected combatant (an unselected one's is dropped), when the batch is created keeps only the keys of its
-  kind (a `quantity` sent for a character is dropped), and snapshots the missing
+  kind (a `quantity` or `roll_hit_points` sent for a character is dropped), and fills the missing
   ones from the sheet (`SimulationBatch.blueprint_settings`), so every batch
   records exactly what it ran with. `party_one`/`party_two` load fresh sheets, apply the
   settings **in memory only** (`combatant.assign_attributes`) and mark
@@ -93,8 +93,19 @@ the Monster epic's G3) and aggregates the results.[^batch-model]
   one sheet that many times (the experiment page tallies them back into "Goblin
   ×4"), and the simulator numbers them, "Goblin 1" (`"7-1"`), "Goblin 2"… (see
   [Participant](/architecture/combat-simulator.md#participant)). Every copy has
-  the entry's HP, AC and defenses. No rolled HP, no variants of one monster
-  ([issue #54](https://github.com/lsolagc/dnd5ecombatsimulator/issues/54)).
+  the entry's HP, AC and defenses, or each rolls its own maximum HP (see Monster HP). No variants
+  of one monster: a leader is another sheet
+  ([issue #54](https://github.com/lsolagc/dnd5ecombatsimulator/issues/54), closed).
+- **Monster HP** (#58). `max_hit_points` is the copies' maximum, the stat block's (the average of
+  its [hit dice](/models/monster.md)) by default, within `Monster#hit_points_range` ("Goblin: HP
+  máximo deve estar entre 2 e 12"); the starting HP goes up to it. `roll_hit_points` (`true` only for
+  the form's `"true"`, `false` by default) makes every copy roll its maximum in every simulation and
+  start full: neither HP field is read (the form sends neither, disabled) and the entry keeps the
+  stat block's. `SimulationBatch#max_hit_points` and `#roll_hit_points` pass them to the simulator's
+  `max_hit_points:` and `roll_hit_points:` ([Contract](/architecture/combat-simulator.md#contract)).
+  A batch saved before has neither key: the stat block's maximum, unrolled, and a rerun fills them.
+  Each simulation's log lists the rolled maximums (`rolled_hit_points`, `actor_id` and
+  `max_hit_points`, after `initiative`).
 - **`gambit_settings`** (jsonb, keyed by combatant id): a copy of each
   combatant's [gambits](/models/gambit.md) taken when the batch is created, a monster's for all its copies
   (missing keys only, never rewritten); every run is simulated from it and the
@@ -171,7 +182,11 @@ sends the page's CSRF token as a header. A slow `poll` (10 s,
 picker (characters and monsters in their own `optgroup`s, a monster as "Goblin —
 CR 1/4") that clones a server-rendered `<template>` combatant card (one per
 sheet; a combatant picked on one side is disabled in both pickers). A monster's card
-has the quantity, the starting HP, the AC, the defenses and its weapons read-only;
+has the quantity, the maximum HP (#58: its hit dice and range under it in mono, "2d6 · 2–12", and a
+"Rolar" toggle button glued to it), the starting HP, the AC, the defenses and its weapons read-only.
+The starting HP follows the maximum while it is full (`followMax`); "Rolar" (`toggleRoll`, a hidden
+`roll_hit_points` input with a blueprint, so it counts in "N ajustes" and "Restaurar ficha" turns it
+off) disables and fades both HP fields and shows "Rolar •" in the edited color;
 the side counters and the run bar's summary add up the copies as the quantity is
 typed (blank or invalid: one). The quantity is no edit of the sheet: it is not in
 "N ajustes" and "Restaurar ficha" leaves it. Each
@@ -198,7 +213,8 @@ the cards with the submitted values.
 their gambits from the batch's own copy (`gambit_settings`): "Gambits · N de M
 ligadas" opening the rules in order (switched-off ones dimmed and marked
 "(desligado)"), collapsed by default on sides with 4+ entries, or
-"Gambits · Aleatório" when none is on. A character's adjusted resources are tags in the
+"Gambits · Aleatório" when none is on. A monster's stats line shows its informed maximum
+("HP 6/10 · CA 15"), or, rolled, "HP 2d6 por cópia (2–12) · CA 15". A character's adjusted resources are tags in the
 edited color ("Superiority Dice 0/4"), and a "Ver recursos ▾" button opens a native
 `popover` with all of them (Recurso / Início / Máx.), placed under the button by the
 `anchored-popover` Stimulus controller (the browser's default is the viewport's center,

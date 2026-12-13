@@ -2,7 +2,7 @@ require "test_helper"
 
 class MonsterTest < ActiveSupport::TestCase
   def build(**attrs)
-    Monster.new(name: "Kobold", challenge_rating: 0.125, size: "small", creature_type: "humanoid", **attrs)
+    Monster.new(name: "Kobold", challenge_rating: 0.125, size: "small", creature_type: "humanoid", hit_dice: "2d6", **attrs)
   end
 
   test "creates its Combatant, a monster one, outside the player characters" do
@@ -54,5 +54,30 @@ class MonsterTest < ActiveSupport::TestCase
     %w[ zz-last aa-first ].each { monster.monster_features.create!(name: it, slug: it, effect_payload: payload) }
 
     assert_equal %w[ zz-last aa-first ], monster.reload.monster_features.map(&:slug)
+  end
+
+  test "hit dice are required, as NdF" do
+    [ nil, "", "2d", "d6", "0d6", "2d6 + 2" ].each do |dice|
+      assert_not build(hit_dice: dice).valid?, "hit dice #{dice.inspect}"
+    end
+    assert build(hit_dice: "33d20").valid?
+  end
+
+  test "its hit points range over its hit dice plus its CON modifier per die, never below 1" do
+    assert_equal 2..12, build(hit_dice: "2d6", combatant_attributes: { constitution: 10 }).hit_points_range
+    assert_equal 8..36, build(hit_dice: "4d8", combatant_attributes: { constitution: 12 }).hit_points_range
+    assert_equal 1..6, build(hit_dice: "2d4", combatant_attributes: { constitution: 8 }).hit_points_range
+  end
+
+  test "rolls its maximum hit points on the given random generator" do
+    monster = build(hit_dice: "4d8", combatant_attributes: { constitution: 12 })
+    rolls = []
+    lowest = Object.new.tap { |rng| rng.define_singleton_method(:rand) { |range| rolls << range; range.min } }
+    highest = Object.new.tap { |rng| rng.define_singleton_method(:rand) { |range| range.max } }
+
+    assert_equal 8, monster.roll_max_hit_points(lowest)
+    assert_equal [ 1..8 ] * 4, rolls, "one roll per die"
+    assert_equal 36, monster.roll_max_hit_points(highest)
+    assert_equal 1, build(hit_dice: "2d4", combatant_attributes: { constitution: 8 }).roll_max_hit_points(lowest)
   end
 end

@@ -15,7 +15,7 @@ class SimulationBatch::LogExport
     .merge("action" => ACTION_LOG_ORDER, "results" => RESULT_LOG_ORDER, "gambit" => %w[ position rule ].index_with(nil)).freeze
   SIMULATION_LOG_ORDER = {
     "outcome" => nil, "winning_party" => nil, "total_rounds" => nil, "draw" => nil,
-    "initiative" => %w[ actor_id natural total ].index_with(nil), "round_log" => { "round" => nil, "turns" => TURN_LOG_ORDER }
+    "initiative" => %w[ actor_id natural total ].index_with(nil), "rolled_hit_points" => %w[ actor_id max_hit_points ].index_with(nil), "round_log" => { "round" => nil, "turns" => TURN_LOG_ORDER }
   }.freeze
 
   def initialize(batch)

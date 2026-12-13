@@ -47,12 +47,22 @@ module SimulationBatchesHelper
     end.join(" + ")
   end
 
-  # "HP 12/12 · CA 16 · +5 · 1d8 cortante"; a monster's, whose settings have no weapon, "HP 7/7 · CA 15"
-  def combat_line(settings, max_hit_points)
-    line = [ "HP #{settings["current_hit_points"]}/#{max_hit_points}", "CA #{settings["armor_class"]}" ]
+  # "HP 12/12 · CA 16 · +5 · 1d8 cortante"; a monster's, whose settings have no weapon, "HP 7/10 · CA 15" (its informed maximum),
+  # or rolled, "HP 2d6 por cópia (2–12) · CA 15"
+  def combat_line(settings, sheet)
+    line = [ hit_points_line(settings, sheet), "CA #{settings["armor_class"]}" ]
     if settings.key?("damage_dice")
       line << format("%+d", settings["attack_bonus"].to_i) << "#{settings["damage_dice"]} #{damage_type_labels[settings["damage_type"]].to_s.downcase}"
     end
     line.join(" · ")
   end
+
+  private
+
+    def hit_points_line(settings, sheet)
+      return "HP #{settings["current_hit_points"]}/#{settings.fetch("max_hit_points", sheet.max_hit_points)}" unless settings["roll_hit_points"] == true
+
+      range = sheet.hit_points_range
+      "HP #{sheet.hit_dice} por cópia (#{range.min}–#{range.max})"
+    end
 end

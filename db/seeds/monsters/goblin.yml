@@ -3,6 +3,7 @@ name: Goblin
 challenge_rating: 0.25
 size: small
 creature_type: humanoid
+hit_dice: 2d6
 combatant:
   armor_class: 15
   max_hit_points: 7

@@ -130,7 +130,7 @@ class SimulationBatchesControllerTest < ActionDispatch::IntegrationTest
 
   test "new offers the characters and the monsters apart, a monster by its CR as a fraction" do
     goblin = create_goblin
-    Monster.create!(name: "Ogro", challenge_rating: 2, size: "large", creature_type: "giant")
+    Monster.create!(name: "Ogro", challenge_rating: 2, size: "large", creature_type: "giant", hit_dice: "7d10")
 
     get new_simulation_batch_url
 
@@ -175,7 +175,7 @@ class SimulationBatchesControllerTest < ActionDispatch::IntegrationTest
     count.call # warm up
     before = count.call
     3.times do |n|
-      ogre = Monster.create!(name: "Ogro #{n}", challenge_rating: 2, size: "large", creature_type: "giant")
+      ogre = Monster.create!(name: "Ogro #{n}", challenge_rating: 2, size: "large", creature_type: "giant", hit_dice: "7d10")
       ogre.monster_features.create!(name: "Clava", slug: "club", effect_payload: { kind: "damage", attack: "weapon", attack_bonus: 6, roll: "2d8 + 4", damage_type: "bludgeoning", target: "enemy" })
       rule.(ogre)
     end
@@ -245,7 +245,7 @@ class SimulationBatchesControllerTest < ActionDispatch::IntegrationTest
     goblin = create_goblin
     post simulation_batches_url, params: { simulation_batch: { requested_count: 5, combatants: {
       player_characters(:aragorn).combatant.id => combatant_params("party_one"),
-      goblin.combatant.id => { side: "party_two", quantity: 4, current_hit_points: 6, armor_class: 15, defenses: { fire: "R" } }
+      goblin.combatant.id => { side: "party_two", quantity: 4, max_hit_points: 7, current_hit_points: 6, armor_class: 15, defenses: { fire: "R" } }
     } } }
     batch = SimulationBatch.last
 
@@ -268,6 +268,36 @@ class SimulationBatchesControllerTest < ActionDispatch::IntegrationTest
     get simulation_batch_url(batch)
     assert_select ".sim-side--party_two .sim-roster__head strong", text: "Goblin"
     assert_select ".sim-side--party_two .sim-side__count", text: "1 combatente"
+  end
+
+  test "a monster's maximum HP: a refused one comes back as typed, and the page shows the informed or the rolled one" do
+    goblin, aragorn = create_goblin, player_characters(:aragorn).combatant.id
+    goblin_params = ->(**overrides) { { side: "party_two", quantity: 2, max_hit_points: 10, current_hit_points: 10, armor_class: 15, defenses: {} }.merge(overrides) }
+
+    post simulation_batches_url, params: { simulation_batch: { requested_count: 1, combatants: { aragorn => combatant_params("party_one"), goblin.combatant.id => goblin_params.(max_hit_points: 13) } } }
+    assert_response :unprocessable_entity
+    assert_select ".alert", text: /Goblin: HP máximo deve estar entre 2 e 12/
+    assert_select ".sim-card input[name$='[max_hit_points]'][value='13'][min='2'][max='12']"
+    assert_select ".sim-card .form-text", text: "2d6 · 2–12"
+
+    post simulation_batches_url, params: { simulation_batch: { requested_count: 1, combatants: { aragorn => combatant_params("party_one"), goblin.combatant.id => goblin_params.() } } }
+    get simulation_batch_url(SimulationBatch.last)
+    assert_select ".sim-side--party_two .sim-roster__stats", text: "HP 10/10 · CA 15"
+
+    post simulation_batches_url, params: { simulation_batch: { requested_count: 1, combatants: {
+      aragorn => combatant_params("party_one"), goblin.combatant.id => goblin_params.(roll_hit_points: "true").except(:max_hit_points, :current_hit_points)
+    } } }
+    batch = SimulationBatch.last
+    get simulation_batch_url(batch)
+    assert_select ".sim-side--party_two .sim-roster__stats", text: "HP 2d6 por cópia (2–12) · CA 15"
+
+    get new_simulation_batch_url(from: batch.id)
+    assert_select ".sim-side--party_two .sim-card" do
+      assert_select "input.btn-check[checked]"
+      assert_select "input[name$='[roll_hit_points]'][value='true']"
+      assert_select "input[name$='[max_hit_points]'][disabled]"
+      assert_select "input[name$='[current_hit_points]'][disabled]"
+    end
   end
 
   private

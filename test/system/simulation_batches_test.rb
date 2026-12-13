@@ -324,6 +324,61 @@ class SimulationBatchesTest < ApplicationSystemTestCase
     assert_selector "[data-side-count=party_two]", text: "4 combatentes"
   end
 
+  test "a goblin's maximum HP is informed, its starting HP following while full, or rolled for every copy in every simulation" do
+    SeedData.load_all
+    champion, goblin = PlayerCharacter.find_by!(name: "Campeão"), Monster.find_by!(name: "Goblin")
+    visit new_simulation_batch_url
+    find("select[data-side=party_one] option[value='#{champion.combatant.id}']").select_option
+    find("select[data-side=party_two] option", text: "Goblin — CR 1/4").select_option
+
+    within(goblin_card = ".sim-card[data-combatant-id='#{goblin.combatant.id}']") do
+      assert_text "2d6 · 2–12"
+      fill_in "HP máx.", with: 10
+      assert_field "HP inicial", with: "10" # it was full: it follows
+      assert_text "/10"
+      assert_text "2 ajustes"
+      fill_in "HP inicial", with: 4
+      fill_in "HP máx.", with: 12
+      assert_field "HP inicial", with: "4" # not full: it stays
+
+      find("label", text: "Rolar").click
+      assert_field "HP máx.", disabled: true
+      assert_field "HP inicial", disabled: true
+      assert_text "3 ajustes"
+      assert_selector ".btn-check:checked + label", text: "Rolar" # its "•" is CSS
+
+      click_on "Restaurar ficha"
+      assert_field "HP máx.", with: "7", disabled: false
+      assert_field "HP inicial", with: "7", disabled: false
+      assert_text "/7"
+      assert_no_text "ajuste"
+      assert_selector ".btn-check:not(:checked) + label", text: "Rolar"
+
+      find("label", text: "Rolar").click
+      fill_in "Quantidade", with: 3
+      assert_text "1 ajuste"
+    end
+    page.save_screenshot(Rails.root.join("tmp/screenshots/simulation_batch_rolled_new.png"))
+
+    fill_in "Simulações", with: 2
+    click_on "Iniciar experimento"
+    within(".sim-side--party_two") { assert_text "HP 2d6 por cópia (2–12) · CA 15" }
+    page.save_screenshot(Rails.root.join("tmp/screenshots/simulation_batch_rolled_show.png"))
+    assert_stream_connected
+    perform_enqueued_jobs
+    assert_selector "#batch_summary .sim-headline", text: "dos combates"
+
+    rolls = download_json(find_link("Baixar logs (JSON)")[:href])["simulations"].map { |simulation| simulation["rolled_hit_points"] }
+    assert_equal [ (1..3).map { |number| "#{goblin.combatant.id}-#{number}" } ] * 2, rolls.map { |copies| copies.pluck("actor_id") }
+    assert_empty rolls.flatten.pluck("max_hit_points") - (2..12).to_a
+
+    click_on "Repetir com ajustes"
+    within(goblin_card) do
+      assert_field "HP máx.", disabled: true
+      assert_selector ".btn-check:checked + label", text: "Rolar" # its "•" is CSS
+    end
+  end
+
   test "builds Campeão against 2 sahuagins, whose card shows the multiattacks and the rules, and runs it to the end" do
     SeedData.load_all
     champion, sahuagin = PlayerCharacter.find_by!(name: "Campeão"), Monster.find_by!(name: "Sahuagin")

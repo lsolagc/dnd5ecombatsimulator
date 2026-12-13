@@ -33,6 +33,12 @@ like [PlayerCharacter](/models/player-character.md): `has_one :combatant, as:
 :combatant`), and a `before_create` that builds an empty Combatant when none was
 given.[^monster-rb] Its ability scores, AC, `max_hit_points` (the stat block's
 average, fixed), speed, proficiency bonus and defenses are Combatant columns.
+`hit_dice` (#58) is its own column, the dice only (`"2d6"`, format `NdF`, required): the bonus is the
+CON modifier per die, as in every SRD stat block (the Tarrasque's 33d20 + 330, CON 30, too).
+`hit_points_range` is what they can roll ("2d6", CON 10: 2..12; never below 1) and
+`roll_max_hit_points(rng)` rolls one maximum on the given generator, one `rand` per die; an
+experiment can inform a maximum in that range or roll it for every copy
+([simulation batch](/architecture/simulation-batches.md), Monster HP).
 The Combatant's basic-attack columns (`attack_bonus`, `damage_dice`,
 `damage_type`) stay at their defaults: a monster's attacks are its features.
 
@@ -161,7 +167,9 @@ by `SeedData.load_monster` after the characters; see
 [dev-setup.md](/ops/dev-setup.md#seed-data).[^seed-data] Today the Goblin
 (SRD 5.1, CR 1/4) and the Sahuagin (SRD 5.1, CR 1/2), whose Limited
 Amphibiousness, Shark Telepathy and swimming speed are left out, as is the spear in
-one hand or thrown (the Lança is the two-handed one, 1d8).
+one hand or thrown (the Lança is the two-handed one, 1d8). A seed has `hit_dice` (top-level key) and a
+test checks that every seeded monster's `max_hit_points` is their average. The migration that added the
+column filled it for the seeded monsters already in a database (`db:seed` never updates a monster).
 
 [^monster-rb]: Source: `app/models/monster.rb`
 

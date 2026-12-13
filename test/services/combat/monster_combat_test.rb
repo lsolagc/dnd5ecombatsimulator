@@ -355,6 +355,43 @@ class Combat::MonsterCombatTest < ActiveSupport::TestCase
     end
   end
 
+  test "max_hit_points: every copy's own maximum, where it starts unless hit_points says otherwise, and where healing stops" do
+    id = @goblin.combatant.id
+    simulation = Combat::Simulator.new(party_one: [ player_characters(:aragorn) ], party_two: [ @goblin ] * 2, seed: 1, max_rounds: 1, max_hit_points: { id => 10 })
+    simulation.call do |encounter|
+      first, second = encounter.party_two
+      assert_equal [ [ 10, 10 ], [ 10, 10 ] ], [ first, second ].map { [ it.max_hit_points, it.current_hit_points ] }
+      first.take_damage(amount: 3, damage_type: "fire")
+      assert first.wounded?
+      first.heal(100)
+      assert_equal 10, first.current_hit_points
+    end
+
+    wounded = Combat::Simulator.new(party_one: [ player_characters(:aragorn) ], party_two: [ @goblin ], seed: 1, max_rounds: 1, max_hit_points: { id => 10 }, hit_points: { id => 4 })
+    wounded.call { |encounter| assert_equal [ 10, 4 ], encounter.party_two.sole.then { [ it.max_hit_points, it.current_hit_points ] } }
+  end
+
+  test "roll_hit_points: each copy rolls its maximum on the seed's own stream, in copy order, and starts full; the dice and choices do not move" do
+    id = @goblin.combatant.id
+    fight = ->(**options) do
+      copies = nil
+      result = Combat::Simulator.new(party_one: [ player_characters(:aragorn) ], party_two: [ @goblin ] * 3, seed: 7, max_rounds: 2, **options)
+        .call { |encounter| copies = encounter.party_two.map { [ it.max_hit_points, it.current_hit_points ] } }
+      [ result, copies ]
+    end
+
+    rolled, copies = fight.(roll_hit_points: [ id ], hit_points: { id => 1 })
+    stream = Random.new(Digest::SHA256.hexdigest("7:hit_points").hex)
+    expected = Array.new(3) { stream.rand(1..6) + stream.rand(1..6) }
+    assert_equal expected.zip(expected), copies, "2d6 + 0 per copy, each starting full whatever hit_points says"
+    assert_equal expected.each_with_index.map { |max, index| { actor_id: "#{id}-#{index + 1}", max_hit_points: max } }, rolled[:rolled_hit_points]
+    assert_equal rolled, fight.(roll_hit_points: [ id ], hit_points: { id => 1 }).first, "the same seed rolls the same"
+
+    fixed, = fight.()
+    assert_not fixed.key?(:rolled_hit_points), "nothing rolled, nothing logged"
+    assert_equal fixed[:initiative], rolled[:initiative], "the rolls draw from neither the dice nor the choices"
+  end
+
   private
 
     # Enough HP on both sides that nobody falls.
