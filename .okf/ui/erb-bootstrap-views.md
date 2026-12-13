@@ -105,6 +105,9 @@ submits.
   a slot on another PATCHes the new id order to `reorder`, then reloads) and
   hides the value field for criteria that take none. The sheet
   (`player_characters#show`) links to it and lists the rules read-only.
+  Every slot action finds the rule among the character's own gambits, so
+  another character's rule is a 404; a reorder whose ids are not an exact
+  permutation of them is a 422.
   Below the slots, a **Presets** panel saves the rules as a new preset (unique
   name) or overwrites a chosen one, and applies a preset to this character
   (both with a Turbo confirm), copying rules without a live link.
