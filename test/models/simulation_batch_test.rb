@@ -141,6 +141,12 @@ class SimulationBatchTest < ActiveSupport::TestCase
     assert record.valid?, record.errors.full_messages.to_sentence
     assert_equal({ "uses" => { superiority.id.to_s => 4, class_features(:fighter_second_wind).id.to_s => 1, class_features(:fighter_action_surge).id.to_s => 1 }, "spell_slots" => {} },
                  record.combatant_settings.dig(battle_master.combatant.id.to_s, "resources"))
+    [ "x", { "uses" => "x", "spell_slots" => [ "1" ] } ].each do |resources|
+      record = SimulationBatch.new(requested_count: 1, combatants: { battle_master.combatant.id.to_s => form_entry("party_one", resources:),
+                                                                    player_characters(:merlin).combatant.id.to_s => form_entry("party_two") })
+      assert record.valid?, "#{resources.inspect}: dropped, so every resource starts full"
+      assert_equal 4, record.combatant_settings.dig(battle_master.combatant.id.to_s, "resources", "uses", superiority.id.to_s)
+    end
     [ "5", "-1", "x" ].each do |start|
       record = build.(start)
       assert_not record.valid?

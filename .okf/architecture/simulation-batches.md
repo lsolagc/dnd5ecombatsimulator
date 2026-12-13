@@ -55,7 +55,14 @@ the Monster epic's G3) and aggregates the results.[^batch-model]
   flag per type, a `Combatant::Defenses#to_h`; applied through
   `Combatant#defenses=`). A monster's entry has only `current_hit_points`,
   `armor_class`, `defenses` and `quantity` (see Copies): its weapons are the
-  stat block's. `before_validation` keeps exactly one entry per
+  stat block's. A character's entry also has its starting resources (#60), `resources`
+  (`{ "uses" => { feature id => n }, "spell_slots" => { level => n } }`, 0..the maximum, the
+  maximum by default; a feature or level the sheet does not have is dropped), checked against
+  `resource_limits` (`{ "uses" => { feature id => { "name", "max" } }, "spell_slots" => { level => max } }`),
+  frozen from the sheet when the batch is created (`SimulationBatch.resource_limits`; never from the
+  form, and a maximum of 0 is left out) so the log keeps the name and maximum it ran with.
+  `SimulationBatch#resources` passes them to the simulator's `resources:`. A batch saved before
+  has neither key: its characters start full and nothing is validated. `before_validation` keeps exactly one entry per
   selected combatant (an unselected one's is dropped), when the batch is created keeps only the keys of its
   kind (a `quantity` sent for a character is dropped), and snapshots the missing
   ones from the sheet (`SimulationBatch.blueprint_settings`), so every batch
@@ -78,7 +85,7 @@ the Monster epic's G3) and aggregates the results.[^batch-model]
   the form's option values, card field names and `data-combatant-id` carry the combatant id)
   into the side arrays and settings (a number field that is not an integer keeps
   the text typed, for validation to refuse and the form to show back); `rerun` copies combatants, settings
-  (without the frozen names: the new batch freezes the current ones), count
+  (without the frozen names and resource limits: the new batch freezes the current ones), count
   and seed into a new unsaved batch ("Repetir com ajustes").
 - **Copies of a monster.** `combatant_settings[id]["quantity"]` (1..20,
   `MAX_QUANTITY`, 1 by default and when missing; only a monster has it) is how
@@ -171,7 +178,10 @@ typed (blank or invalid: one). The quantity is no edit of the sheet: it is not i
 card edits the settings above; fields that differ from the sheet get an
 `is-edited` marker and a per-card "N ajustes" count with "Restaurar ficha",
 a "×" removes the card, and defenses are R/I/V chips inside a `<details>`
-(summary "R fogo · I veneno"). A read-only gambits line
+(summary "R fogo · I veneno"). A character's card has "Recursos no início": one row per
+resource (uses by name, then spell slots by level, `SimulationBatch.resource_list`), the name
+right-aligned against a narrow `− [n] +` stepper and its "/max" (the `step` action keeps it in
+0..max); an adjusted one counts in "N ajustes" and "Restaurar ficha" refills it. A read-only gambits line
 lists the combatant's *enabled* rules as they are now (the copy above is taken
 on create, also for `?from=` reruns), or "Ação aleatória" when none is on, with
 for a character only, an "Editar gambits" link to the gambits screen; with 4+ cards on a
@@ -188,7 +198,11 @@ the cards with the submitted values.
 their gambits from the batch's own copy (`gambit_settings`): "Gambits · N de M
 ligadas" opening the rules in order (switched-off ones dimmed and marked
 "(desligado)"), collapsed by default on sides with 4+ entries, or
-"Gambits · Aleatório" when none is on. The
+"Gambits · Aleatório" when none is on. A character's adjusted resources are tags in the
+edited color ("Superiority Dice 0/4"), and a "Ver recursos ▾" button opens a native
+`popover` with all of them (Recurso / Início / Máx.), placed under the button by the
+`anchored-popover` Stimulus controller (the browser's default is the viewport's center,
+which reads as a modal). The
 status lives in a `batch_status` turbo-frame, updated by the pushes above
 (finished count, progress bar, average `elapsed_ms`, pace in simulations per
 second since `started_at`, time left at that pace, "Interromper"). Once finished the frame

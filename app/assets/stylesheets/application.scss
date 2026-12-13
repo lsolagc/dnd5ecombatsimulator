@@ -189,6 +189,7 @@ $primary: #b3563c;
   text-align: right;
   text-transform: none;
 }
+.sim-resources .sim-field.is-edited label { color: var(--bs-primary-text-emphasis); }
 .sim-stepper { display: flex; align-items: center; gap: .25rem; }
 .sim-stepper .btn { width: 1.75rem; padding: 0; }
 // Narrow and centered: the number sits next to its /max instead of across a wide field.

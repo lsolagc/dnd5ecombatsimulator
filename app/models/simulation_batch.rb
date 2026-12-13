@@ -71,7 +71,7 @@ class SimulationBatch < ApplicationRecord
         "damage_type" => entry["damage_type"].to_s,
         "defenses" => (entry["defenses"] || {}).to_h.compact_blank,
         "quantity" => to_integer(entry["quantity"]),
-        "resources" => (entry["resources"] || {}).to_h.transform_values { |starts| starts.to_h.transform_values { |start| to_integer(start) } }
+        "resources" => hash_or_empty(entry["resources"]).transform_values { |starts| hash_or_empty(starts).transform_values { |start| to_integer(start) } }
       }
     end
   end
@@ -181,6 +181,11 @@ class SimulationBatch < ApplicationRecord
       SimulationBatch.where(id:)
         .where("progress_broadcast_at IS NULL OR progress_broadcast_at < ?", PROGRESS_BROADCAST_INTERVAL.ago)
         .update_all(progress_broadcast_at: Time.current) == 1
+    end
+
+    # An edited payload can put anything where a hash goes: anything else reads as no value (the snapshot then fills in the sheet's).
+    def hash_or_empty(value)
+      value.is_a?(Hash) ? value : {}
     end
 
     # The text itself when it is no integer: the validations refuse it and the form shows it as typed.
