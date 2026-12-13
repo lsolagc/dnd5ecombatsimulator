@@ -60,6 +60,7 @@
       <% end %>
     <% end %>
   </div>
+  <%= render("resource_steppers", sheet:, settings:, prefix:, dom:) unless monster %>
 
   <details class="sim-card__defenses">
     <summary>

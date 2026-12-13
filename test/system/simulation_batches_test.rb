@@ -19,6 +19,54 @@ class SimulationBatchesTest < ApplicationSystemTestCase
     ActionCable.server.restart
   end
 
+  test "starts a character with fewer resources, shown as an adjustment on the card and a tag on the result" do
+    visit new_simulation_batch_url
+    add :party_one, :battle_master_seven
+    add :party_two, :merlin
+
+    within card(:battle_master_seven) do
+      assert_field "Superiority Dice", with: "4"
+      find("button[aria-label='Um a mais: Superiority Dice']").click
+      assert_field "Superiority Dice", with: "4" # never past the maximum
+      assert_no_text "ajuste"
+
+      4.times { find("button[aria-label='Um a menos: Superiority Dice']").click }
+      find("button[aria-label='Um a menos: Superiority Dice']").click
+      assert_field "Superiority Dice", with: "0" # never below 0
+      assert_text "1 ajuste"
+      assert_selector ".sim-field.is-edited", text: "Superiority Dice"
+
+      click_on "Restaurar ficha"
+      assert_field "Superiority Dice", with: "4"
+      assert_no_text "ajuste"
+
+      fill_in "Superiority Dice", with: 0
+      assert_text "1 ajuste"
+    end
+    page.save_screenshot(Rails.root.join("tmp/screenshots/simulation_batch_resources_new.png"))
+
+    fill_in "Simulações", with: 1
+    click_on "Iniciar experimento"
+    assert_selector ".sim-tag", text: "Superiority Dice 0/4"
+    assert_no_selector ".sim-tag", text: "Second Wind"
+
+    within(".sim-side--party_one") { click_on "Ver recursos" }
+    within("[popover]:popover-open") do
+      assert_text "Battle Master Seven: recursos no início"
+      assert_selector "tr", text: "Superiority Dice 0 • 4"
+    end
+    button, popover = evaluate_script(<<~JS)
+      [document.querySelector(".sim-side--party_one [popovertarget]").getBoundingClientRect().toJSON(), document.querySelector("[popover]:popover-open").getBoundingClientRect().toJSON()]
+    JS
+    assert_in_delta button["bottom"] + 6, popover["top"], 1, "anchored just below its button, not centered"
+    page.save_screenshot(Rails.root.join("tmp/screenshots/simulation_batch_resources_show.png"))
+
+    send_keys :escape
+    assert_no_selector "[popover]:popover-open"
+    assert_equal 0, SimulationBatch.last.combatant_settings.dig(player_characters(:battle_master_seven).combatant.id.to_s, "resources", "uses",
+                                                                  class_features(:fighter_battle_master_combat_superiority).id.to_s)
+  end
+
   test "builds an experiment with edited parameters, runs it and shows the result" do
     visit new_simulation_batch_url
 

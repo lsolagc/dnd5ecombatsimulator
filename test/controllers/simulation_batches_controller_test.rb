@@ -200,6 +200,47 @@ class SimulationBatchesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "create refuses a starting resource above its maximum and keeps what was typed on the card" do
+    battle_master = player_characters(:battle_master_seven)
+    superiority = class_features(:fighter_battle_master_combat_superiority)
+    field = "simulation_batch[combatants][#{battle_master.combatant.id}][resources][uses][#{superiority.id}]"
+
+    assert_no_enqueued_jobs do
+      post simulation_batches_url, params: { simulation_batch: { requested_count: 5, combatants: {
+        battle_master.combatant.id => combatant_params("party_one", resources: { uses: { superiority.id => "5" } }),
+        player_characters(:merlin).combatant.id => combatant_params("party_two")
+      } } }
+    end
+
+    assert_response :unprocessable_entity
+    assert_select "#error_explanation", text: /Battle Master Seven: Superiority Dice deve estar entre 0 e 4/
+    assert_select ".sim-side--party_one .sim-card .sim-field.is-edited" do
+      assert_select "label", text: "Superiority Dice"
+      assert_select "input[name='#{field}'][value='5'][max='4'][data-blueprint='4']"
+    end
+  end
+
+  test "show tags only the adjusted resources and lists them all in a popover" do
+    battle_master, merlin = player_characters(:battle_master_seven), player_characters(:merlin)
+    superiority = class_features(:fighter_battle_master_combat_superiority)
+    batch = SimulationBatch.create!(requested_count: 1, combatants: {
+      battle_master.combatant.id => combatant_params("party_one", resources: { uses: { superiority.id => "0" } }),
+      merlin.combatant.id => combatant_params("party_two")
+    })
+
+    get simulation_batch_url(batch)
+
+    assert_select ".sim-side--party_one .sim-roster__item" do
+      assert_select ".sim-tag", text: "Superiority Dice 0/4"
+      assert_select ".sim-tag", text: /Second Wind/, count: 0
+      popover = "resources_#{battle_master.combatant.id}"
+      assert_select "button[popovertarget='#{popover}']", text: /Ver recursos/
+      assert_select "##{popover}[popover] tbody tr", count: 3 do |rows|
+        assert_equal [ "Action Surge 1 1", "Second Wind 1 1", "Superiority Dice 0 • 4" ], rows.map { |row| row.text.squish }
+      end
+    end
+  end
+
   test "show lists a monster once with its quantity, its CR and no weapon, and repeating brings the quantity back" do
     goblin = create_goblin
     post simulation_batches_url, params: { simulation_batch: { requested_count: 5, combatants: {

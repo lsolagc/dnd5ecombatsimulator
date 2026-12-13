@@ -10,13 +10,14 @@ module Combat
     # (picks and targets; the dice roll on the global Random, pinned to the seed in #call).
     attr_reader :encounter, :rng
 
-    # Every parameter, and the combatant ids that key hit_points and gambits: .okf/architecture/combat-simulator.md (Contract)
-    def initialize(party_one:, party_two:, seed: nil, max_rounds: DEFAULT_MAX_ROUNDS, abort_if: nil, gambits: nil, hit_points: {})
+    # Every parameter, and the combatant ids that key hit_points, resources and gambits: .okf/architecture/combat-simulator.md (Contract)
+    def initialize(party_one:, party_two:, seed: nil, max_rounds: DEFAULT_MAX_ROUNDS, abort_if: nil, gambits: nil, hit_points: {}, resources: {})
       raise ArgumentError, "Both parties must be Arrays" unless party_one.is_a?(Array) && party_two.is_a?(Array)
       raise ArgumentError, "Parties must not be empty" if party_one.empty? || party_two.empty?
 
       @sheets = [ party_one, party_two ]
       @hit_points = hit_points.to_h.transform_keys(&:to_i)
+      @resources = resources.to_h.transform_keys(&:to_i)
       @seed = seed
       @abort_if = abort_if
       @gambit_settings = gambits
@@ -70,7 +71,7 @@ module Combat
         entries = @sheets.flat_map.with_index { |sheets, side| sheets.map { |sheet| [ sheet, parties[side] ] } }
         @participants = entries.group_by { |sheet, _party| sheet.combatant.id }.sort_by(&:first).flat_map do |id, copies|
           copies.map.with_index(1) do |(sheet, party), number|
-            Participant.new(sheet, hit_points: @hit_points[id], copy: (number if copies.many?)).tap { party << it }
+            Participant.new(sheet, hit_points: @hit_points[id], resources: @resources[id], copy: (number if copies.many?)).tap { party << it }
           end
         end
         party_one, party_two = parties

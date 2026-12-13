@@ -20,13 +20,15 @@ module Combat
     # The Combatant's id, every copy's alike and not the sheet's: the key of Combat::Simulator's hit_points:/gambits:.
     def combatant_id = character.combatant.id
 
-    # hit_points: the sheet's maximum by default; copy: its number, nil when the sheet fights once; rolls uses: .okf/architecture/combat-simulator.md (Participant)
-    def initialize(character, hit_points: nil, copy: nil)
+    # hit_points: the sheet's maximum by default; resources: { "uses" => { feature id => n }, "spell_slots" => { level => n } },
+    # the sheet's maximum for any left out; copy: its number, nil when the sheet fights once; rolls uses: .okf/architecture/combat-simulator.md (Participant)
+    def initialize(character, hit_points: nil, resources: nil, copy: nil)
       @character = character
       @copy = copy
       @current_hit_points = hit_points || character.max_hit_points
       @feature_book = FeatureBook.new(character)
-      @uses = @feature_book.initial_uses
+      @uses = @feature_book.initial_uses.merge(resources.to_h.fetch("uses", {}).transform_keys(&:to_i))
+      @available_spell_slots = character.spell_slots.merge(resources.to_h.fetch("spell_slots", {}).transform_keys(&:to_i))
       @statuses = []
     end
 
@@ -47,9 +49,7 @@ module Combat
     end
 
     # { spell level => slots left }, starting from the sheet's (PlayerCharacter#spell_slots).
-    def available_spell_slots
-      @available_spell_slots ||= character.spell_slots
-    end
+    attr_reader :available_spell_slots
 
     # Spends a slot of the spell's level (none for a cantrip) and runs its effect.
     def cast_spell(spell, targets: [], disadvantage_on_save: false)

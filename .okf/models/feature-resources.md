@@ -69,6 +69,7 @@ Most of these fail without an error. Solve each with the first feature that need
 | has uses per turn or round (Sneak Attack) | `recharge_type` is ignored: the uses are per fight. |
 | belongs to a monster and is limited (a breath that recharges, spells per day) | A `MonsterFeature` has no uses. |
 | has a formula with a multiplication | Anything but `+` and `-` is dropped: `5 * actor_level` is worth 5.[^roll-expression-rb] |
+| has a maximum that rolls dice | None does in the 5e rules, so an experiment's starting resources (#60) take the maximum as a fixed number: a dice formula would freeze one roll into the batch's `resource_limits` as its maximum. |
 
 [^issue-59]: Source: GitHub issue #59: class features declare their uses
 [^feature-book-rb]: Source: `app/services/combat/feature_book.rb`

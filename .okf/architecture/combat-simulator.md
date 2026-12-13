@@ -78,7 +78,8 @@ files, queries and time as the single class it replaced (see
 ```ruby
 result = Combat::Simulator.new(
   party_one:, party_two:, seed: 1234, max_rounds: 20,
-  hit_points: { 7 => 9 }, gambits: nil, abort_if: nil # all optional
+  hit_points: { 7 => 9 }, resources: { 7 => { "uses" => { "17" => 0 }, "spell_slots" => { "1" => 2 } } },
+  gambits: nil, abort_if: nil # all optional
 ).call
 # => {
 #   winning_party: :party_one | :party_two | nil,
@@ -102,6 +103,10 @@ result = Combat::Simulator.new(
 - `hit_points`: optional starting HP, `{ combatant id => HP }` (a
   [batch](/architecture/simulation-batches.md)'s `current_hit_points`
   settings), for every copy of it; a combatant left out starts at its `max_hit_points`.
+- `resources`: optional starting resources, `{ combatant id => { "uses" => { feature id => n },
+  "spell_slots" => { level => n } } }` (a batch's `resources` settings, #60); a resource left out
+  starts at the sheet's maximum (`FeatureBook#initial_uses`, `PlayerCharacter#spell_slots`). Without
+  it every fight is the same as before, seed for seed.
 - `seed`: optional; when given, both streams are pinned (see Two streams), so
   every dice roll, including inside `Combat::RollExpression`, and every pick is
   reproducible.
@@ -357,8 +362,8 @@ owns what changes during the fight, and nothing writes the sheet:
 | State | API |
 |---|---|
 | current HP | `current_hit_points`, `dead?`, `take_damage(amount:, damage_type:)` (after `defenses.apply`, floored at 0), `heal(amount)` (capped at the maximum) |
-| spell slots left | `available_spell_slots` (from `PlayerCharacter#spell_slots`), `cast_spell(spell, targets:, disadvantage_on_save:)` (spends a slot of the spell's level, none for a cantrip) |
-| uses left | `uses_left(class_feature_id)` (nil: unlimited), `spend_use!(class_feature_id)` (floored at 0), from `FeatureBook#initial_uses` |
+| spell slots left | `available_spell_slots` (from `PlayerCharacter#spell_slots`, a level in `resources:` replacing it), `cast_spell(spell, targets:, disadvantage_on_save:)` (spends a slot of the spell's level, none for a cantrip) |
+| uses left | `uses_left(class_feature_id)` (nil: unlimited), `spend_use!(class_feature_id)` (floored at 0), from `FeatureBook#initial_uses`, a feature in `resources:` replacing it |
 | rerolls | `rerolls_for(:saving_throw)`: `FeatureBook#rerolls` with a use left; `spend_rerolls!(saving_throw)`: a use of each reroll the save used. Both called only by `EffectExecutor#apply_save` (see [combat-effect-pipeline.md](/architecture/combat-effect-pipeline.md)), so a feature, a spell or a maneuver with a save reroll alike; the turn executor decides nothing about rerolls |
 | turn passives | `apply_turn_passives!(trigger:)` (see [passive-effect-triggers.md](/architecture/passive-effect-triggers.md)) |
 | statuses it carries | `statuses`, `add_status(status)` (renews one of the same kind and source), `take_statuses(kind, not_from:, from:)` (removes and returns them), `status?(kind, not_from:, from:)`, `expire_statuses!(source:, ends:)` and `shorten_statuses!(source:)` (called by `Encounter#start_turn`/`#end_turn`, see Statuses) |
@@ -369,7 +374,7 @@ one participant per time, each with its own state; the simulator numbers them
 (`copy:`, 1 up), and the number goes in what the log identifies it by: `name`
 "Goblin 2" and `id` `"7-2"` (`"#{combatant_id}-#{copy}"`, a String). A sheet that
 fights once keeps its name and the Integer id. `combatant_id` is the plain
-Combatant id, the same for every copy: the key of `hit_points:` and `gambits:`
+Combatant id, the same for every copy: the key of `hit_points:`, `resources:` and `gambits:`
 (`GambitPolicy#rules_for`).
 
 Everything else it reads from the sheet through one explicit `delegate` list,
@@ -433,7 +438,8 @@ count (`FeatureBook#initial_uses`, from `ClassFeature#uses_at` the character's l
 [inherited](/models/class-feature-unlock.md) from lower unlocks): a fixed `uses` if present, otherwise
 the `uses_formula` resolved through `Combat::RollExpression`/`Combat::RollContext`
 and floored — e.g. a formula of `proficiency_bonus` becomes an
-integer use count; an unlimited feature gets none. Each participant keeps its counts left (`uses_left`). Each
+integer use count; an unlimited feature gets none. An experiment can start a feature or a spell-slot level
+lower (`resources:`, see Contract). Each participant keeps its counts left (`uses_left`). Each
 class-feature action decrements the actor's remaining uses for that feature by 1,
 floored at 0 (`spend_use!`); once exhausted, that action stops being offered.
 

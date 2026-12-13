@@ -46,6 +46,7 @@
                     <% end %>
                   </div>
                 <% end %>
+                <%= render "roster_resources", sheet:, settings: %>
                 <% if enabled.zero? %>
                   <p class="sim-roster__gambits"><strong>Gambits</strong> <span class="text-body-secondary">· Aleatório</span></p>
                 <% else %>

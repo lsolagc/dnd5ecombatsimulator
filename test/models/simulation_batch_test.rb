@@ -88,9 +88,11 @@ class SimulationBatchTest < ActiveSupport::TestCase
     record = batch
     record.validate
 
-    aragorn = player_characters(:aragorn)
+    aragorn, second_wind = player_characters(:aragorn), class_features(:fighter_second_wind).id.to_s
     assert_equal({ "name" => "Aragorn", "current_hit_points" => aragorn.max_hit_points, "armor_class" => 16, "attack_bonus" => aragorn.combatant.attack_bonus,
-                   "damage_dice" => aragorn.combatant.damage_dice, "damage_type" => aragorn.combatant.damage_type, "defenses" => {} },
+                   "damage_dice" => aragorn.combatant.damage_dice, "damage_type" => aragorn.combatant.damage_type, "defenses" => {},
+                   "resources" => { "uses" => { second_wind => 1 }, "spell_slots" => {} },
+                   "resource_limits" => { "uses" => { second_wind => { "name" => "Second Wind", "max" => 1 } }, "spell_slots" => {} } },
                  record.combatant_settings[aragorn.combatant.id.to_s])
     assert_equal [ aragorn.combatant.id, player_characters(:merlin).combatant.id ].map(&:to_s).sort, record.combatant_settings.keys.sort
   end
@@ -105,8 +107,59 @@ class SimulationBatchTest < ActiveSupport::TestCase
     assert record.valid?, record.errors.full_messages.to_sentence
     assert_equal [ aragorn.combatant.id ], record.party_one_ids
     assert_equal [ merlin.combatant.id ], record.party_two_ids
+    second_wind = class_features(:fighter_second_wind).id.to_s
     assert_equal({ "name" => "Aragorn", "current_hit_points" => 5, "armor_class" => 18, "attack_bonus" => 4, "damage_dice" => "1d8", "damage_type" => "slashing",
-                   "defenses" => { "fire" => "R" } }, record.combatant_settings[aragorn.combatant.id.to_s])
+                   "defenses" => { "fire" => "R" }, "resources" => { "uses" => { second_wind => 1 }, "spell_slots" => {} },
+                   "resource_limits" => { "uses" => { second_wind => { "name" => "Second Wind", "max" => 1 } }, "spell_slots" => {} } },
+                 record.combatant_settings[aragorn.combatant.id.to_s])
+  end
+
+  test "starts each limited resource full unless the form says otherwise, and freezes its name and maximum" do
+    battle_master, knight = player_characters(:battle_master_seven), player_characters(:eldritch_knight_seven)
+    superiority, second_wind = class_features(:fighter_battle_master_combat_superiority), class_features(:fighter_second_wind)
+    record = SimulationBatch.create!(requested_count: 1, combatants: {
+      battle_master.combatant.id.to_s => form_entry("party_one", resources: { "uses" => { superiority.id.to_s => "0" } }),
+      knight.combatant.id.to_s => form_entry("party_two")
+    })
+
+    fighter, caster = record.combatant_settings.values_at(battle_master.combatant.id.to_s, knight.combatant.id.to_s)
+    assert_equal 0, fighter.dig("resources", "uses", superiority.id.to_s)
+    assert_equal 1, fighter.dig("resources", "uses", second_wind.id.to_s), "left out: the sheet's maximum"
+    assert_equal({ "name" => "Superiority Dice", "max" => 4 }, fighter.dig("resource_limits", "uses", superiority.id.to_s))
+    assert_equal({ "1" => 2 }, caster.dig("resources", "spell_slots"), "only levels with slots")
+    assert_equal({ "1" => 2 }, caster.dig("resource_limits", "spell_slots"))
+    assert_equal({ battle_master.combatant.id => fighter["resources"], knight.combatant.id => caster["resources"] }, record.resources)
+  end
+
+  test "drops resources the sheet does not have and refuses a start outside 0 to the maximum" do
+    battle_master = player_characters(:battle_master_seven)
+    superiority = class_features(:fighter_battle_master_combat_superiority)
+    entry = ->(start) { form_entry("party_one", resources: { "uses" => { superiority.id.to_s => start, "-7" => "3" }, "spell_slots" => { "1" => "2" }, "bogus" => {} }) }
+    build = ->(start) { SimulationBatch.new(requested_count: 1, combatants: { battle_master.combatant.id.to_s => entry.(start), player_characters(:merlin).combatant.id.to_s => form_entry("party_two") }) }
+
+    record = build.("4")
+    assert record.valid?, record.errors.full_messages.to_sentence
+    assert_equal({ "uses" => { superiority.id.to_s => 4, class_features(:fighter_second_wind).id.to_s => 1, class_features(:fighter_action_surge).id.to_s => 1 }, "spell_slots" => {} },
+                 record.combatant_settings.dig(battle_master.combatant.id.to_s, "resources"))
+    [ "x", { "uses" => "x", "spell_slots" => [ "1" ] } ].each do |resources|
+      record = SimulationBatch.new(requested_count: 1, combatants: { battle_master.combatant.id.to_s => form_entry("party_one", resources:),
+                                                                    player_characters(:merlin).combatant.id.to_s => form_entry("party_two") })
+      assert record.valid?, "#{resources.inspect}: dropped, so every resource starts full"
+      assert_equal 4, record.combatant_settings.dig(battle_master.combatant.id.to_s, "resources", "uses", superiority.id.to_s)
+    end
+    [ "5", "-1", "x" ].each do |start|
+      record = build.(start)
+      assert_not record.valid?
+      assert_includes record.errors[:base], "Battle Master Seven: Superiority Dice deve estar entre 0 e 4"
+    end
+  end
+
+  test "an experiment saved before starting resources existed stays valid and starts full" do
+    record = batch.tap(&:save!)
+    record.update_column(:combatant_settings, record.combatant_settings.transform_values { |settings| settings.except("resources", "resource_limits") })
+
+    assert record.reload.valid?
+    assert_equal({}, record.resources)
   end
 
   test "rejects experiment settings the simulator cannot run" do
@@ -153,7 +206,7 @@ class SimulationBatchTest < ActiveSupport::TestCase
 
     copy = record.rerun
     assert copy.new_record?
-    assert_equal [ record.party_one_ids, record.party_two_ids, record.combatant_settings.transform_values { |settings| settings.except("name") }, 1, 7 ],
+    assert_equal [ record.party_one_ids, record.party_two_ids, record.combatant_settings.transform_values { |settings| settings.except("name", "resource_limits") }, 1, 7 ],
                  [ copy.party_one_ids, copy.party_two_ids, copy.combatant_settings, copy.requested_count, copy.seed ]
   end
 
@@ -256,6 +309,21 @@ class SimulationBatchTest < ActiveSupport::TestCase
     simulations.each do |simulation|
       assert_equal %w[ simulation seed elapsed_ms outcome winning_party total_rounds draw initiative round_log ], simulation.keys
     end
+  end
+
+  test "the log header keeps each resource's start, and its name and maximum as they were when the experiment was created" do
+    battle_master = player_characters(:battle_master_seven)
+    superiority = class_features(:fighter_battle_master_combat_superiority)
+    record = SimulationBatch.create!(requested_count: 1, combatants: {
+      battle_master.combatant.id.to_s => form_entry("party_one", resources: { "uses" => { superiority.id.to_s => "1" } }),
+      player_characters(:merlin).combatant.id.to_s => form_entry("party_two")
+    })
+    superiority.update!(resource_name: "Renamed Dice")
+    class_feature_unlocks(:battle_master_combat_superiority_level_3).update!(uses: 9)
+
+    settings = JSON.parse(record.reload.logs_json).dig("header", "parties", "party_one").sole["settings"]
+    assert_equal 1, settings.dig("resources", "uses", superiority.id.to_s)
+    assert_equal({ "name" => "Superiority Dice", "max" => 4 }, settings.dig("resource_limits", "uses", superiority.id.to_s))
   end
 
   # The golden files hold the simulator's results in the order it builds them, every kind of entry included.

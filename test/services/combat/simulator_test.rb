@@ -112,6 +112,23 @@ class Combat::SimulatorTest < ActiveSupport::TestCase
     assert_equal expected, [ first, second ].map { |sheet| participant_of(simulation, sheet).uses_left(rolled.id) }
   end
 
+  test "starts each combatant with the experiment's resources, the sheet's maximum for any left out" do
+    battle_master, knight = fresh_character(:battle_master_seven), fresh_character(:eldritch_knight_seven)
+    superiority = class_features(:fighter_battle_master_combat_superiority)
+    second_wind = class_features(:fighter_second_wind)
+    resources = { battle_master.combatant.id => { "uses" => { superiority.id.to_s => 1 } },
+                  knight.combatant.id.to_s => { "spell_slots" => { "1" => 0 } } }
+    simulation = simulator(party_one: [ battle_master ], party_two: [ knight ], seed: 1, resources:)
+
+    simulation.call do
+      fighter, caster = participant_of(simulation, battle_master), participant_of(simulation, knight)
+      assert_equal 1, fighter.uses_left(superiority.id)
+      assert_equal Combat::FeatureBook.new(battle_master).initial_uses.fetch(second_wind.id), fighter.uses_left(second_wind.id)
+      assert_equal 0, caster.available_spell_slots[1]
+      assert_equal knight.spell_slots[2], caster.available_spell_slots[2]
+    end
+  end
+
   test "a simulation only reads the sheets: a batch's come out unchanged and cannot be saved" do
     merlin, aragorn = player_characters(:merlin), player_characters(:aragorn)
     batch = SimulationBatch.create!(party_one_ids: [ merlin.combatant.id ], party_two_ids: [ aragorn.combatant.id ], seed: 1)
