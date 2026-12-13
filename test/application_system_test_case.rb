@@ -16,5 +16,6 @@ end
 Capybara::Selenium::Driver::ChromeDriver.prepend(ClearStorageForAppOrigin)
 
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
-  driven_by :selenium, using: :headless_chrome, screen_size: [ 1400, 1400 ]
+  # The dev image's Chromium (Debian trixie) has no usable sandbox in the container and exits on start.
+  driven_by(:selenium, using: :headless_chrome, screen_size: [ 1400, 1400 ]) { it.add_argument("--no-sandbox") }
 end
