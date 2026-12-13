@@ -39,7 +39,6 @@
 
       <div class="flex-fill d-flex flex-column p-4">
         <div class="flex-fill">
-          <%# Etapa 1: Atributos %>
           <div data-wizard-target="panel" data-step="1">
             <h2 class="h5 fw-bold mb-1">Atributos</h2>
             <p class="small text-body-secondary mb-3">Copie os valores da ficha do jogador. O modificador é calculado ao lado; Constituição altera o HP máximo.</p>
@@ -88,7 +87,6 @@
             <% end %>
           </div>
 
-          <%# Etapa 2: Combate %>
           <div class="d-none" data-wizard-target="panel" data-step="2">
             <h2 class="h5 fw-bold mb-1">Combate</h2>
             <p class="small text-body-secondary mb-3">Estes valores entram direto no bloco do combatente usado pela simulação.</p>
@@ -176,7 +174,6 @@
             </div>
           </div>
 
-          <%# Etapa 3: Features %>
           <div class="d-none" data-wizard-target="panel" data-step="3">
             <h2 class="h5 fw-bold mb-1">Features</h2>
             <p class="small text-body-secondary mb-3">Features da classe escolhida (somente leitura — derivadas de <code>class_features</code>/<code>class_level_progressions</code>).</p>
@@ -203,7 +200,6 @@
             <p class="small text-body-secondary" data-wizard-target="featureGroup" data-player-class-id="">Selecione uma classe na etapa Atributos.</p>
           </div>
 
-          <%# Etapa 4: Revisão %>
           <div class="d-none" data-wizard-target="panel" data-step="4">
             <h2 class="h5 fw-bold mb-1">Revisão</h2>
             <p class="small text-body-secondary mb-3">Confira os valores nas etapas anteriores. O combatente só é gravado ao confirmar abaixo.</p>

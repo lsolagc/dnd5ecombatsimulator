@@ -1,6 +1,4 @@
 module Combat
-  # One atomic combat effect, built from an effect_payload (a feature's, a spell's or the Attack action's weapon).
-  # Payload keys: ClassFeatureUnlock::EFFECT_KINDS; their meaning: .okf/architecture/combat-effect-pipeline.md
   class EffectInstance
     ATTACK_TYPES = %w[spell weapon].freeze
 

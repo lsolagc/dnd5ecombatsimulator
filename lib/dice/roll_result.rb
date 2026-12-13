@@ -1,5 +1,4 @@
 module Dice
-  # rolls: the value of each die rolled (natural is their sum); just [natural] when built from one value.
   class RollResult
     attr_reader :natural, :total, :rolls
 

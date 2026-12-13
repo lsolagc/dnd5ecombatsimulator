@@ -149,6 +149,10 @@ started skip. `cancelled_in_database?` must bypass the query cache
 does not clear a worker's cache, so a cached `false` would never see the
 cancel (it did, until a test reproduced it with a raw UPDATE).
 
+**Pace.** The status panel's "Ritmo" is `SimulationBatch#simulations_per_second`:
+runs finished per second of wall-clock time since `started_at`; "Restante"
+divides the runs left by it.
+
 **Progress push.** After each run the job calls `broadcast_progress`: a
 Turbo Stream `update` of the `batch_status` frame with `method="morph"`, over
 `turbo_stream_from` the batch, rendering the same `_status` partial. Morphing

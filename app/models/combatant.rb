@@ -13,7 +13,6 @@ class Combatant < ApplicationRecord
 
   def defenses = Defenses.of(self)
 
-  # defenses: a Combatant::Defenses or its { damage type => flag } hash.
   def defenses=(defenses)
     assign_attributes(Defenses.new(defenses).columns_for(self))
   end

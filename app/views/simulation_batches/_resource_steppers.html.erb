@@ -1,4 +1,3 @@
-<%# Locals: sheet (a character), settings, prefix, dom. Each limited resource's start, the sheet's maximum by default (#60). %>
 <% resources = SimulationBatch.resource_list(SimulationBatch.resource_limits(sheet)) %>
 <% if resources.any? %>
   <p class="sim-card__defenses-title sim-resources__title">Recursos no início</p>

@@ -1,4 +1,3 @@
-# Loads the YAML under db/seeds/ (formats in db/seeds/templates/); idempotency rules: .okf/ops/dev-setup.md (Seed data)
 module SeedData
   ROOT = Rails.root.join("db/seeds")
   CLASS_KEYS = %w[ name hit_die description spellcasting_modifier progression features ].freeze
@@ -61,7 +60,6 @@ module SeedData
     end)
   end
 
-  # A feature's `subclass_features` are its subclass_progression children: the feature is their marker.
   def load_feature(player_class, attrs, marker: nil)
     attrs = attrs.dup
     unlocks = attrs.delete("unlocks") || []

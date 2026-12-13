@@ -12,7 +12,6 @@ class PlayerClass < ApplicationRecord
     class_level_progressions.find_by(level: level)
   end
 
-  # The hit_die enum's { name => value } mapping (what Rails calls hit_dies).
   def self.hit_dice
     hit_dies
   end

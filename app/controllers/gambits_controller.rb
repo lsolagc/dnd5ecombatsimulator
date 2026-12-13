@@ -1,5 +1,3 @@
-# A character's gambits screen: up to 6 FFXII-style rules, each slot saved on its own. Every action is
-# scoped to the character, so another character's gambit is a 404.
 class GambitsController < ApplicationController
   NO_RULES_TO_SAVE = "Este personagem está sem regras para salvar.".freeze
 
@@ -36,7 +34,6 @@ class GambitsController < ApplicationController
       notice: "Gambit #{@gambit.position} #{@gambit.enabled? ? "ligado" : "desligado"}."
   end
 
-  # Swaps the gambit with its neighbor (direction=up|down); at either end nothing moves.
   def move
     return head :unprocessable_entity unless params[:direction].in?(%w[ up down ])
 
@@ -49,8 +46,6 @@ class GambitsController < ApplicationController
     redirect_to player_character_gambits_path(@player_character), status: :see_other, notice: "Gambit removido."
   end
 
-  # ids[]: the character's gambit ids in their new order (drag and drop). Only an exact permutation of
-  # them is accepted; any other shape of ids is a 422 too.
   def reorder
     ids = params[:ids]
     return head :unprocessable_entity unless ids.is_a?(Array) && ids.all? { |id| id.is_a?(String) && id.match?(/\A\d+\z/) }
@@ -58,7 +53,6 @@ class GambitsController < ApplicationController
     @player_character.reorder_gambits(ids.map(&:to_i)) ? head(:no_content) : head(:unprocessable_entity)
   end
 
-  # Presets (GambitOwner#copy_gambits_from both ways). name: a new preset holding a copy of the character's rules.
   def save_preset
     name = params[:name] if params[:name].is_a?(String)
     preset = GambitPreset.new(name:)
@@ -77,7 +71,6 @@ class GambitsController < ApplicationController
     preset_done(preset, "salvo")
   end
 
-  # preset_id: an existing preset, replaced by a copy of the character's rules.
   def overwrite_preset
     preset = GambitPreset.find(params.expect(:preset_id))
     return preset_refused(NO_RULES_TO_SAVE) unless preset.copy_gambits_from(@player_character)
@@ -87,8 +80,6 @@ class GambitsController < ApplicationController
     rule_refused(error.record)
   end
 
-  # preset_id: the character's rules are replaced by a copy of the preset's; a rule that does not hold at
-  # the character's level refuses the whole preset.
   def apply_preset
     preset = GambitPreset.find(params.expect(:preset_id))
     return preset_refused("O preset #{preset.name} não tem regras") unless @player_character.copy_gambits_from(preset)
@@ -111,8 +102,6 @@ class GambitsController < ApplicationController
       redirect_to player_character_gambits_path(@player_character), status: :see_other, notice: "Preset #{preset.name} #{verb}."
     end
 
-    # A copied rule that does not hold where it lands (copy_gambits_from changed nothing): a character's
-    # rules are checked at its level, a preset's at the feature's highest.
     def rule_refused(rule, name: nil)
       owner = rule.owner
       destination = owner.is_a?(PlayerCharacter) ? "#{owner.name} no nível #{owner.level}" : "o preset #{owner.name}"
@@ -120,7 +109,6 @@ class GambitsController < ApplicationController
                      "#{rule.errors.map(&:message).to_sentence}.", name:)
     end
 
-    # The screen again (422) with the error in the presets panel; name refills the new preset's field.
     def preset_refused(message, name: nil)
       load_screen
       @preset_error = message
@@ -136,7 +124,6 @@ class GambitsController < ApplicationController
       @gambit = @player_character.gambits.find(params.expect(:id))
     end
 
-    # The action arrives as one select value (Gambit#action_choice): "attack", "class_feature:ID" or "spell:ID".
     def gambit_params
       attributes = params.expect(gambit: %i[ target criterion criterion_value action ])
       kind, id = attributes.delete(:action).to_s.split(":", 2)
@@ -150,7 +137,6 @@ class GambitsController < ApplicationController
       )
     end
 
-    # invalid: a slot that failed to save, shown with its errors in place of the stored rule.
     def load_screen(new_gambit: nil, invalid: nil)
       @gambits = @player_character.gambits.includes(:class_feature, :spell).map { |gambit| gambit == invalid ? invalid : gambit }
       @new_gambit = new_gambit || Gambit.new(target: :enemy, criterion: :any, action_kind: :attack)

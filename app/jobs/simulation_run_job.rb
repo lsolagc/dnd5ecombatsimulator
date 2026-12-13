@@ -1,5 +1,3 @@
-# One simulation of a batch. A batch enqueues requested_count of these at once, so the
-# worker processes (bin/jobs) run its simulations in parallel.
 class SimulationRunJob < ApplicationJob
   def perform(batch)
     return if batch.finished?
@@ -23,7 +21,6 @@ class SimulationRunJob < ApplicationJob
     )
     batch.broadcast_progress(force: batch.complete_if_done!)
   rescue Combat::Simulator::Aborted
-    # Cancelled from the UI: this simulation is dropped, finished ones stay.
   rescue StandardError => error
     batch.fail!(error.message)
     batch.broadcast_progress(force: true)

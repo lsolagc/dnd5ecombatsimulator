@@ -1,17 +1,11 @@
 module Combat
-  # The combat orchestrator, one seeded and repeatable fight of two parties of sheets (glossary: Simulator): .okf/architecture/combat-simulator.md
   class Simulator
     DEFAULT_MAX_ROUNDS = 20
 
-    # Raised from #call when abort_if returns true; the partial simulation is discarded.
     class Aborted < StandardError; end
 
-    # The fight, set by #call (its participants, for a caller to inspect afterwards), and the RNG of the choices
-    # (picks and targets; the dice roll on the global Random, pinned to the seed in #call).
     attr_reader :encounter, :rng
 
-    # Every parameter, and the combatant ids that key hit_points, max_hit_points, roll_hit_points, resources and gambits:
-    # .okf/architecture/combat-simulator.md (Contract)
     def initialize(party_one:, party_two:, seed: nil, max_rounds: DEFAULT_MAX_ROUNDS, abort_if: nil, gambits: nil, hit_points: {}, resources: {},
                    max_hit_points: {}, roll_hit_points: [])
       raise ArgumentError, "Both parties must be Arrays" unless party_one.is_a?(Array) && party_two.is_a?(Array)
@@ -28,7 +22,7 @@ module Combat
       @max_rounds = Integer(max_rounds)
       raise ArgumentError, "max_rounds must be greater than 0" if @max_rounds <= 0
 
-      # Not the dice's seed itself, or the dice would predict the choices: .okf/architecture/combat-simulator.md (Two streams)
+      # Not the dice's seed itself, or the dice would predict the choices.
       @rng = @seed.nil? ? Random.new : Random.new(Digest::SHA256.hexdigest("#{@seed}:choices").hex)
       # Nor the dice's or the choices': rolled maximums move neither.
       @hit_points_rng = @seed.nil? ? Random.new : Random.new(Digest::SHA256.hexdigest("#{@seed}:hit_points").hex)
@@ -36,8 +30,6 @@ module Combat
       @round_log = []
     end
 
-    # Runs the fight and returns the result hash; a block gets the encounter once initiative is rolled. One fight per
-    # instance. See .okf/architecture/combat-simulator.md (Contract)
     def call
       with_seed do
         build_encounter
@@ -72,7 +64,7 @@ module Combat
         end
       end
 
-      # By combatant id, then copy number: only the seed decides a fight. .okf/architecture/combat-simulator.md (Only the seed decides)
+      # By combatant id, then copy number: only the seed decides a fight.
       def build_encounter
         parties = [ [], [] ]
         entries = @sheets.flat_map.with_index { |sheets, side| sheets.map { |sheet| [ sheet, parties[side] ] } }
@@ -86,7 +78,6 @@ module Combat
         @executor = TurnExecutor.new(encounter: @encounter, rng: @rng, policy: GambitPolicy.new(encounter: @encounter, rng: @rng, gambits: @gambit_settings))
       end
 
-      # A rolled maximum (roll_hit_points) starts full and is logged; else the given maximum and HP, the sheet's when not given.
       def build_participant(sheet, id, copy:)
         return Participant.new(sheet, max_hit_points: @max_hit_points[id], hit_points: @hit_points[id], resources: @resources[id], copy:) unless @roll_hit_points.include?(id)
 
@@ -95,8 +86,6 @@ module Combat
           .tap { @rolled_hit_points << { actor_id: it.id, max_hit_points: max } }
       end
 
-      # One d20 per combatant, in combatant id order (the RNG sequence), sorted by total with ties kept in that
-      # order. The rolls stay in @initiative for the result.
       def roll_initiative
         initiative_entries = @participants.each_with_index.map do |combatant, index|
           roll = Dice.d20(modifier: combatant.initiative)
@@ -107,8 +96,6 @@ module Combat
         @initiative.map { |entry| entry[:combatant] }
       end
 
-      # Every actor in initiative order: its turn starts (dead or alive), then a living one's turn passives
-      # and decisions, then its turn ends (dead or alive), while the fight lasts.
       def play_round(round_number)
         turns = []
 
@@ -124,7 +111,6 @@ module Combat
         turns
       end
 
-      # A living actor's turn: its turn_start passives, its decisions (unless they killed it) and its turn_end passives.
       def play_turn(actor, round:, turn:)
         turns = []
         start_log = turn_passive_log(actor:, trigger: :turn_start, round:, turn:)

@@ -105,6 +105,9 @@ submits.
   a slot on another PATCHes the new id order to `reorder`, then reloads) and
   hides the value field for criteria that take none. The sheet
   (`player_characters#show`) links to it and lists the rules read-only.
+  Every slot action finds the rule among the character's own gambits, so
+  another character's rule is a 404; a reorder whose ids are not an exact
+  permutation of them is a 422.
   Below the slots, a **Presets** panel saves the rules as a new preset (unique
   name) or overwrites a chosen one, and applies a preset to this character
   (both with a Turbo confirm), copying rules without a live link.
@@ -114,6 +117,9 @@ submits.
   server round-trip between steps, one form submitted on the last step. The Revisão HP
   preview (`hpPreview`) mirrors `PlayerCharacter#full_hit_points` (`level × (hit die + CON
   modifier)`) and always shows a number, at any level, unless an HP override is typed.
+  Creating, the rail opens only the steps visited in order; editing (`editModeValue`), every
+  step is clickable from the start, and a class change clears the HP override, which holds
+  the stored HP of the old class.
   Ability score steppers, armor class, and speed write to
   `player_character[combatant_attributes][...]`, which
   [PlayerCharacter](/models/player-character.md) now accepts via

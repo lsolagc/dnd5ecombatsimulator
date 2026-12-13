@@ -1,8 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Gambits screen: native HTML5 drag and drop of the filled slots (dropping a slot on another takes its
-// place, then the new id order is PATCHed to reorder and the page reloads with the new positions), and
-// the criterion value field shown only for criteria that take a value.
 export default class extends Controller {
   static targets = ["slot", "criterion", "value"]
   static values = { reorderUrl: String }

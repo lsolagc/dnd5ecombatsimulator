@@ -47,7 +47,6 @@ class PlayerCharacter < ApplicationRecord
     self.max_hit_points = max_hit_points_input.to_i
   end
 
-  # Full HP for the character's level: the hit die's maximum + CON modifier at every level.
   def full_hit_points
     hit_points_at_level_one + (level - 1) * (hit_die_value + constitution_modifier)
   end
@@ -60,19 +59,14 @@ class PlayerCharacter < ApplicationRecord
     hit_die.to_s.delete("d").to_i
   end
 
-  # To-hit bonus of the equipped weapon: the sheet's final value (Fighting Style: Archery already in it), plus
-  # any attack_bonus passive a feature declares (none does).
   def weapon_attack_bonus
     attack_bonus + modifier_bonus("attack_bonus")
   end
 
-  # Flat damage added to the weapon's dice: STR modifier plus passive bonuses (e.g. Fighting Style: Dueling).
   def weapon_damage_modifier
     strength_modifier + modifier_bonus("damage_bonus")
   end
 
-  # The sheet's final AC (Fighting Style: Defense already in it), plus any armor_class passive a feature
-  # declares (none does).
   def armor_class
     combatant.armor_class + modifier_bonus("armor_class")
   end
@@ -86,8 +80,7 @@ class PlayerCharacter < ApplicationRecord
     thresholds.min || 20
   end
 
-  # One payload per unlocked feature, the one in force at the character's level (ClassFeature#effect_payload_at).
-  # Cached like #feature_unlocks: every attack asks for them (attack and damage bonuses, AC, critical threshold).
+  # Cached: every attack asks for them (attack and damage bonuses, AC, critical threshold).
   def passive_effect_payloads(trigger:)
     cached(:"passive_effect_payloads_#{trigger}", choices_key) do
       feature_unlocks.filter_map do |unlock|
@@ -100,7 +93,6 @@ class PlayerCharacter < ApplicationRecord
     end
   end
 
-  # The unlock in force of every visible feature, unlocks loaded: .okf/models/player-character.md (Cached class lookups)
   # In a fixed order: the simulator's random picks follow it.
   def feature_unlocks
     cached(:feature_unlocks, choices_key) do
@@ -112,22 +104,18 @@ class PlayerCharacter < ApplicationRecord
     end
   end
 
-  # The feature's ClassFeature#action_payload_at the character's level, cached; nil when not unlocked.
   def action_payload(feature)
     cached(:action_payloads, choices_key) do
       feature_unlocks.to_h { |unlock| [ unlock.class_feature_id, unlock.class_feature.action_payload_at(level).freeze ] }
     end[feature.id]
   end
 
-  # { class_feature_id => ClassFeature#effect_payload_at the character's level, or nil } of every unlocked feature, cached.
   def effect_payloads
     cached(:effect_payloads, choices_key) do
       feature_unlocks.to_h { |unlock| [ unlock.class_feature_id, unlock.class_feature.effect_payload_at(level).freeze ] }.freeze
     end
   end
 
-  # The unlocked resource_pool feature (Combat Superiority's superiority dice), or nil: its uses pay for every
-  # maneuver (ClassFeature#maneuver_of?).
   def combat_superiority
     cached(:combat_superiority, choices_key) do
       feature_unlocks.map(&:class_feature).find { |feature| effect_payloads[feature.id]&.dig("kind") == "resource_pool" }
@@ -150,7 +138,6 @@ class PlayerCharacter < ApplicationRecord
     class_progression&.attacks_per_action || 1
   end
 
-  # The Attack action, with the sheet's one weapon (Combat::EffectResolver).
   def attack_options
     [ Combat::ActionOption.new(type: :attack) ]
   end
@@ -170,8 +157,6 @@ class PlayerCharacter < ApplicationRecord
     super
   end
 
-  # Ability name ("intelligence"...) this character casts with: the chosen subclass's spellcasting
-  # feature wins over the class's, so an Eldritch Knight gets INT although Fighter has none.
   def spellcasting_ability
     spellcasting_feature&.spellcasting_ability || spellcasting_modifier
   end
@@ -190,8 +175,7 @@ class PlayerCharacter < ApplicationRecord
     proficiency_bonus + spellcasting_ability_modifier
   end
 
-  # { spell level => slots } at the character's level, a new Hash on every call (Combat::Participant spends
-  # its own); empty without a spellcasting feature.
+  # A new Hash on every call: Combat::Participant spends its own.
   def spell_slots
     feature = spellcasting_feature
     return {} unless feature
@@ -200,7 +184,6 @@ class PlayerCharacter < ApplicationRecord
     progression ? progression.slots_by_level : {}
   end
 
-  # The turn actions a gambit of this character can choose, as unsaved Gambits: .okf/architecture/gambits-decisions.md (Gambits screen)
   def gambit_actions
     known_maneuver_ids = known_maneuvers.ids
     features = feature_unlocks.map(&:class_feature)
@@ -215,12 +198,10 @@ class PlayerCharacter < ApplicationRecord
 
   private
 
-    # What the unlocked features, and so their passives, depend on.
     def choices_key
       [ player_class_id, level, martial_archetype_id, fighting_style_id ]
     end
 
-    # Per-instance cache: a changed key recomputes, #reload clears it: .okf/models/player-character.md (Cached class lookups)
     def cached(name, key)
       entry = (@lookup_cache ||= {})[name]
       return entry.last if entry&.first == key

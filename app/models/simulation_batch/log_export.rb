@@ -1,6 +1,4 @@
-# A batch's download, one pretty JSON (a header, then every simulation) in reading order: .okf/architecture/simulation-batches.md (UI)
 class SimulationBatch::LogExport
-  # A simulation's key order in the download: key => its value's key order (nil: as stored), as #in_log_order reads it.
   ROLL_OUTCOME_LOG_ORDER = %w[ expression resolved_expression dice rolls modifiers total ].index_with(nil).freeze
   ATTACK_ROLL_LOG_ORDER = Combat::EffectExecutor::AttackRoll.members.map(&:to_s).index_with(nil).freeze
   EFFECT_LOG_ORDER = %w[ kind applied amount hp_before hp_after roll_outcome attack_roll ].index_with(nil)
@@ -49,7 +47,6 @@ class SimulationBatch::LogExport
       end
     end
 
-    # value with its hashes' keys in order's order (see SIMULATION_LOG_ORDER), unknown keys last.
     def in_log_order(value, order)
       case value
       when Array then value.map { |item| in_log_order(item, order) }

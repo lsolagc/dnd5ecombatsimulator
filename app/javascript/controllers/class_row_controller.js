@@ -1,7 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
 
-// One controller instance per <tbody> in the player_classes table: toggles
-// the expanded progression/features row and its chevron.
 export default class extends Controller {
   static targets = ["detail", "chevron"]
 

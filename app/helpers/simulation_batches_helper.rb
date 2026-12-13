@@ -28,18 +28,15 @@ module SimulationBatchesHelper
     number_to_percentage(value, precision: 1, separator: ",")
   end
 
-  # "Guerreiro · nível 4" or "Monstro · CR 1/4"
   def combatant_meta(sheet)
     sheet.combatant.monster? ? "Monstro · #{challenge_rating_label(sheet)}" : "#{sheet.player_class.name} · nível #{sheet.level}"
   end
 
-  # "CR 1/4", "CR 5"
   def challenge_rating_label(monster)
     rating = monster.challenge_rating.to_r
     "CR #{rating.denominator == 1 ? rating.to_i : rating}"
   end
 
-  # "Cimitarra +4, 1d6 + 2 cortante"; a multiattack's, "Mordida +3, 1d4 + 1 perfurante + Lança +3, 1d8 + 1 perfurante"
   def weapons_line(weapons)
     weapons.map do |weapon|
       payload = weapon.effect_payload
@@ -47,8 +44,6 @@ module SimulationBatchesHelper
     end.join(" + ")
   end
 
-  # "HP 12/12 · CA 16 · +5 · 1d8 cortante"; a monster's, whose settings have no weapon, "HP 7/10 · CA 15" (its informed maximum),
-  # or rolled, "HP 2d6 por cópia (2–12) · CA 15"
   def combat_line(settings, sheet)
     line = [ hit_points_line(settings, sheet), "CA #{settings["armor_class"]}" ]
     if settings.key?("damage_dice")

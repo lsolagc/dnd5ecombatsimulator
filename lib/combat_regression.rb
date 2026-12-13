@@ -1,10 +1,8 @@
-# The compositions the combat regression checks run on db/seeds: .okf/ops/combat-regression.md
 # Every helper that writes to the database must run inside a transaction that rolls back.
 module CombatRegression
   DIR = Rails.root.join("test/fixtures/files/combat_regression")
   SEEDS = (1..12).to_a
 
-  # Each spec is a seed character or monster (distinct per composition), changed only as prepare! reads it; gambits in add_rule!'s shorthand.
   COMPOSITIONS = {
     # 1v1, random: Champion crits, Second Wind, Action Surge on the random path, maneuvers at random.
     "campeao-vs-mestre" => {
@@ -79,13 +77,11 @@ module CombatRegression
   def query_baseline_path = DIR.join("queries.yml")
   def benchmark_baseline_path = DIR.join("benchmark.yml")
 
-  # Loads db/seeds. No need to pin the tables' physical order: the simulator reads spells and unlocks in
-  # a fixed order (PlayerCharacter#spells, #feature_unlocks).
+  # No need to pin the tables' physical order: the simulator reads spells and unlocks in a fixed order.
   def load_seeds!
     SeedData.load_all
   end
 
-  # Applies the composition's changes to the seed characters (load_seeds! must have run).
   def prepare!(composition)
     characters(composition).each do |spec|
       character = sheet(spec)
@@ -100,13 +96,11 @@ module CombatRegression
     end
   end
 
-  # defenses: { damage type => "I" | "R" | "V" } (Combatant::Defenses).
   def set_defenses!(character, defenses)
     character.combatant.update!(defenses:)
   end
 
-  # Runs the block with the composition applied, rolling the changes back (compositions change the same
-  # characters); returns the block's value.
+  # Rolls the changes back: compositions change the same characters.
   def within(composition)
     value = nil
     ActiveRecord::Base.transaction(requires_new: true) do
@@ -117,7 +111,7 @@ module CombatRegression
     value
   end
 
-  # One simulation on fresh records (HP, spell slots and caches start over).
+  # Fresh records: HP, spell slots and caches start over.
   def simulate(composition, seed)
     party_one, party_two = composition.values_at(:party_one, :party_two).map do |party|
       party.map { |spec| sheet(spec) }
@@ -125,7 +119,6 @@ module CombatRegression
     yield Combat::Simulator.new(party_one:, party_two:, seed:, max_rounds: composition[:max_rounds])
   end
 
-  # Queries run inside the block, schema lookups aside.
   def count_queries
     count = 0
     subscriber = ActiveSupport::Notifications.subscribe("sql.active_record") { |*, payload| count += 1 unless payload[:name] == "SCHEMA" }
@@ -135,13 +128,11 @@ module CombatRegression
     ActiveSupport::Notifications.unsubscribe(subscriber)
   end
 
-  # The highest query count of any seed of the composition.
   def queries_per_sim(composition)
     SEEDS.map { |seed| simulate(composition, seed) { |service| count_queries { service.call } } }.max
   end
 
-  # The result with record ids (which change between runs: sequences are not rolled back) replaced by
-  # stable labels: the combatant's character name, feature or spell slug. Any other id key fails loudly.
+  # Record ids change between runs (sequences are not rolled back): stable labels replace them, and any other id key fails loudly.
   def normalize(value, key = nil)
     case value
     when Hash then value.to_h { |k, v| [ k, normalize(v, k) ] }
@@ -159,7 +150,6 @@ module CombatRegression
     end
   end
 
-  # One benchmark sample: mean ms per simulation over every seed (the composition applied).
   def ms_per_sim(composition)
     services = SEEDS.map { |seed| simulate(composition, seed) { it } }
     elapsed_ms { services.each(&:call) } / services.size

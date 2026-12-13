@@ -1,7 +1,6 @@
 class PlayerClassesController < ApplicationController
   before_action :set_player_class, only: %i[ show edit update destroy ]
 
-  # GET /player_classes or /player_classes.json
   def index
     @player_classes = PlayerClass.includes(:class_level_progressions, class_features: :class_feature_unlocks).order(:name)
     @player_classes = @player_classes.where("name LIKE ?", "%#{PlayerClass.sanitize_sql_like(params[:q])}%") if params[:q].present?
@@ -11,20 +10,16 @@ class PlayerClassesController < ApplicationController
     @total_features_count = ClassFeature.count
   end
 
-  # GET /player_classes/1 or /player_classes/1.json
   def show
   end
 
-  # GET /player_classes/new
   def new
     @player_class = PlayerClass.new
   end
 
-  # GET /player_classes/1/edit
   def edit
   end
 
-  # POST /player_classes or /player_classes.json
   def create
     @player_class = PlayerClass.new(player_class_params)
 
@@ -39,7 +34,6 @@ class PlayerClassesController < ApplicationController
     end
   end
 
-  # PATCH/PUT /player_classes/1 or /player_classes/1.json
   def update
     respond_to do |format|
       if @player_class.update(player_class_params)
@@ -52,7 +46,6 @@ class PlayerClassesController < ApplicationController
     end
   end
 
-  # DELETE /player_classes/1 or /player_classes/1.json
   def destroy
     @player_class.destroy!
 
@@ -63,12 +56,10 @@ class PlayerClassesController < ApplicationController
   end
 
   private
-    # Use callbacks to share common setup or constraints between actions.
     def set_player_class
       @player_class = PlayerClass.find(params.expect(:id))
     end
 
-    # Only allow a list of trusted parameters through.
     def player_class_params
       params.expect(player_class: [ :name, :hit_die, :description, :spellcasting_modifier ])
     end

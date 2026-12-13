@@ -43,7 +43,9 @@ drift apart.
   previews recreate Bootstrap's and `application.scss`'s classes from the
   tokens; in the app, Bootstrap provides them.
 - **Light and dark themes** use Bootstrap's `data-bs-theme`, with the
-  Claro / Escuro / Sistema selector in the navbar. Every token has a value in
+  Claro / Escuro / Sistema selector in the navbar (`theme_controller.js`). The
+  choice is a `theme` cookie, read by the server on the next request; "Sistema"
+  resolves on the client through `prefers-color-scheme`. Every token has a value in
   both themes.[^ds-tokens]
 - **Interactions** use Stimulus, progress uses Turbo Streams, and charts are
   plain HTML and CSS (the win bar is `div`s). No React, no icon or chart

@@ -1,6 +1,4 @@
 class PlayerCharacterManeuver < ApplicationRecord
-  # Battle Master "maneuvers known" table (PHB 2014): minimum character level required
-  # to know that many maneuvers.
   KNOWN_MANEUVERS_BY_LEVEL = { 3 => 3, 7 => 5, 10 => 7, 15 => 9 }.freeze
 
   belongs_to :player_character

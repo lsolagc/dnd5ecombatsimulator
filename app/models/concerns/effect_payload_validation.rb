@@ -1,6 +1,5 @@
 require "active_support/concern"
 
-# Validates effect_payload against ClassFeatureUnlock::EFFECT_KINDS: .okf/models/class-feature-unlock.md (Effect vocabulary)
 module EffectPayloadValidation
   extend ActiveSupport::Concern
 

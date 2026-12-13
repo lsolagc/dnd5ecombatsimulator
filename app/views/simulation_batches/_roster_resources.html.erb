@@ -1,4 +1,3 @@
-<%# Locals: sheet, settings. The experiment's starting resources (#60): a tag per adjusted one, all of them in a popover. %>
 <% resources = SimulationBatch.resource_list(settings["resource_limits"]) %>
 <% if resources.any? %>
   <% start = ->(resource) { settings.dig("resources", resource.kind, resource.key) } %>

@@ -1,8 +1,5 @@
 module Combat
-  # One actor's turn as Combat::TurnRecords (glossary: Turn executor): .okf/architecture/combat-simulator.md
-  # rng draws the random picks and targets only; the dice roll on the global Random, which Combat::Simulator seeds.
   class TurnExecutor
-    # The `gambit` of a decision entry no rule drove: a random pick, or a gambit-driven actor whose rules all failed.
     RANDOM_GAMBIT = "aleatório"
     IDLE_GAMBIT = "nenhum aplicável: parado"
 
@@ -12,8 +9,6 @@ module Combat
       @policy = policy
     end
 
-    # The actor's decision entries for the turn (the turn passives are the simulator's): by its gambits when
-    # it has an enabled one, else a random option, War Magic's bonus attack and the random Action Surge.
     def take_turn(actor, round:, turn:)
       return gambit_turns(actor:, round:, turn:) if @policy.rules_for(actor).any?
 
@@ -31,8 +26,6 @@ module Combat
       records
     end
 
-    # Runs a chosen option as an action and returns its TurnRecord, without a gambit (the caller logs it).
-    # A gambit's pick (ActionOption#with target and gambit) aims at the rule's target, any other at #random_target.
     def run(actor:, option:, round:, turn:)
       case option.type
       when :attack
@@ -50,7 +43,6 @@ module Combat
       end
     end
 
-    # War Magic's bonus attack after the turn's normal option, or nil: .okf/architecture/combat-simulator.md
     def war_magic_turn(actor:, option:, round:, turn:)
       attacks = actor.feature_book.weapon_attacks_after(option.spell) if option.spell?
       return nil unless attacks
@@ -63,7 +55,6 @@ module Combat
       attack(actor:, round:, turn:, focus:, attacks:).with(bonus: true, gambit:)
     end
 
-    # The random Action Surge's extra action, or nil: .okf/architecture/combat-simulator.md
     def action_surge_turn(actor:, round:, turn:)
       return nil if @encounter.over?
 
@@ -78,7 +69,6 @@ module Combat
       run(actor:, option:, round:, turn:).with(extra: true, gambit: RANDOM_GAMBIT)
     end
 
-    # The random pick, with a caster's coin flip: .okf/architecture/combat-simulator.md (Turn resolution)
     def choose_at_random(actor:, options:)
       spell_options = options.select(&:spell?)
       if actor.spellcasting_feature.present? && spell_options.any?
@@ -89,7 +79,6 @@ module Combat
       end
     end
 
-    # A random living target of the payload's "target" kind (self, enemy or ally), or nil when none is left.
     def random_target(actor:, payload:)
       candidates = case payload["target"]
       when "self" then [ actor ]
@@ -103,7 +92,6 @@ module Combat
 
     private
 
-      # One evaluation of the gambit list as the turn's entries: .okf/architecture/combat-simulator.md (Gambits)
       def gambit_turns(actor:, round:, turn:, surging: false, extra: false)
         return [] if @encounter.over?
 
@@ -128,13 +116,10 @@ module Combat
         run(actor:, option:, round:, turn:).with(gambit: @policy.log(option.gambit))
       end
 
-      # A gambit-driven actor whose rules all failed stands idle for the turn.
       def idle_turn(actor:, round:, turn:)
         record(actor:, round:, turn:, action: { type: :idle }, gambit: IDLE_GAMBIT)
       end
 
-      # weapons: a monster's (MonsterFeatures, one per attack), nil for the sheet's; maneuver: a maneuver option, rider on the first hit; gambit, focus (War Magic) or neither (random) aims each attack.
-      # Target and rider rules: .okf/architecture/combat-simulator.md (Turn resolution, Gambits)
       def attack(actor:, round:, turn:, weapons: nil, maneuver: nil, gambit: nil, focus: nil, attacks: actor.attacks_per_action)
         enemy_party = @encounter.enemies_of(actor)
         entries = []
@@ -151,7 +136,6 @@ module Combat
         end
         action = CombatAction.new(source_type: :attack, source_id: nil, actor:, context: { weapons: })
 
-        # Others' next_attack_advantage marks, used up either way, or Blood Frenzy: .okf/architecture/combat-simulator.md (Statuses)
         advantage_against = ->(target) { target.take_statuses("next_attack_advantage", not_from: actor).any? || (actor.advantage_on_wounded? && target.wounded?) }
         ActionRunner.attack(action:, next_target:, attacks:, advantage_against:) do |target, result, advantage|
           riders = []
@@ -169,7 +153,6 @@ module Combat
 
           weapon = weapons&.fetch(entries.size)
           weapon_log = weapon ? { weapon_slug: weapon.slug, weapon_name: weapon.name } : {}
-          # Logged like any effect, minus kind and applied: .okf/architecture/combat-simulator.md (Turn resolution)
           effect = TurnRecord.serialize_results([ result ]).first.except(:kind, :applied)
           entries << { kind: :attack, target_id: target.id, target_name: target.name, **weapon_log, advantage:, riders: riders.map(&:to_h), **effect }
         end
@@ -177,8 +160,7 @@ module Combat
         record(actor:, round:, turn:, action: { type: :attack, riders: maneuver && [ Rider.for(feature: maneuver.class_feature).to_h ] }.compact, results: entries)
       end
 
-      # Rolls a hit's maneuver die (doubled on a crit), spends a superiority die, applies its statuses; the Combat::Rider.
-      # ponytail: the die is its own damage instance (own log line and resistance rounding); merge if it distorts a metric.
+      # ponytail: the maneuver die is its own damage instance (own log line and resistance rounding); merge if it distorts a metric.
       def apply_maneuver_rider(actor:, target:, maneuver:, crit:)
         feature = maneuver.class_feature
         action = CombatAction.new(source_type: :class_feature, source_id: feature.id, actor:, targets: [ target ])
@@ -215,7 +197,6 @@ module Combat
         payload = option.payload
         target = option.chosen_by_gambit? ? option.target : random_target(actor:, payload:)
 
-        # Eldritch Strike's mark, used up only by a spell with a save: .okf/architecture/combat-simulator.md (Statuses)
         disadvantage_on_save = payload["save"].present? && target&.take_statuses("disadvantage_on_next_save", from: actor).present?
 
         results = actor.cast_spell(spell, targets: [ target ].compact, disadvantage_on_save:)
@@ -229,7 +210,6 @@ module Combat
         })
       end
 
-      # The turn's log entry; the header (round, turn, actor) is built in Combat::TurnRecord.for.
       def record(actor:, round:, turn:, **entry)
         TurnRecord.for(actor:, party: @encounter.party_for(actor), round:, turn:, **entry)
       end

@@ -3,10 +3,6 @@ import { Controller } from "@hotwired/stimulus"
 const ABILITIES = ["strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma"]
 const FLAG_CYCLE = ["", "R", "I", "V"]
 
-// Drives the 4-step character creation wizard (rail nav, ability steppers,
-// R/I/V damage chips, offhand toggle, and the live RESUMO/Revisão preview).
-// Nothing here persists on its own — it only prepares the single form that
-// gets submitted for real on the last step.
 export default class extends Controller {
   static targets = [
     "railItem", "panel", "backButton", "nextButton", "submitButton", "stepsRemaining",
@@ -20,9 +16,7 @@ export default class extends Controller {
   static values = { editMode: Boolean }
 
   connect() {
-    // Editing an existing character already has valid data on every step, so
-    // all rail items are clickable from the start. Creation still gates
-    // navigation to steps visited in order (this.visited starts at [1]).
+    // An existing character already has valid data on every step.
     this.visited = this.editModeValue ? this.panelTargets.map((panel) => parseInt(panel.dataset.step, 10)) : [1]
     this.showStep(1)
     this.refreshAbilityModifiers()
@@ -30,8 +24,6 @@ export default class extends Controller {
     this.toggleFeatureGroup()
     this.refreshPreview()
   }
-
-  // --- step navigation ---
 
   next(event) {
     const step = this.currentStep() + 1
@@ -77,8 +69,6 @@ export default class extends Controller {
     if (step === lastStep) this.refreshPreview()
   }
 
-  // --- ability steppers ---
-
   incrementAbility(event) {
     this.stepAbility(event.currentTarget.dataset.ability, 1)
   }
@@ -118,8 +108,6 @@ export default class extends Controller {
     return input ? parseInt(input.value, 10) || 10 : 10
   }
 
-  // --- R/I/V damage chips ---
-
   cycleFlag(event) {
     const type = event.currentTarget.dataset.damageType
     const input = this.damageFlagInputTargets.find((el) => el.dataset.damageType === type)
@@ -139,8 +127,6 @@ export default class extends Controller {
     })
   }
 
-  // --- class change ---
-
   // Editing pre-fills the HP override with the character's current stored HP (tied to
   // its old class' hit die), so switching class would otherwise silently keep showing
   // that stale number instead of recalculating for the new class. Creating a character
@@ -150,8 +136,6 @@ export default class extends Controller {
     if (this.editModeValue) this.maxHpOverrideInputTarget.value = ""
   }
 
-  // --- features step (read-only, filtered by the selected class) ---
-
   toggleFeatureGroup() {
     const classId = this.classSelectTarget.value
     this.featureGroupTargets.forEach((group) => {
@@ -159,14 +143,10 @@ export default class extends Controller {
     })
   }
 
-  // --- offhand weapon (visual only, not persisted) ---
-
   toggleOffhand() {
     const hasName = this.offhandNameTarget.value.trim().length > 0
     this.offhandFieldTargets.forEach((field) => { field.disabled = !hasName })
   }
-
-  // --- live preview (RESUMO card + Revisão step) ---
 
   refreshPreview() {
     const name = this.nameInputTarget.value.trim() || "Sem nome"
@@ -201,7 +181,7 @@ export default class extends Controller {
     const hitDieValue = option ? parseInt(option.dataset.hitDieValue, 10) : null
     if (!hitDieValue) return "—"
 
-    // Mirrors PlayerCharacter#full_hit_points: max hit die + CON modifier at every level.
+    // Mirrors PlayerCharacter#full_hit_points.
     return level * (hitDieValue + this.modifierFor(this.abilityScore("constitution")))
   }
 }

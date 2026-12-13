@@ -10,7 +10,6 @@ class SimulationBatch < ApplicationRecord
 
   enum :status, %w[ pending running completed cancelled failed ].index_by(&:itself), default: "pending"
 
-  # A fixed seed always means exactly one (reproducible) simulation.
   before_validation { self.requested_count = 1 if seed.present? }
   before_validation :snapshot_blueprint_settings
   before_validation :snapshot_gambit_settings
@@ -19,7 +18,6 @@ class SimulationBatch < ApplicationRecord
   validates :seed, numericality: { only_integer: true, in: 0..MAX_SEED }, allow_nil: true
   validate :both_sides_have_distinct_existing_combatants
 
-  # The combat parameters a saved sheet (the blueprint) brings into an experiment, by kind: .okf/architecture/simulation-batches.md
   def self.blueprint_settings(sheet)
     combatant = sheet.combatant
     settings = { "current_hit_points" => sheet.max_hit_points, "armor_class" => combatant.armor_class, "defenses" => combatant.defenses.to_h }
@@ -29,8 +27,6 @@ class SimulationBatch < ApplicationRecord
                    "resources" => starting_resources(resource_limits(sheet)))
   end
 
-  # A character's limited resources (none with a maximum of 0: nothing to adjust), frozen into the experiment when it is created: { "uses" => { feature id => { "name", "max" } },
-  # "spell_slots" => { level => max } }. No maximum rolls dice in the 5e rules: .okf/models/feature-resources.md
   def self.resource_limits(sheet)
     features = sheet.feature_unlocks.to_h { |unlock| [ unlock.class_feature_id, unlock.class_feature ] }
     uses = Combat::FeatureBook.new(sheet).initial_uses.select { |_id, max| max.positive? }.to_h do |id, max|
@@ -39,7 +35,6 @@ class SimulationBatch < ApplicationRecord
     { "uses" => uses, "spell_slots" => sheet.spell_slots.select { |_level, slots| slots.positive? }.transform_keys(&:to_s) }
   end
 
-  # Every resource at its maximum, or at its start in +given+ ({ kind => { key => n } }); anything else in +given+ is dropped.
   def self.starting_resources(limits, given = {})
     limits.to_h do |kind, maxima|
       starts = given.is_a?(Hash) && given[kind].is_a?(Hash) ? given[kind] : {}
@@ -47,17 +42,15 @@ class SimulationBatch < ApplicationRecord
     end
   end
 
-  # One resource as the card, the experiment page and the errors show it: kind and key address it in resources.
   Resource = Data.define(:kind, :key, :name, :max)
 
-  # The resources of +limits+ (see resource_limits): features' uses by name, then spell slots by level (jsonb keeps no key order).
+  # Sorted here: jsonb keeps no key order.
   def self.resource_list(limits)
     uses = limits.to_h.fetch("uses", {}).map { |key, limit| Resource.new(kind: "uses", key:, name: limit["name"], max: limit["max"]) }
     slots = limits.to_h.fetch("spell_slots", {}).map { |key, max| Resource.new(kind: "spell_slots", key:, name: "Espaços de #{key}º nível", max:) }
     uses.sort_by(&:name) + slots.sort_by { |slot| slot.key.to_i }
   end
 
-  # Reads the form's { combatant id => { "side" => ..., settings } } into the sides and combatant_settings: .okf/architecture/simulation-batches.md
   def combatants=(entries)
     entries = entries.to_h.deep_stringify_keys
     self.party_one_ids = entries.select { |_id, entry| entry["side"] == "party_one" }.keys.map(&:to_i)
@@ -78,7 +71,6 @@ class SimulationBatch < ApplicationRecord
     end
   end
 
-  # A new, unsaved experiment with the same combatants and parameters, ready to be tweaked and run again.
   # The names are left out: the new batch freezes each combatant's name as it is then.
   def rerun
     SimulationBatch.new(slice(:party_one_ids, :party_two_ids, :requested_count, :seed)
@@ -93,8 +85,6 @@ class SimulationBatch < ApplicationRecord
     completed? || cancelled? || failed?
   end
 
-  # Fresh, read-only instances on every call, with the experiment's parameters applied in memory on top of
-  # the blueprint: the simulator only reads them (a save raises ActiveRecord::ReadOnlyRecord).
   def party_one
     build_party(party_one_ids)
   end
@@ -103,24 +93,20 @@ class SimulationBatch < ApplicationRecord
     build_party(party_two_ids)
   end
 
-  # The experiment's starting HP, { combatant id => HP }, for Combat::Simulator's hit_points:.
   def hit_points
     (party_one_ids + party_two_ids).index_with { |id| combatant_settings.dig(id.to_s, "current_hit_points") }
   end
 
-  # The monsters' informed maximum HP, { combatant id => HP }, for Combat::Simulator's max_hit_points:. Characters, and an
-  # experiment saved before it existed, have none: the sheet's.
+  # Characters, and an experiment saved before it existed, have none: the sheet's.
   def max_hit_points
     (party_one_ids + party_two_ids).index_with { |id| combatant_settings.dig(id.to_s, "max_hit_points") }.compact
   end
 
-  # The combatant ids whose copies roll their maximum HP in every simulation, for Combat::Simulator's roll_hit_points:.
   def roll_hit_points
     (party_one_ids + party_two_ids).select { |id| combatant_settings.dig(id.to_s, "roll_hit_points") == true }
   end
 
-  # The characters' starting resources, { combatant id => { "uses" => ..., "spell_slots" => ... } }, for Combat::Simulator's
-  # resources:. An experiment saved before they existed has none: its characters start full.
+  # An experiment saved before they existed has none: its characters start full.
   def resources
     (party_one_ids + party_two_ids).index_with { |id| combatant_settings.dig(id.to_s, "resources") }.compact
   end
@@ -134,7 +120,6 @@ class SimulationBatch < ApplicationRecord
     SimulationBatch.where(id:, status: "pending").update_all(status: "running", started_at: Time.current)
   end
 
-  # True for the one worker whose simulation was the last one in.
   def complete_if_done!
     SimulationBatch.where(id:, status: "running")
       .where("(SELECT COUNT(*) FROM simulation_runs WHERE simulation_runs.simulation_batch_id = simulation_batches.id) >= requested_count")
@@ -145,8 +130,7 @@ class SimulationBatch < ApplicationRecord
     SimulationBatch.where(id:, status: %w[ pending running ]).update_all(status: "failed", error_message: message, updated_at: Time.current)
   end
 
-  # Morphs the experiment page's status frame (progress or result) for everyone watching it. Throttled
-  # across workers unless forced (the final state must always get through).
+  # Throttled across workers unless forced: the final state must always get through.
   def broadcast_progress(force: false)
     return unless force || claim_progress_broadcast
 
@@ -154,7 +138,6 @@ class SimulationBatch < ApplicationRecord
     broadcast_update_to self, target: "batch_status", partial: "simulation_batches/status", locals: { batch: self }, attributes: { method: :morph }
   end
 
-  # Simulations finished per second of wall-clock time since the first one started.
   def simulations_per_second
     return if started_at.nil?
 
@@ -183,7 +166,6 @@ class SimulationBatch < ApplicationRecord
     }
   end
 
-  # The download (simulacoes-batch-<id>.json): see SimulationBatch::LogExport.
   def logs_json
     LogExport.new(self).json
   end
@@ -207,17 +189,14 @@ class SimulationBatch < ApplicationRecord
       Integer(text, 10, exception: false) || text
     end
 
-    # A monster's sheet comes once per copy, the same instance.
     def build_party(ids)
       sheets(ids).flat_map { |sheet| [ apply_settings(sheet) ] * quantity_of(sheet) }
     end
 
-    # How many copies of the sheet fight: a character is always one.
     def quantity_of(sheet)
       sheet.combatant.monster? ? settings_for(sheet).fetch("quantity", 1) : 1
     end
 
-    # The sheets whose Combatants have these ids, each once.
     def sheets(combatant_ids)
       PlayerCharacter.includes(:combatant, :player_class).where(id: Combatant.player_characters.where(id: combatant_ids).select(:combatable_id)) +
         Monster.includes(:combatant, :monster_features).where(id: Combatant.monsters.where(id: combatant_ids).select(:combatable_id))
@@ -237,7 +216,6 @@ class SimulationBatch < ApplicationRecord
       @blueprints ||= sheets(party_one_ids + party_two_ids).index_by { |sheet| sheet.combatant.id }
     end
 
-    # One settings entry per selected combatant with its kind's keys, missing ones from the blueprint, the name frozen once: .okf/architecture/simulation-batches.md
     def snapshot_blueprint_settings
       self.party_one_ids = party_one_ids.compact.uniq
       self.party_two_ids = party_two_ids.compact.uniq
@@ -250,8 +228,6 @@ class SimulationBatch < ApplicationRecord
       end
     end
 
-    # The kind's keys (any missing from the blueprint) and the name frozen; a rolled monster's HP fields, unread, the blueprint's;
-    # a character's resources checked against limits frozen from the sheet, not the form.
     def new_settings(sheet, settings, blueprint)
       settings = settings.slice("name", *blueprint.keys).reverse_merge("name" => sheet.name, **blueprint)
       settings.merge!(blueprint.slice("max_hit_points", "current_hit_points")) if settings["roll_hit_points"] == true
@@ -261,8 +237,6 @@ class SimulationBatch < ApplicationRecord
       settings.merge("resources" => self.class.starting_resources(limits, settings["resources"]), "resource_limits" => limits)
     end
 
-    # Copies each combatant's gambits (every rule, in priority order) once, when the batch is created:
-    # every run simulates from this copy, so editing the rules later changes neither the runs nor the log.
     def snapshot_gambit_settings
       self.gambit_settings = blueprints.to_h do |id, sheet|
         [ id.to_s, gambit_settings[id.to_s] || sheet.gambits.sort_by(&:position).map(&:snapshot) ]
@@ -293,7 +267,6 @@ class SimulationBatch < ApplicationRecord
       problems.each { |problem| errors.add(:base, "#{sheet.name}: #{problem}") }
     end
 
-    # A rolled monster's are not read. An informed maximum within the hit dice's range (else the starting HP goes up to the sheet's).
     def hit_point_problems(sheet, settings)
       return [] if settings["roll_hit_points"] == true
 

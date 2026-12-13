@@ -1,7 +1,4 @@
-# Gambits of the dev-only characters (`bin/rails gambits:brenna_corwin`): .okf/architecture/gambits-decisions.md (Dev characters: Brenna and Corwin)
-# Idempotent, in one transaction for all: a missing character or feature aborts the whole run, changing nothing.
 module GambitSetups
-  # Rules in priority order. action: :attack or the slug of a feature of the character's class.
   BRENNA_CORWIN = {
     "Brenna Ironhide" => [
       { target: :self, criterion: :hp_below, value: 50, action: "second-wind", enabled: true },
@@ -24,8 +21,6 @@ module GambitSetups
 
   module_function
 
-  # Returns { character => [gambits] }. Raises ActiveRecord::RecordNotFound (name or slug in the
-  # message) or ActiveRecord::RecordInvalid, after rolling everything back.
   def apply!(setups = BRENNA_CORWIN)
     Gambit.transaction do
       setups.to_h do |name, rules|

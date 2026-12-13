@@ -1,7 +1,5 @@
 module Dice
-  # A d20 roll that re-rolls once for advantage/disadvantage, rolls holding both dice: .okf/architecture/combat-effect-pipeline.md
   class D20Roll < RollResult
-    # advantage: true with advantage, false with disadvantage, nil a single die.
     def initialize(natural:, total:, modifier:, rolls: [ natural ], advantage: nil)
       super(natural:, total:, rolls:)
       @modifier = modifier
@@ -12,8 +10,6 @@ module Dice
 
     def with_disadvantage = paired_with(Dice.d20(modifier: @modifier).natural, advantage: false)
 
-    # Rerolls one die, the lower (5e): with disadvantage the one that counts, with advantage the only one that can
-    # improve; the higher stays. A single die is just rolled again.
     def reroll_lower_die
       fresh = Dice.d20(modifier: @modifier)
       return fresh if @advantage.nil?
