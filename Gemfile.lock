@@ -173,6 +173,7 @@ GEM
     matrix (0.4.2)
     mini_mime (1.1.5)
     minitest (5.25.5)
+    minitest-mock (5.27.0)
     msgpack (1.8.0)
     net-imap (0.5.6)
       date
@@ -393,6 +394,7 @@ DEPENDENCIES
   importmap-rails
   jbuilder
   kamal
+  minitest-mock
   pg (~> 1.1)
   propshaft
   puma (>= 5.0)
