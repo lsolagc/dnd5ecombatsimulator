@@ -64,10 +64,10 @@ class CombatSimulatorGambitCoverageTest < ActiveSupport::TestCase
     enemy.heal(1)
     assert_equal enemy, policy.target(actor:, gambit:)
 
-    # 63/125 = 50.4%: above 50% even though it rounds to 50.
-    enemy.character.max_hit_points = 125
-    enemy.heal(52)
-    assert_equal enemy, policy.target(actor:, gambit:)
+    # 63/125 = 50.4%: above 50% even though it rounds to 50. The participant's maximum, not the sheet's (20).
+    healthy = Combat::Participant.new(enemy.character, max_hit_points: 125, hit_points: 63)
+    encounter = Combat::Encounter.new(party_one: [ actor ], party_two: [ healthy ])
+    assert_equal healthy, Combat::GambitPolicy.new(encounter:, rng: Random.new(1)).target(actor:, gambit:)
   end
 
   test "highest_hp picks the healthiest enemy, ties going to initiative order" do

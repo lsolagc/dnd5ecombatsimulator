@@ -3,14 +3,14 @@ module Combat
   class Participant
     # What the combat pipeline reads of whoever fights: the simulator, TurnRecord, EffectResolver (the weapon),
     # EffectExecutor (attack, AC, save DC), RollContext and SavingThrow (level, proficiency, ability modifiers).
-    delegate :level, :max_hit_points, :initiative, :armor_class,
+    delegate :level, :initiative, :armor_class,
              :damage_dice, :damage_type, :attacks_per_action, :weapon_attack_bonus, :weapon_damage_modifier, :critical_hit_threshold,
              :proficiency_bonus, :spellcasting_feature, :spell_save_dc, :spell_attack_bonus, :spells, :gambits,
              :passive_effect_payloads, :defenses, :attack_options, :advantage_on_wounded?,
              *AbilityScores::ABILITY_SCORE_COLUMNS.map { |ability| :"#{ability}_modifier" },
              to: :character
 
-    attr_reader :character, :current_hit_points, :feature_book, :statuses
+    attr_reader :character, :max_hit_points, :current_hit_points, :feature_book, :statuses
 
     # The log's actor_id/target_id ("7-1" for a numbered copy): .okf/architecture/combat-simulator.md (Participant)
     def id = @copy ? "#{combatant_id}-#{@copy}" : combatant_id
@@ -20,12 +20,13 @@ module Combat
     # The Combatant's id, every copy's alike and not the sheet's: the key of Combat::Simulator's hit_points:/gambits:.
     def combatant_id = character.combatant.id
 
-    # hit_points: the sheet's maximum by default; resources: { "uses" => { feature id => n }, "spell_slots" => { level => n } },
+    # max_hit_points: the sheet's by default; hit_points: the maximum by default; resources: { "uses" => { feature id => n }, "spell_slots" => { level => n } },
     # the sheet's maximum for any left out; copy: its number, nil when the sheet fights once; rolls uses: .okf/architecture/combat-simulator.md (Participant)
-    def initialize(character, hit_points: nil, resources: nil, copy: nil)
+    def initialize(character, max_hit_points: nil, hit_points: nil, resources: nil, copy: nil)
       @character = character
       @copy = copy
-      @current_hit_points = hit_points || character.max_hit_points
+      @max_hit_points = max_hit_points || character.max_hit_points
+      @current_hit_points = hit_points || @max_hit_points
       @feature_book = FeatureBook.new(character)
       @uses = @feature_book.initial_uses.merge(resources.to_h.fetch("uses", {}).transform_keys(&:to_i))
       @available_spell_slots = character.spell_slots.merge(resources.to_h.fetch("spell_slots", {}).transform_keys(&:to_i))

@@ -32,10 +32,10 @@ class Combat::GambitPolicyTest < ActiveSupport::TestCase
     enemy.take_damage(amount: 1, damage_type: "force")
     assert_equal enemy, policy.target(actor:, gambit:)
 
-    # 62/125 = 49.6%: below 50% even though it rounds to 50.
-    enemy.character.max_hit_points = 125
-    enemy.heal(57)
-    assert_equal enemy, policy.target(actor:, gambit:)
+    # 62/125 = 49.6%: below 50% even though it rounds to 50. The participant's maximum, not the sheet's (12).
+    weak = Combat::Participant.new(enemy.character, max_hit_points: 125, hit_points: 62)
+    encounter = Combat::Encounter.new(party_one: [ actor ], party_two: [ weak ])
+    assert_equal weak, Combat::GambitPolicy.new(encounter:, rng: Random.new(1)).target(actor:, gambit:)
   end
 
   test "hp_below 100 fires on any HP missing, at any of them" do
