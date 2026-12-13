@@ -1,10 +1,7 @@
 module Combat
-  # A 5e saving throw by a combat actor: .okf/architecture/combat-effect-pipeline.md (Data shape: `effect_payload`)
   class SavingThrow
     attr_reader :ability, :dc, :natural, :total, :success, :rerolls_used
 
-    # rerolls: the actor's Combat::Rerolls (Participant#rerolls_for), each used at most once, in order, while the
-    # save fails; rerolls_used lists those it used, for the actor to spend (Participant#spend_rerolls!).
     def initialize(actor:, ability:, dc:, advantage: false, disadvantage: false, rerolls: [])
       @ability = ability.to_s
       @dc = dc.to_i

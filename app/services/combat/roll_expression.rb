@@ -1,5 +1,4 @@
 module Combat
-  # Parses and evaluates a roll expression such as "1d10 + actor_level": .okf/architecture/combat-effect-pipeline.md (Contract)
   class RollExpression
     DICE_PATTERN     = /\A\d+d\d+\z/i
     NUMBER_PATTERN   = /\A\d+\z/
@@ -10,8 +9,6 @@ module Combat
       @expression = expression.to_s.downcase.gsub(/\s+/, "")
     end
 
-    # crit: a critical hit rolls twice the dice of every dice term (5e), never doubling the flat modifiers.
-    # The outcome's dice are the terms as rolled ("2d10" for a critical "1d10"), its rolls one value per die.
     def resolve(context:, crit: false)
       tokens = tokenize
 

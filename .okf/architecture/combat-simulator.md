@@ -374,7 +374,7 @@ owns what changes during the fight, and nothing writes the sheet:
 | State | API |
 |---|---|
 | maximum HP | `max_hit_points`: its own (`max_hit_points:`, the sheet's when not given, or rolled), fixed for the fight; `wounded?`, healing, the HP gambits and the HP-fraction passives read it, never the sheet's (#58) |
-| current HP | `current_hit_points`, `dead?`, `take_damage(amount:, damage_type:)` (after `defenses.apply`, floored at 0), `heal(amount)` (capped at the maximum) |
+| current HP | `current_hit_points`, `dead?`, `take_damage(amount:, damage_type:)` (after `defenses.apply`, floored at 0), `heal(amount)` (capped at the maximum; from above it, a heal brings it down to it) |
 | spell slots left | `available_spell_slots` (from `PlayerCharacter#spell_slots`, a level in `resources:` replacing it), `cast_spell(spell, targets:, disadvantage_on_save:)` (spends a slot of the spell's level, none for a cantrip) |
 | uses left | `uses_left(class_feature_id)` (nil: unlimited), `spend_use!(class_feature_id)` (floored at 0), from `FeatureBook#initial_uses`, a feature in `resources:` replacing it |
 | rerolls | `rerolls_for(:saving_throw)`: `FeatureBook#rerolls` with a use left; `spend_rerolls!(saving_throw)`: a use of each reroll the save used. Both called only by `EffectExecutor#apply_save` (see [combat-effect-pipeline.md](/architecture/combat-effect-pipeline.md)), so a feature, a spell or a maneuver with a save reroll alike; the turn executor decides nothing about rerolls |

@@ -1,5 +1,4 @@
 module Combat
-  # Runs the pipeline, CombatAction → EffectResolver → EffectExecutor: one EffectExecutor::Result per EffectInstance.
   class ActionRunner
     def self.call(action:, disadvantage_on_save: false, crit: false)
       effects = EffectResolver.call(action:)
@@ -10,8 +9,6 @@ module Combat
       end
     end
 
-    # The Attack action: up to +attacks+ times each of the action's weapons, every attack at next_target's pick (nil ends it),
-    # yielding and returning each [target, result, advantage]. See .okf/architecture/combat-effect-pipeline.md (Contract)
     def self.attack(action:, next_target:, advantage_against: ->(_target) { false }, attacks: action.actor.attacks_per_action)
       effects = EffectResolver.call(action:)
       made = []

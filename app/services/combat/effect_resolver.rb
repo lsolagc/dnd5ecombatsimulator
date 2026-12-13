@@ -1,5 +1,4 @@
 module Combat
-  # Translates a CombatAction into its EffectInstances, by source_type: .okf/architecture/combat-effect-pipeline.md (Contract)
   class EffectResolver
     def self.call(action:)
       new(action:).call

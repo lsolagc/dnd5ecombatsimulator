@@ -1,5 +1,4 @@
 module Combat
-  # One entry of a round's turns in the round_log (glossary: Turn record): .okf/architecture/combat-simulator.md (Turn resolution)
   TurnRecord = Data.define(:round, :turn, :actor_id, :actor_name, :actor_party, :action, :results, :gambit, :extra, :bonus) do
     def self.for(actor:, party:, round:, turn:, action:, results: [], **flags)
       new(round:, turn:, actor_id: actor.id, actor_name: actor.name, actor_party: party, action:, results:, **flags)
@@ -9,8 +8,6 @@ module Combat
       super
     end
 
-    # The logged hashes of Combat::EffectExecutor results (a record's results); attack_roll only when the
-    # effect made one.
     def self.serialize_results(results)
       results.map do |result|
         serialized = {

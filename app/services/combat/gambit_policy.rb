@@ -1,6 +1,4 @@
 module Combat
-  # The choice of a gambit-driven actor's action (glossary: Gambit policy): .okf/architecture/combat-simulator.md (Gambits)
-  # rng draws the target when a rule's criterion leaves several.
   class GambitPolicy
     def initialize(encounter:, rng:, gambits: nil)
       @encounter = encounter
@@ -10,7 +8,6 @@ module Combat
       @rules = {}
     end
 
-    # The actor's enabled rules by priority (position 1 first), loaded once.
     def rules_for(actor)
       @rules[actor.combatant_id] ||= if @settings
         @settings.fetch(actor.combatant_id.to_s, []).sort_by { |rule| rule["position"] }.select { |rule| rule["enabled"] }.map do |rule|
@@ -21,8 +18,6 @@ module Combat
       end
     end
 
-    # The winning rule's option (one of options, or Action Surge), with the rule's target and gambit set
-    # (ActionOption#with), or nil when no rule fires. surging: inside an Action Surge, whose rules are skipped.
     def choose(actor:, options:, surging: false)
       surge = actor.action_surge_option unless surging
       options += [ surge ] if surge
@@ -39,8 +34,6 @@ module Combat
       nil
     end
 
-    # The rule's target among the living participants on its side: one drawn from those the criterion fits, or the
-    # lowest/highest HP (ties go to whoever comes first in initiative). Nil when nobody qualifies.
     def target(actor:, gambit:)
       pool = case gambit.target
       when "self" then [ actor ]
@@ -62,7 +55,6 @@ module Combat
       fitting.sample(random: @rng)
     end
 
-    # The decision entry's gambit: { position:, rule: }, with the copy's label when it came from one.
     def log(gambit)
       { position: gambit.position, rule: @labels[gambit] || gambit.label }
     end
@@ -78,8 +70,6 @@ module Combat
         end
       end
 
-      # The actor's remaining resource for the rule's own action: spell slots of the spell's level, else the
-      # feature's uses (the superiority-dice pool for maneuvers). Unlimited uses always pass.
       def resource_at_least?(actor, option, minimum)
         remaining = option.spell? ? actor.available_spell_slots[option.spell.level].to_i : option.uses_remaining
         !remaining.is_a?(Integer) || remaining >= minimum

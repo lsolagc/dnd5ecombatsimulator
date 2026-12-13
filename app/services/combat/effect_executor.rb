@@ -1,15 +1,10 @@
 module Combat
-  # Applies an EffectInstance to a Combat::Participant (its HP: #take_damage, #heal) and returns a Result.
-  # Result fields: .okf/architecture/combat-effect-pipeline.md (Contract, 3. Execution)
   class EffectExecutor
     Result = Data.define(:kind, :applied, :amount, :hp_before, :hp_after, :roll_outcome, :saving_throw, :attack_roll)
     AttackRoll = Data.define(:natural, :total, :armor_class, :hit, :crit)
 
-    # A save "dc" of this value means the actor's spell save DC instead of a fixed number.
     SPELL_SAVE_DC = "spell"
 
-    # crit: the effect rides on a weapon attack that was a critical hit (doubles its dice).
-    # advantage: the effect's attack roll is made with advantage.
     def self.call(effect:, actor:, target:, disadvantage_on_save: false, crit: false, advantage: false)
       new(effect:, actor:, target:, disadvantage_on_save:, crit:, advantage:).execute
     end
@@ -87,7 +82,6 @@ module Combat
         RollExpression.new(expression: @effect.roll_expression).resolve(context:, crit: !!crit)
       end
 
-      # Hit and crit rules of a spell or weapon attack: .okf/architecture/combat-effect-pipeline.md
       def roll_attack(target)
         weapon = @effect.attack == "weapon"
         roll = Dice.d20(modifier: @effect.attack_bonus || (weapon ? @actor.weapon_attack_bonus : @actor.spell_attack_bonus))
@@ -99,12 +93,11 @@ module Combat
                        crit: roll.natural >= (weapon ? @actor.critical_hit_threshold : 20))
       end
 
-      # [effective_amount, saving_throw] after the target's save; saving_throw is nil when the effect has none.
       def apply_save(full_amount:, target:)
         save = @effect.save
         return [ full_amount, nil ] unless save
 
-        # The one place a save's rerolls are decided and spent, whatever the action: .okf/architecture/combat-effect-pipeline.md
+        # The one place a save's rerolls are decided and spent, whatever the action.
         saving_throw = SavingThrow.new(actor: target, ability: save.fetch("ability"), dc: save_dc(save), disadvantage: @disadvantage_on_save,
                                        rerolls: target.rerolls_for(:saving_throw))
         target.spend_rerolls!(saving_throw)
