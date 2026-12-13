@@ -28,7 +28,6 @@ $primary: #b3563c;
   font-weight: 600;
 }
 
-// --- Simulation experiments ---
 // Side colors are categorical identity (validated with the dataviz palette checker, light and dark):
 // A blue, B orange, "no winner" a neutral gray. Text never wears them; they mark borders, dots and bars.
 :root,
@@ -66,7 +65,6 @@ $primary: #b3563c;
   padding: 1.5rem;
 }
 
-// Sides
 .sim-side {
   height: 100%;
   border: 1px solid var(--bs-border-color);
@@ -109,7 +107,6 @@ $primary: #b3563c;
 .sim-side:has(.sim-card) .sim-side__empty { display: none; }
 .sim-side__picker { margin-top: .75rem; }
 
-// Combatant cards
 .sim-card {
   border: 1px solid var(--bs-border-color);
   border-left: 3px solid var(--sim-side-color);
@@ -169,7 +166,6 @@ $primary: #b3563c;
   text-overflow: ellipsis;
 }
 
-// A value moved away from the character sheet for this experiment.
 .sim-field.is-edited label { color: var(--bs-primary-text-emphasis); }
 .sim-field.is-edited label::after { content: " •"; }
 .sim-field.is-edited .form-control,
@@ -237,7 +233,6 @@ $primary: #b3563c;
 .sim-card__defenses[open] summary { margin-bottom: .5rem; }
 
 .sim-card__gambits, .sim-card__weapons { margin: .75rem 0 0; font-size: .8125rem; }
-// 4+ combatants on a side: each card's rules collapse to one line (full text in the title).
 .sim-side__list:has(> .sim-card:nth-child(4)) .sim-card__gambits { display: flex; gap: .25rem; white-space: nowrap; }
 .sim-side__list:has(> .sim-card:nth-child(4)) .sim-card__gambits-rules { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
@@ -255,7 +250,6 @@ $primary: #b3563c;
 .sim-chip.is-active .sim-chip__button { border-color: var(--bs-body-color); font-weight: 600; }
 .sim-chip.is-edited .sim-chip__button { border-color: var(--bs-primary); color: var(--bs-primary-text-emphasis); }
 
-// Run bar
 .sim-run {
   position: sticky;
   bottom: 0;
@@ -282,7 +276,6 @@ $primary: #b3563c;
   .sim-run__submit .btn { width: 100%; }
 }
 
-// Experiment page
 .sim-roster { display: grid; gap: .75rem; margin: 0; padding: 0; list-style: none; }
 .sim-roster__item { border-left: 3px solid var(--sim-side-color); padding-left: .75rem; }
 .sim-roster__head { display: flex; justify-content: space-between; gap: .5rem; }
@@ -293,7 +286,6 @@ $primary: #b3563c;
 .sim-roster__gambits summary { cursor: pointer; }
 .sim-roster__gambits[open] summary { margin-bottom: .25rem; }
 
-// GambitSummary: the rules in priority order; a switched-off rule also says "(desligado)".
 .gambit-summary { display: grid; gap: .125rem; margin: 0; padding: 0; list-style: none; }
 .gambit-summary b { margin-right: .25rem; }
 .gambit-summary .is-off { color: var(--bs-secondary-color); opacity: .75; }
@@ -303,7 +295,6 @@ $primary: #b3563c;
   font-size: .75rem;
   padding: 0 .5rem;
 }
-// A value this experiment changed from the sheet, in the edited-field color.
 .sim-tag--adjusted { border-color: var(--bs-primary); color: var(--bs-primary-text-emphasis); }
 .sim-adjusted { color: var(--bs-primary-text-emphasis); font-weight: 600; }
 
@@ -364,7 +355,6 @@ $primary: #b3563c;
   background: var(--sim-side-color);
 }
 
-// 100% win-rate bar: 2px surface gaps between segments, 4px rounded ends.
 .sim-winbar {
   display: flex;
   gap: 2px;

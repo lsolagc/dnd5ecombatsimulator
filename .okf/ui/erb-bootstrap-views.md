@@ -117,6 +117,9 @@ submits.
   server round-trip between steps, one form submitted on the last step. The Revisão HP
   preview (`hpPreview`) mirrors `PlayerCharacter#full_hit_points` (`level × (hit die + CON
   modifier)`) and always shows a number, at any level, unless an HP override is typed.
+  Creating, the rail opens only the steps visited in order; editing (`editModeValue`), every
+  step is clickable from the start, and a class change clears the HP override, which holds
+  the stored HP of the old class.
   Ability score steppers, armor class, and speed write to
   `player_character[combatant_attributes][...]`, which
   [PlayerCharacter](/models/player-character.md) now accepts via

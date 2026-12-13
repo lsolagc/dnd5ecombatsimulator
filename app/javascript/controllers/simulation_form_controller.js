@@ -3,9 +3,6 @@ import { Controller } from "@hotwired/stimulus"
 const DEFENSE_CYCLE = ["", "R", "I", "V"]
 const DEFENSE_NAMES = { R: "resistente", I: "imune", V: "vulnerável" }
 
-// Experiment builder: adds/removes combatant cards per side from server-rendered
-// <template>s (one per character or monster, each on one side only), marks the
-// fields edited away from the sheet, and locks the count at 1 with a seed.
 export default class extends Controller {
   static targets = ["seed", "count", "countHint", "template", "list", "picker", "card", "summary"]
 
@@ -49,7 +46,6 @@ export default class extends Controller {
     this.refresh(event.target.closest(".sim-card"))
   }
 
-  // A resource's − / + : one less or one more, within 0 and the sheet's maximum.
   step(event) {
     const button = event.currentTarget
     const input = button.parentElement.querySelector("input")
@@ -58,7 +54,6 @@ export default class extends Controller {
     this.refresh(button.closest(".sim-card"))
   }
 
-  // A monster's starting HP follows its maximum while it is full; the maximum caps it.
   followMax(event) {
     const card = event.currentTarget.closest(".sim-card")
     const current = card.querySelector("[name$='[current_hit_points]']")
@@ -68,7 +63,6 @@ export default class extends Controller {
     suffix.textContent = `/${event.currentTarget.value}`
   }
 
-  // "Rolar": every copy rolls its maximum HP in every simulation, so neither HP field is read.
   toggleRoll(event) {
     const card = event.currentTarget.closest(".sim-card")
     card.querySelector("[data-roll-input]").value = String(event.currentTarget.checked)
@@ -95,7 +89,6 @@ export default class extends Controller {
     this.summarize()
   }
 
-  // Edited markers, the per-card edit count and the defenses summary line.
   refresh(card) {
     let edits = 0
     card.querySelectorAll("[data-blueprint]").forEach((input) => {
@@ -128,7 +121,6 @@ export default class extends Controller {
     card.querySelector("[data-defense-summary]").textContent = active.length ? active.join(" · ") : "nenhuma"
   }
 
-  // Keeps the pickers, side counters and run summary in step with the cards on the page.
   sync() {
     const chosen = new Set(this.cardTargets.map((card) => card.dataset.combatantId))
     this.pickerTargets.forEach((picker) => {
@@ -149,7 +141,6 @@ export default class extends Controller {
     this.summaryTarget.textContent = a && b ? `${a} contra ${b} · ${simulations}` : "Os dois lados precisam de pelo menos um combatente"
   }
 
-  // A monster counts its copies; while its quantity is blank or invalid, one.
   combatantsIn(list) {
     return Array.from(list.querySelectorAll(".sim-card")).reduce((total, card) => {
       const quantity = card.querySelector("[data-quantity-input]")

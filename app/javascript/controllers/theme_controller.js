@@ -1,8 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Segmented Claro/Escuro/Sistema control. Persists the raw preference in a
-// cookie (read server-side on the next request) and resolves "system" via
-// prefers-color-scheme on the client.
 export default class extends Controller {
   static targets = ["option"]
   static values = { preference: String }
