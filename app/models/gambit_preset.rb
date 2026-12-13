@@ -1,5 +1,3 @@
-# A named copy of a character's gambits, created and overwritten from a character's gambits screen and
-# applied to others. Copies go both ways (GambitOwner#copy_gambits_from): no link is kept to any character.
 class GambitPreset < ApplicationRecord
   include GambitOwner
 

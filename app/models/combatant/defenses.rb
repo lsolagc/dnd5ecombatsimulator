@@ -1,7 +1,5 @@
-# A combatant's defenses, { damage type => "I" | "R" | "V" }, immutable: .okf/models/combatant.md (Defenses)
 class Combatant::Defenses
   TYPES = ConditionAndDamageTypeFormatValidator::EXPECTED_STRUCTURE["damage_types"]
-  # Flag => the Combatant column it lives in, in reading precedence (an immunity outranks a resistance).
   FLAGS = { "I" => "immunities", "R" => "resistances", "V" => "vulnerabilities" }.freeze
 
   def self.of(combatant)
@@ -11,7 +9,6 @@ class Combatant::Defenses
     end.to_h)
   end
 
-  # flags: { damage type => flag } (a Hash or Defenses); raises ArgumentError on an unknown type or flag.
   def initialize(flags = {})
     @flags = flags.to_h.to_h { |type, flag| [ type.to_s, flag ] }.freeze
     invalid = @flags.reject { |type, flag| TYPES.include?(type) && FLAGS.key?(flag) }
@@ -27,8 +24,6 @@ class Combatant::Defenses
   def vulnerable_to?(type) = flag(type) == "V"
   def ==(other) = other.is_a?(self.class) && to_h == other.to_h
 
-  # The damage after the defense: none for an immunity, halved (rounded down) for a resistance, doubled for a
-  # vulnerability.
   def apply(amount, damage_type)
     case flag(damage_type)
     when "I" then 0
@@ -38,7 +33,6 @@ class Combatant::Defenses
     end
   end
 
-  # The three columns written back: every damage type true/false, the other sections (conditions) untouched.
   def columns_for(combatant)
     FLAGS.to_h do |flag, column|
       [ column, combatant.public_send(column).merge("damage_types" => TYPES.index_with { |type| @flags[type] == flag }) ]

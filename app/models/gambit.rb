@@ -1,11 +1,8 @@
-# One FFXII-style turn rule, "target: criterion → action": .okf/models/gambit.md
 class Gambit < ApplicationRecord
   MAX_PER_OWNER = 6
 
   TARGET_LABELS = { "self" => "Self", "ally" => "Aliado", "enemy" => "Inimigo" }.freeze
-  # Targets a rule may use for each natural target of its action (the effect payload's "target").
   COMPATIBLE_TARGETS = { "self" => %w[self], "enemy" => %w[enemy], "ally" => %w[ally self] }.freeze
-  # The criteria as the gambits screen offers them (criterion_label renders them with their value).
   CRITERION_LABELS = {
     "any" => "Qualquer", "hp_below" => "HP abaixo de (%)", "hp_above" => "HP acima de (%)", "lowest_hp" => "Menor HP",
     "highest_hp" => "Maior HP", "marked" => "Marcado", "unmarked" => "Não marcado", "resource_at_least" => "Recurso no mínimo"
@@ -38,19 +35,15 @@ class Gambit < ApplicationRecord
   validate :resource_criterion_has_a_resource
   validate :owner_has_room
 
-  # The attributes a SimulationBatch copies (and the simulator rebuilds unsaved gambits from).
   SNAPSHOT_ATTRIBUTES = %w[position enabled target criterion criterion_value action_kind class_feature_id spell_id monster_feature_id].freeze
 
-  # The rule as copied into a batch: its attributes plus the readable texts at copy time, so the log
-  # never depends on the database (a renamed feature or spell, an edited rule).
+  # With the readable texts at copy time, so the log never depends on the database (a renamed feature or spell, an edited rule).
   def snapshot
     attributes.slice(*SNAPSHOT_ATTRIBUTES).merge(
       "target_label" => TARGET_LABELS[target], "criterion_label" => criterion_label, "action_label" => action_label, "label" => label
     )
   end
 
-  # A combatant's gambits as the log shows them, from snapshots: every rule (enabled or not) in priority
-  # order, and "aleatório" when none is enabled (the simulator then picks at random).
   def self.log_section(snapshots:)
     rules = snapshots.sort_by { |rule| rule["position"] }
     {
@@ -88,13 +81,10 @@ class Gambit < ApplicationRecord
     end
   end
 
-  # A character's action as one select value ("attack", "class_feature:ID", "spell:ID"), the encoding of
-  # GambitsHelper#gambit_action_options and GambitsController.
   def action_choice
     action_attack? ? "attack" : "#{action_kind}:#{class_feature_id || spell_id}"
   end
 
-  # The action's natural target ("self", "ally" or "enemy"); nil when it has no active effect.
   def action_target
     case action_kind
     when "attack", "monster_feature" then "enemy"
@@ -103,21 +93,16 @@ class Gambit < ApplicationRecord
     end
   end
 
-  # An extra_action feature (Action Surge) is not a turn action of its own kind: the simulator runs it as a
-  # gambit action of its own (found by kind, like Combat::FeatureBook#unlock_with).
   def action_surge?
     action_class_feature? && class_feature&.effect_payload_at(feature_level)&.dig("kind") == "extra_action"
   end
 
-  # The feature's effect if the simulator can choose it as an action (ClassFeature#action_payload_at), at
-  # #feature_level.
   def active_feature_payload
     class_feature&.action_payload_at(feature_level)
   end
 
   private
 
-    # The owner's level, or nil (a preset; a feature with no effect yet at that level): .okf/models/gambit.md
     def feature_level
       level = owner.try(:level)
       level if level && class_feature.effect_payload_at(level)

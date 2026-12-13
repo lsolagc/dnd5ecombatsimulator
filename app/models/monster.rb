@@ -1,4 +1,3 @@
-# A creature from an SRD stat block, the second kind of Combatant: .okf/models/monster.md
 class Monster < ApplicationRecord
   include AbilityScores
   include CombatantBehavior
@@ -31,20 +30,17 @@ class Monster < ApplicationRecord
     self.combatant = Combatant.new(combatable: self)
   end
 
-  # What its hit dice can roll, "2d6" with CON 10 2..12; never below 1.
   def hit_points_range
     count, faces = hit_dice_terms
     bonus = constitution_modifier * count
     [ count + bonus, 1 ].max..[ count * faces + bonus, 1 ].max
   end
 
-  # A maximum rolled on +rng+ (one rand per die), within hit_points_range.
   def roll_max_hit_points(rng)
     count, faces = hit_dice_terms
     [ Array.new(count) { rng.rand(1..faces) }.sum + constitution_modifier * count, 1 ].max
   end
 
-  # What a fight reads of its sheet (Combat::Participant, Combat::FeatureBook): .okf/models/monster.md (In combat)
   def level = 1
   def attacks_per_action = 1
   def critical_hit_threshold = 20
@@ -56,12 +52,10 @@ class Monster < ApplicationRecord
   def passive_effect_payloads(trigger:) = []
   def advantage_on_wounded? = monster_features.any?(&:blood_frenzy?)
 
-  # What it can attack with, and so name in a gambit: its multiattacks, else its weapons, in monster_features' order.
   def attack_features
     monster_features.select(&:multiattack?).presence || monster_features.select(&:weapon_attack?)
   end
 
-  # One per attack_features; a multiattack of a weapon it lost raises KeyError.
   def attack_options
     weapons = monster_features.select(&:weapon_attack?).index_by(&:slug)
     attack_features.map do |feature|

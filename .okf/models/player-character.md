@@ -156,6 +156,11 @@ lists, so a seed replays the same whatever the tables' physical order.
 (the superiority dice), whose pool every maneuver (`ClassFeature#maneuver_of?`)
 spends.
 
+The maneuvers a Battle Master knows are `PlayerCharacterManeuver` rows (one per
+maneuver, of the character's class), capped by the PHB 2014 "maneuvers known"
+table, `KNOWN_MANEUVERS_BY_LEVEL` (`{ minimum level => maneuvers known }`: 3 at
+level 3, 5 at 7, 7 at 10, 9 at 15; none below 3).
+
 # Schema
 
 | Field | Type | Description |

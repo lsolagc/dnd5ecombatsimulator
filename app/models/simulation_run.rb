@@ -1,7 +1,6 @@
 class SimulationRun < ApplicationRecord
   belongs_to :simulation_batch
 
-  # Batch metrics from a Combat::Simulator round_log: .okf/architecture/simulation-batches.md (Metrics)
   def self.metrics(round_log)
     effects_by_round = round_log.map do |round|
       round[:turns].flat_map { |turn| turn[:results].flat_map { |result| [ result, *result[:riders] ] } }
