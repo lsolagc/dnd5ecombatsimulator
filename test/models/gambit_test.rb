@@ -82,8 +82,7 @@ class GambitTest < ActiveSupport::TestCase
 
   test "a monster's action is one of its attacks, at an enemy: a multiattack if it has one, else a weapon" do
     sahuagin, goblin = %w[ sahuagin goblin ].map do |name|
-      SeedData.load_monster(SeedData::ROOT.join("monsters/#{name}.yml"))
-      Monster.find_by!(name: name.capitalize).tap { it.gambits.destroy_all }
+      seed_monster(name).tap { it.gambits.destroy_all }
     end
     feature = ->(monster, slug) { monster.monster_features.find_by!(slug:) }
     rule = ->(owner, monster_feature, **attributes) { build_gambit(owner:, action_kind: :monster_feature, monster_feature:, **attributes) }

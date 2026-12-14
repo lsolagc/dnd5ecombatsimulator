@@ -129,8 +129,8 @@ class SimulationBatchesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "new offers the characters and the monsters apart, a monster by its CR as a fraction" do
-    goblin = create_goblin
-    Monster.create!(name: "Ogro", challenge_rating: 2, size: "large", creature_type: "giant", hit_dice: "7d10")
+    goblin = seed_monster("goblin")
+    create_monster(name: "Ogro", challenge_rating: 2, size: "large", creature_type: "giant", hit_dice: "7d10")
 
     get new_simulation_batch_url
 
@@ -153,11 +153,11 @@ class SimulationBatchesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a card with multiattacks shows them, not the weapons alone, and its rules, read-only" do
-    SeedData.load_monster(SeedData::ROOT.join("monsters/sahuagin.yml"))
+    sahuagin = seed_monster("sahuagin")
 
     get new_simulation_batch_url
 
-    assert_select "template[data-combatant-id='#{Monster.find_by!(name: "Sahuagin").combatant.id}']" do
+    assert_select "template[data-combatant-id='#{sahuagin.combatant.id}']" do
       assert_select ".sim-card__weapons" do |weapons|
         assert_equal "Ataque múltiplo: Mordida +3, 1d4 + 1 perfurante + Lança +3, 1d8 + 1 perfurante · Mordida +3, 1d4 + 1 perfurante + Garras +3, 1d4 + 1 cortante", weapons.text.squish
       end
@@ -170,12 +170,12 @@ class SimulationBatchesControllerTest < ActionDispatch::IntegrationTest
 
   test "new queries the same with more monsters" do
     rule = ->(monster) { monster.add_gambit(target: :enemy, criterion: :any, action_kind: :monster_feature, monster_feature: monster.monster_features.first).persisted? or flunk }
-    rule.(create_goblin)
+    rule.(seed_monster("goblin"))
     count = -> { CombatRegression.count_queries { get new_simulation_batch_url } }
     count.call # warm up
     before = count.call
     3.times do |n|
-      ogre = Monster.create!(name: "Ogro #{n}", challenge_rating: 2, size: "large", creature_type: "giant", hit_dice: "7d10")
+      ogre = create_monster(name: "Ogro #{n}", challenge_rating: 2, size: "large", creature_type: "giant", hit_dice: "7d10")
       ogre.monster_features.create!(name: "Clava", slug: "club", effect_payload: { kind: "damage", attack: "weapon", attack_bonus: 6, roll: "2d8 + 4", damage_type: "bludgeoning", target: "enemy" })
       rule.(ogre)
     end
@@ -184,7 +184,7 @@ class SimulationBatchesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "create refuses a monster's invalid quantity or HP and keeps what was typed" do
-    goblin = create_goblin
+    goblin = seed_monster("goblin")
     entry = { side: "party_two", quantity: 4, current_hit_points: 7, armor_class: 15 }
 
     [ [ :quantity, "0" ], [ :quantity, "21" ], [ :quantity, "" ], [ :quantity, "abc" ], [ :quantity, "1.5" ], [ :current_hit_points, "0" ], [ :current_hit_points, "8" ] ].each do |key, typed|
@@ -242,7 +242,7 @@ class SimulationBatchesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "show lists a monster once with its quantity, its CR and no weapon, and repeating brings the quantity back" do
-    goblin = create_goblin
+    goblin = seed_monster("goblin")
     post simulation_batches_url, params: { simulation_batch: { requested_count: 5, combatants: {
       player_characters(:aragorn).combatant.id => combatant_params("party_one"),
       goblin.combatant.id => { side: "party_two", quantity: 4, max_hit_points: 7, current_hit_points: 6, armor_class: 15, defenses: { fire: "R" } }
@@ -271,7 +271,7 @@ class SimulationBatchesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a monster's maximum HP: a refused one comes back as typed, and the page shows the informed or the rolled one" do
-    goblin, aragorn = create_goblin, player_characters(:aragorn).combatant.id
+    goblin, aragorn = seed_monster("goblin"), player_characters(:aragorn).combatant.id
     goblin_params = ->(**overrides) { { side: "party_two", quantity: 2, max_hit_points: 10, current_hit_points: 10, armor_class: 15, defenses: {} }.merge(overrides) }
 
     post simulation_batches_url, params: { simulation_batch: { requested_count: 1, combatants: { aragorn => combatant_params("party_one"), goblin.combatant.id => goblin_params.(max_hit_points: 13) } } }
@@ -301,11 +301,6 @@ class SimulationBatchesControllerTest < ActionDispatch::IntegrationTest
   end
 
   private
-
-    def create_goblin
-      SeedData.load_monster(SeedData::ROOT.join("monsters/goblin.yml"))
-      Monster.find_by!(name: "Goblin")
-    end
 
     def combatant_params(side, **overrides)
       { side:, current_hit_points: 8, armor_class: 16, attack_bonus: 4, damage_dice: "1d8", damage_type: "slashing", defenses: {} }.merge(overrides)

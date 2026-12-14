@@ -6,8 +6,7 @@ class Combat::MonsterCombatTest < ActiveSupport::TestCase
   ATTACK = Combat::ActionOption.new(type: :attack)
 
   setup do
-    SeedData.load_monster(SeedData::ROOT.join("monsters/goblin.yml"))
-    @goblin = Monster.find_by!(name: "Goblin")
+    @goblin = seed_monster("goblin")
   end
 
   test "Campeão vs Goblin runs to the end, and the same seed repeats it" do
@@ -412,7 +411,7 @@ class Combat::MonsterCombatTest < ActiveSupport::TestCase
 
     # Fresh from the database.
     def sahuagin
-      Monster.find_by(name: "Sahuagin") || SeedData.load_monster(SeedData::ROOT.join("monsters/sahuagin.yml")).then { Monster.find_by!(name: "Sahuagin") }
+      seed_monster("sahuagin")
     end
 
     # A sahuagin's turn on an AC 15 target, as logged.

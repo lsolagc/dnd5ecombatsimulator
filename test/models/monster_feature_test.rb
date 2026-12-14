@@ -2,7 +2,7 @@ require "test_helper"
 
 class MonsterFeatureTest < ActiveSupport::TestCase
   setup do
-    @monster = Monster.create!(name: "Kobold", challenge_rating: 0.125, size: "small", creature_type: "humanoid", hit_dice: "2d6")
+    @monster = create_monster
   end
 
   def errors_for(payload)
@@ -52,7 +52,7 @@ class MonsterFeatureTest < ActiveSupport::TestCase
 
   test "a multiattack lists one or more of its own monster's weapons" do
     weapon = { kind: "damage", attack: "weapon", attack_bonus: 4, roll: "1d4 + 2", target: "enemy" }
-    other = Monster.create!(name: "Rat", challenge_rating: 0, size: "tiny", creature_type: "beast", hit_dice: "1d4")
+    other = create_monster(name: "Rat")
     other.monster_features.create!(name: "Cauda", slug: "tail", effect_payload: weapon)
     @monster.monster_features.create!(name: "Mordida", slug: "bite", effect_payload: weapon)
     @monster.monster_features.create!(name: "Garra", slug: "claw", effect_payload: weapon)
@@ -82,7 +82,7 @@ class MonsterFeatureTest < ActiveSupport::TestCase
     @monster.monster_features.create!(name: "Adaga", slug: "dagger", effect_payload: payload)
 
     assert_includes MonsterFeature.new(monster: @monster, name: "Adaga", slug: "dagger", effect_payload: payload).tap(&:valid?).errors[:slug], "has already been taken"
-    other = Monster.create!(name: "Rat", challenge_rating: 0, size: "tiny", creature_type: "beast", hit_dice: "1d4")
+    other = create_monster(name: "Rat")
     assert MonsterFeature.new(monster: other, name: "Adaga", slug: "dagger", effect_payload: payload).valid?
     assert_includes MonsterFeature.new(monster: @monster, slug: "x", effect_payload: payload).tap(&:valid?).errors[:name], "can't be blank"
   end
