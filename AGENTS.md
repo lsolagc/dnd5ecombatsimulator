@@ -44,44 +44,17 @@ bundle exec rubocop          # lint (Omakase Ruby style)
 - Estilo Ruby: Rubocop Omakase (`.rubocop.yml`), não introduzir regras próprias sem necessidade.
 - Preferir alterações cirúrgicas; não tocar em código não relacionado à tarefa.
 - Atualizar `.okf/` (bundle OKF) quando a mudança afetar arquitetura documentada.
-- No GitHub Copilot, um hook `agentStop` ([.github/hooks/okf-maintain.json](.github/hooks/okf-maintain.json))
-  força um turno extra pedindo `/okf maintain` quando o turno termina com alterações de código não
-  commitadas fora de `.okf/`. **Esse hook não roda no Claude Code** (formato de outra ferramenta).
 
 ## Garantias por hooks (Claude Code)
 
-Definidos em [.claude/settings.json](.claude/settings.json), scripts em [.claude/hooks/](.claude/hooks/).
-Ao contrário das skills, executam fora do modelo:
+Hooks fora do modelo verificam o trabalho: fim de turno e `git commit` com código não verificado rodam rubocop e
+`bin/rails test` de verdade, e vermelho bloqueia. Cada hook, onde rodam, o escape e o hook do Copilot:
+[docs/agents/hooks.md](docs/agents/hooks.md).
 
-- **Verificação obrigatória** (`Stop` e `SubagentStop` do `task-build`): se o código (`app/ lib/ db/
-  config/ test/ bin/ Gemfile*`) mudou no turno e esse estado nunca foi verificado, o hook roda rubocop
-  (arquivos `.rb` alterados) e `bin/rails test` de verdade. Vermelho bloqueia **uma vez** por estado,
-  com o trecho da falha. Falha de infraestrutura (banco indisponível) não bloqueia, mas avisa.
-- **Commit sem evidência** (`PreToolUse` em Bash): qualquer `git ... commit` (inclusive `git -C`,
-  `git -c` e `bash -c`) roda a verificação e é negado se não estiver verde.
-- **Aprovação antes do build** (`PreToolUse` em `Agent`): o spawn do `task-build` exige a seção
-  "Decisões para Veto" no briefing e pergunta ao usuário (`ask`) antes de começar.
-- **Revisor que executa** (`SubagentStop` do agente `task-review`, `.claude/agents/task-review.md`): só
-  encerra com relatório completo, execução real da suíte, sabotagem comprovada (ou "Sem invariantes:
-  <razão>") e o código restaurado. Bloqueia no máximo 2 vezes por revisor.
-- **`/okf maintain` automático** (`Stop`): depois de um turno com código novo e verde, pede uma volta
-  extra para sincronizar `.okf/` (versão Claude Code do hook do Copilot, com estado próprio). O
-  dispatcher único (`stop-dispatch.sh`) roda o gate antes, para não pedir o okf com a suíte vermelha.
-- **Retomada** (`SessionStart` em `compact|resume`): reinjeta as garantias e se o estado atual está verificado.
-- A evidência (assinatura de conteúdo, comandos, contagem de testes) fica em
-  `.git/claude-verify/evidence.json`. Os hooks só negam ou bloqueiam, nunca reescrevem comandos
-  (rtk e caveman já reescrevem Bash e reescritas paralelas não são determinísticas).
-- **Onde os gates rodam:** se o container `app` do `compose.yaml` está no ar montando este checkout,
-  rubocop e `bin/rails test` rodam nele (`docker exec`), com Ruby e banco de teste próprios; agentes
-  rodam à mão com `docker compose exec app bin/rails test`. Num worktree o caminho é outro, então
-  os gates caem no host.
-- **Credenciais do banco de teste (host):** `DND_TEST_USER`/`DND_TEST_PASS` só existem em shell
-  interativa (`~/.bashrc`). Sem o container, os hooks usam `bash -ic` quando as variáveis não estão
-  no ambiente; agentes que rodam `bin/rails test` à mão devem fazer o mesmo (`bash -ic 'bin/rails test'`).
-- **Escape:** iniciar o Claude Code com `CLAUDE_GATE_OFF=1` desliga os dois gates.
-- Contornos aceitos (não vale complexidade para fechá-los): editar os scripts por `sed` no Bash,
-  `git commit-tree`, alias de git e `--no-verify`. Editar `.claude/hooks/` e `.claude/settings.json`
-  pelas ferramentas Edit/Write é negado por `permissions.deny`.
+- **Testes à mão:** com o container `app` no ar, `docker compose exec -T app bin/rails test`; sem ele,
+  `bash -ic 'bin/rails test'` (as credenciais do banco de teste só existem na shell interativa).
+- **Testes de sistema** ficam fora de `bin/rails test` e dos gates: rode `bin/rails test test/system` quando a
+  mudança tocar views, JavaScript ou CSS.
 
 ## Agent skills
 
