@@ -5,7 +5,7 @@ class SimulationBatch::LogExport
     .merge("roll_outcome" => ROLL_OUTCOME_LOG_ORDER, "attack_roll" => ATTACK_ROLL_LOG_ORDER).freeze
   RIDER_LOG_ORDER = { "feature_slug" => nil, "feature_name" => nil, **EFFECT_LOG_ORDER, "statuses" => nil }.freeze
   RESULT_LOG_ORDER = { "kind" => nil, "target_id" => nil, "target_name" => nil, "weapon_slug" => nil, "weapon_name" => nil,
-                       "advantage" => nil, "riders" => RIDER_LOG_ORDER,
+                       "advantage" => nil, "disadvantage" => nil, "riders" => RIDER_LOG_ORDER,
                        **EFFECT_LOG_ORDER.except("kind") }.freeze
   ACTION_LOG_ORDER = %w[ type riders trigger feature_id feature_slug feature_name spell_id spell_slug spell_name target_type ]
     .index_with(nil).merge("riders" => RIDER_LOG_ORDER).freeze

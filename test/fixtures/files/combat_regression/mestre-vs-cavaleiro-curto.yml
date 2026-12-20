@@ -55,6 +55,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 36
@@ -123,6 +124,7 @@
         :target_id: Mestre de Batalha
         :target_name: Mestre de Batalha
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 10
         :hp_before: 32
@@ -161,6 +163,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders:
         - :feature_slug: battle-master-maneuver-precision-attack
           :feature_name: 'Maneuver: Precision Attack'
@@ -257,6 +260,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 12
         :hp_before: 36
@@ -389,6 +393,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 9
         :hp_before: 24
@@ -497,6 +502,7 @@
         :target_id: Mestre de Batalha
         :target_name: Mestre de Batalha
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 36
@@ -533,6 +539,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders:
         - :feature_slug: battle-master-maneuver-precision-attack
           :feature_name: 'Maneuver: Precision Attack'
@@ -586,6 +593,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 4
@@ -657,6 +665,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders:
         - :feature_slug: battle-master-maneuver-precision-attack
           :feature_name: 'Maneuver: Precision Attack'
@@ -817,6 +826,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 11
         :hp_before: 36
@@ -890,6 +900,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 25
@@ -940,6 +951,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders:
         - :feature_slug: battle-master-maneuver-precision-attack
           :feature_name: 'Maneuver: Precision Attack'
@@ -991,6 +1003,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders:
         - :feature_slug: battle-master-maneuver-precision-attack
           :feature_name: 'Maneuver: Precision Attack'
@@ -1040,6 +1053,7 @@
         :target_id: Mestre de Batalha
         :target_name: Mestre de Batalha
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 36
@@ -1072,6 +1086,7 @@
         :target_id: Mestre de Batalha
         :target_name: Mestre de Batalha
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 9
         :hp_before: 36
@@ -1107,6 +1122,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 11
         :hp_before: 5
@@ -1251,6 +1267,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 36
@@ -1319,6 +1336,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 8
         :hp_before: 36
@@ -1428,6 +1446,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 36
@@ -1460,6 +1479,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 11
         :hp_before: 36
@@ -1573,6 +1593,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 36
@@ -1608,6 +1629,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 36
@@ -1641,6 +1663,7 @@
         :target_id: Mestre de Batalha
         :target_name: Mestre de Batalha
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 36
@@ -1709,6 +1732,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 7
         :hp_before: 36
@@ -1792,6 +1816,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders:
         - :feature_slug: battle-master-maneuver-precision-attack
           :feature_name: 'Maneuver: Precision Attack'
@@ -1904,6 +1929,7 @@
         :target_id: Mestre de Batalha
         :target_name: Mestre de Batalha
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 36
@@ -1939,6 +1965,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 12
         :hp_before: 18
@@ -1971,6 +1998,7 @@
         :target_id: Mestre de Batalha
         :target_name: Mestre de Batalha
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 5
         :hp_before: 36
@@ -2051,6 +2079,7 @@
         :target_id: Mestre de Batalha
         :target_name: Mestre de Batalha
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 6
         :hp_before: 35
@@ -2087,6 +2116,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders:
         - :feature_slug: battle-master-maneuver-precision-attack
           :feature_name: 'Maneuver: Precision Attack'
@@ -2138,6 +2168,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 28
@@ -2204,6 +2235,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders:
         - :feature_slug: battle-master-maneuver-precision-attack
           :feature_name: 'Maneuver: Precision Attack'
@@ -2360,6 +2392,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders:
         - :feature_slug: battle-master-maneuver-precision-attack
           :feature_name: 'Maneuver: Precision Attack'
@@ -2411,6 +2444,7 @@
         :target_id: Mestre de Batalha
         :target_name: Mestre de Batalha
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 8
         :hp_before: 36
@@ -2443,6 +2477,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 18
@@ -2557,6 +2592,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 4
         :hp_before: 36
@@ -2592,6 +2628,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders:
         - :feature_slug: battle-master-maneuver-precision-attack
           :feature_name: 'Maneuver: Precision Attack'
@@ -2676,6 +2713,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 18

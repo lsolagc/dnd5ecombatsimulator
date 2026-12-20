@@ -1,5 +1,8 @@
 # Update Log
 
+## 2026-12-20
+* **Update**: issue #48. A weapon attack takes `disadvantage:` (`EffectExecutor.call`, `ActionRunner.attack`'s `disadvantage_against:`), cancelling with advantage into one straight d20 like a save; the attack's log entry carries `disadvantage` beside `advantage`. Nothing imposes it yet: the first source is issue #79 (a ranged attack with a hostile within 5 ft). Updated [architecture/combat-effect-pipeline.md](architecture/combat-effect-pipeline.md).
+
 ## 2026-12-12
 * **Update**: issue #43. The gambit rule's test is the **criterion** in code and on screen (`Gambit#criterion`, `criterion_value`, `Gambit::CRITERION_LABELS`, the "Critério" field); the migration deleted the saved experiments (user decision, 2026-12-08). A passive effect's `conditions` map is now `when` (the Survivor), so "condition" means only a 5e condition. Updated [models/gambit.md](models/gambit.md), [ubiquitous-language.md](ubiquitous-language.md), [architecture/passive-effect-triggers.md](architecture/passive-effect-triggers.md), [models/class-feature-unlock.md](models/class-feature-unlock.md) and the pages that named either.
 

@@ -26,6 +26,7 @@
         :weapon_slug: shortbow
         :weapon_name: Arco Curto
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 3
         :hp_before: 60
@@ -86,6 +87,7 @@
         :target_id: Goblin
         :target_name: Goblin
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 11
         :hp_before: 7
@@ -136,6 +138,7 @@
         :weapon_slug: scimitar
         :weapon_name: Cimitarra
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 3
         :hp_before: 60
@@ -196,6 +199,7 @@
         :target_id: Goblin
         :target_name: Goblin
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 8
         :hp_before: 7
@@ -244,6 +248,7 @@
         :target_id: Goblin
         :target_name: Goblin
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 6
         :hp_before: 7
@@ -267,6 +272,7 @@
         :target_id: Goblin
         :target_name: Goblin
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 12
         :hp_before: 1
@@ -343,6 +349,7 @@
         :target_id: Goblin
         :target_name: Goblin
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 13
         :hp_before: 7
@@ -393,6 +400,7 @@
         :weapon_slug: scimitar
         :weapon_name: Cimitarra
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 8
         :hp_before: 60
@@ -425,6 +433,7 @@
         :target_id: Goblin
         :target_name: Goblin
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 7
@@ -448,6 +457,7 @@
         :target_id: Goblin
         :target_name: Goblin
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 7
         :hp_before: 7
@@ -495,6 +505,7 @@
         :target_id: Goblin
         :target_name: Goblin
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 7
@@ -518,6 +529,7 @@
         :target_id: Goblin
         :target_name: Goblin
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 11
         :hp_before: 7
@@ -593,6 +605,7 @@
         :target_id: Goblin
         :target_name: Goblin
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 7
@@ -616,6 +629,7 @@
         :target_id: Goblin
         :target_name: Goblin
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 7
@@ -651,6 +665,7 @@
         :weapon_slug: shortbow
         :weapon_name: Arco Curto
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 3
         :hp_before: 60
@@ -685,6 +700,7 @@
         :target_id: Goblin
         :target_name: Goblin
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 8
         :hp_before: 7
@@ -734,6 +750,7 @@
         :weapon_slug: scimitar
         :weapon_name: Cimitarra
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 60
@@ -766,6 +783,7 @@
         :target_id: Goblin
         :target_name: Goblin
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 9
         :hp_before: 7
@@ -815,6 +833,7 @@
         :weapon_slug: scimitar
         :weapon_name: Cimitarra
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 3
         :hp_before: 60
@@ -875,6 +894,7 @@
         :target_id: Goblin
         :target_name: Goblin
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 7
@@ -898,6 +918,7 @@
         :target_id: Goblin
         :target_name: Goblin
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 7
@@ -935,6 +956,7 @@
         :weapon_slug: scimitar
         :weapon_name: Cimitarra
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 6
         :hp_before: 60
@@ -967,6 +989,7 @@
         :target_id: Goblin
         :target_name: Goblin
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 6
         :hp_before: 7
@@ -990,6 +1013,7 @@
         :target_id: Goblin
         :target_name: Goblin
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 10
         :hp_before: 1
@@ -1037,6 +1061,7 @@
         :target_id: Goblin
         :target_name: Goblin
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 6
         :hp_before: 7
@@ -1060,6 +1085,7 @@
         :target_id: Goblin
         :target_name: Goblin
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 9
         :hp_before: 1
@@ -1109,6 +1135,7 @@
         :weapon_slug: shortbow
         :weapon_name: Arco Curto
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 7
         :hp_before: 60
@@ -1169,6 +1196,7 @@
         :target_id: Goblin
         :target_name: Goblin
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 7
@@ -1192,6 +1220,7 @@
         :target_id: Goblin
         :target_name: Goblin
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 10
         :hp_before: 7
@@ -1268,6 +1297,7 @@
         :target_id: Goblin
         :target_name: Goblin
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 7
@@ -1291,6 +1321,7 @@
         :target_id: Goblin
         :target_name: Goblin
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 7
@@ -1326,6 +1357,7 @@
         :weapon_slug: scimitar
         :weapon_name: Cimitarra
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 4
         :hp_before: 60
@@ -1360,6 +1392,7 @@
         :target_id: Goblin
         :target_name: Goblin
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 7
@@ -1383,6 +1416,7 @@
         :target_id: Goblin
         :target_name: Goblin
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 7
@@ -1417,6 +1451,7 @@
         :weapon_slug: scimitar
         :weapon_name: Cimitarra
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 56
@@ -1451,6 +1486,7 @@
         :target_id: Goblin
         :target_name: Goblin
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 10
         :hp_before: 7

@@ -25,7 +25,7 @@ class Combat::TurnExecutorTest < ActiveSupport::TestCase
       assert_equal %i[ natural total armor_class hit crit ], entry[:attack_roll].keys
       assert_equal defender.combatant.armor_class + 1, entry.dig(:attack_roll, :armor_class)
     end
-    assert_equal %i[ kind target_id target_name advantage riders amount hp_before hp_after roll_outcome attack_roll ], weapon.keys
+    assert_equal %i[ kind target_id target_name advantage disadvantage riders amount hp_before hp_after roll_outcome attack_roll ], weapon.keys
     assert_equal weapon[:hp_before] - weapon[:hp_after], weapon.dig(:attack_roll, :hit) ? weapon[:amount] : 0
   end
 

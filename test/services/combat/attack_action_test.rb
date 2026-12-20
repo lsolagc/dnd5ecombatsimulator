@@ -99,6 +99,22 @@ class Combat::AttackActionTest < ActiveSupport::TestCase
     assert_equal 17, result.attack_roll.natural
   end
 
+  test "an attack with disadvantage rolls the d20 twice and keeps the lower" do
+    (_, result, _, disadvantage), = with_rolls(17, 3) { attack(next_target: -> { @target }, disadvantage_against: ->(_target) { true }) }
+
+    assert disadvantage
+    assert_equal 3, result.attack_roll.natural
+  end
+
+  test "advantage and disadvantage together cancel: one d20, the next one left for the next roll" do
+    made = with_rolls(17, 3) do
+      attack(next_target: -> { @target }, attacks: 2, advantage_against: ->(_target) { true }, disadvantage_against: ->(_target) { true })
+    end
+
+    assert made.all? { |_, _, advantage, disadvantage| advantage && disadvantage }
+    assert_equal [ 17, 3 ], made.map { |_, result, _, _| result.attack_roll.natural }
+  end
+
   test "Fighting Style: Archery adds nothing on top of the sheet's final attack_bonus" do
     @attacker = player_characters(:fighter_archer)
     (_, result, _), = with_rolls(10) { attack(next_target: -> { @target }) }
