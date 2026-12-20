@@ -5,17 +5,18 @@ module Combat
 
     SPELL_SAVE_DC = "spell"
 
-    def self.call(effect:, actor:, target:, disadvantage_on_save: false, crit: false, advantage: false)
-      new(effect:, actor:, target:, disadvantage_on_save:, crit:, advantage:).execute
+    def self.call(effect:, actor:, target:, disadvantage_on_save: false, crit: false, advantage: false, disadvantage: false)
+      new(effect:, actor:, target:, disadvantage_on_save:, crit:, advantage:, disadvantage:).execute
     end
 
-    def initialize(effect:, actor:, target:, disadvantage_on_save: false, crit: false, advantage: false)
+    def initialize(effect:, actor:, target:, disadvantage_on_save: false, crit: false, advantage: false, disadvantage: false)
       @effect               = effect
       @actor                = actor
       @target               = target
       @disadvantage_on_save = disadvantage_on_save
       @crit                 = crit
       @advantage            = advantage
+      @disadvantage         = disadvantage
     end
 
     def execute
@@ -85,7 +86,7 @@ module Combat
       def roll_attack(target)
         weapon = @effect.attack == "weapon"
         roll = Dice.d20(modifier: @effect.attack_bonus || (weapon ? @actor.weapon_attack_bonus : @actor.spell_attack_bonus))
-        roll = roll.with_advantage if @advantage
+        roll = @advantage ? roll.with_advantage : roll.with_disadvantage if @advantage ^ @disadvantage
         armor_class = target.armor_class
 
         AttackRoll.new(natural: roll.natural, total: roll.total, armor_class:,

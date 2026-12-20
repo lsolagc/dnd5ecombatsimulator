@@ -72,7 +72,7 @@ class Combat::MonsterCombatTest < ActiveSupport::TestCase
   test "each of its attacks logs the weapon after the target" do
     attack = goblin_attack("shortbow", natural: 15)
 
-    assert_equal %i[ kind target_id target_name weapon_slug weapon_name advantage riders amount hp_before hp_after roll_outcome attack_roll ], attack.keys
+    assert_equal %i[ kind target_id target_name weapon_slug weapon_name advantage disadvantage riders amount hp_before hp_after roll_outcome attack_roll ], attack.keys
     assert_equal [ "shortbow", "Arco Curto" ], attack.values_at(:weapon_slug, :weapon_name)
   end
 
@@ -222,7 +222,7 @@ class Combat::MonsterCombatTest < ActiveSupport::TestCase
 
     assert_equal [ bite[:amount], 0 ], attacks.map { it[:hp_before] - it[:hp_after] }
     assert_equal [ [ "bite", "Mordida" ], [ "spear", "Lança" ] ], attacks.map { it.values_at(:weapon_slug, :weapon_name) }
-    assert_equal [ %i[ kind target_id target_name weapon_slug weapon_name advantage riders amount hp_before hp_after roll_outcome attack_roll ] ], attacks.map(&:keys).uniq
+    assert_equal [ %i[ kind target_id target_name weapon_slug weapon_name advantage disadvantage riders amount hp_before hp_after roll_outcome attack_roll ] ], attacks.map(&:keys).uniq
     assert_operator spear[:amount], :positive?
   end
 

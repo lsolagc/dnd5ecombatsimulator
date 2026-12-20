@@ -9,7 +9,8 @@ module Combat
       end
     end
 
-    def self.attack(action:, next_target:, advantage_against: ->(_target) { false }, attacks: action.actor.attacks_per_action)
+    def self.attack(action:, next_target:, advantage_against: ->(_target) { false }, disadvantage_against: ->(_target) { false },
+                    attacks: action.actor.attacks_per_action)
       effects = EffectResolver.call(action:)
       made = []
 
@@ -18,9 +19,10 @@ module Combat
         break if target.nil?
 
         advantage = advantage_against.call(target)
-        result = EffectExecutor.call(effect:, actor: action.actor, target:, advantage:)
-        yield target, result, advantage if block_given?
-        made << [ target, result, advantage ]
+        disadvantage = disadvantage_against.call(target)
+        result = EffectExecutor.call(effect:, actor: action.actor, target:, advantage:, disadvantage:)
+        yield target, result, advantage, disadvantage if block_given?
+        made << [ target, result, advantage, disadvantage ]
       end
 
       made

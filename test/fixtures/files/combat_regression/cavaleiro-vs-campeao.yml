@@ -52,6 +52,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 60
@@ -75,6 +76,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 60
@@ -98,6 +100,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 60
@@ -131,6 +134,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 36
@@ -154,6 +158,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 36
@@ -186,6 +191,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 36
@@ -209,6 +215,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 17
         :hp_before: 36
@@ -245,6 +252,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 60
@@ -268,6 +276,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders:
         - :feature_slug: eldritch-knight-eldritch-strike
           :feature_name: Eldritch Strike
@@ -295,6 +304,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders:
         - :feature_slug: eldritch-knight-eldritch-strike
           :feature_name: Eldritch Strike
@@ -361,6 +371,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 58
@@ -384,6 +395,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 58
@@ -407,6 +419,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 58
@@ -439,6 +452,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 7
         :hp_before: 19
@@ -462,6 +476,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 13
         :hp_before: 12
@@ -537,6 +552,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders:
         - :feature_slug: eldritch-knight-eldritch-strike
           :feature_name: Eldritch Strike
@@ -564,6 +580,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders:
         - :feature_slug: eldritch-knight-eldritch-strike
           :feature_name: Eldritch Strike
@@ -591,6 +608,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 52
@@ -652,6 +670,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 11
         :hp_before: 36
@@ -675,6 +694,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 13
         :hp_before: 25
@@ -744,6 +764,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 12
@@ -767,6 +788,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 12
@@ -801,6 +823,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 24
@@ -824,6 +847,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 24
@@ -847,6 +871,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 24
@@ -879,6 +904,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 15
         :hp_before: 12
@@ -927,6 +953,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 36
@@ -950,6 +977,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 12
         :hp_before: 36
@@ -1083,6 +1111,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 11
         :hp_before: 24
@@ -1106,6 +1135,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 13
@@ -1178,6 +1208,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 13
@@ -1201,6 +1232,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 7
         :hp_before: 13
@@ -1263,6 +1295,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 28
@@ -1286,6 +1319,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 7
         :hp_before: 28
@@ -1355,6 +1389,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 11
         :hp_before: 21
@@ -1378,6 +1413,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 10
         :hp_before: 10
@@ -1453,6 +1489,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 36
@@ -1476,6 +1513,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 36
@@ -1578,6 +1616,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 12
         :hp_before: 36
@@ -1601,6 +1640,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 10
         :hp_before: 24
@@ -1666,6 +1706,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 38
@@ -1701,6 +1742,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 14
@@ -1724,6 +1766,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 14
@@ -1756,6 +1799,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 38
@@ -1779,6 +1823,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 38
@@ -1802,6 +1847,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 38
@@ -1836,6 +1882,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 14
         :hp_before: 14
@@ -1946,6 +1993,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 36
@@ -1969,6 +2017,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 36
@@ -2001,6 +2050,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 12
         :hp_before: 36
@@ -2024,6 +2074,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 13
         :hp_before: 24
@@ -2097,6 +2148,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 7
         :hp_before: 11
@@ -2120,6 +2172,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 12
         :hp_before: 4
@@ -2167,6 +2220,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 36
@@ -2190,6 +2244,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 11
         :hp_before: 36
@@ -2222,6 +2277,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 8
         :hp_before: 25
@@ -2245,6 +2301,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 12
         :hp_before: 17
@@ -2278,6 +2335,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 60
@@ -2301,6 +2359,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders:
         - :feature_slug: eldritch-knight-eldritch-strike
           :feature_name: Eldritch Strike
@@ -2328,6 +2387,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders:
         - :feature_slug: eldritch-knight-eldritch-strike
           :feature_name: Eldritch Strike
@@ -2401,6 +2461,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 15
         :hp_before: 5
@@ -2477,6 +2538,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 36
@@ -2500,6 +2562,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 36
@@ -2599,6 +2662,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 8
         :hp_before: 36
@@ -2622,6 +2686,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 28
@@ -2687,6 +2752,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders:
         - :feature_slug: eldritch-knight-eldritch-strike
           :feature_name: Eldritch Strike
@@ -2726,6 +2792,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 28
@@ -2749,6 +2816,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 28
@@ -2781,6 +2849,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 39
@@ -2804,6 +2873,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders:
         - :feature_slug: eldritch-knight-eldritch-strike
           :feature_name: Eldritch Strike
@@ -2831,6 +2901,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 29
@@ -2865,6 +2936,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 9
         :hp_before: 28
@@ -2888,6 +2960,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 19
@@ -2920,6 +2993,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 29
@@ -2943,6 +3017,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 29
@@ -2966,6 +3041,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders:
         - :feature_slug: eldritch-knight-eldritch-strike
           :feature_name: Eldritch Strike
@@ -3004,6 +3080,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 19
@@ -3027,6 +3104,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 19
@@ -3092,6 +3170,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 23
@@ -3127,6 +3206,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 10
         :hp_before: 19
@@ -3150,6 +3230,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 9
@@ -3219,6 +3300,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 9
@@ -3242,6 +3324,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 9
@@ -3274,6 +3357,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 16
@@ -3297,6 +3381,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 16
@@ -3320,6 +3405,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 16
@@ -3354,6 +3440,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 9
@@ -3377,6 +3464,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 9
@@ -3446,6 +3534,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 9
@@ -3469,6 +3558,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 14
         :hp_before: 9
@@ -3517,6 +3607,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 60
@@ -3540,6 +3631,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 60
@@ -3563,6 +3655,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 60
@@ -3629,6 +3722,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 9
         :hp_before: 36
@@ -3652,6 +3746,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 9
         :hp_before: 27
@@ -3749,6 +3844,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 18
@@ -3772,6 +3868,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 18
@@ -3834,6 +3931,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 36
@@ -3857,6 +3955,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 11
         :hp_before: 36
@@ -3891,6 +3990,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders:
         - :feature_slug: eldritch-knight-eldritch-strike
           :feature_name: Eldritch Strike
@@ -3918,6 +4018,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders:
         - :feature_slug: eldritch-knight-eldritch-strike
           :feature_name: Eldritch Strike
@@ -3945,6 +4046,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders:
         - :feature_slug: eldritch-knight-eldritch-strike
           :feature_name: Eldritch Strike
@@ -3981,6 +4083,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 11
         :hp_before: 25
@@ -4004,6 +4107,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 14
@@ -4038,6 +4142,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders:
         - :feature_slug: eldritch-knight-eldritch-strike
           :feature_name: Eldritch Strike
@@ -4065,6 +4170,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 16
@@ -4088,6 +4194,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders:
         - :feature_slug: eldritch-knight-eldritch-strike
           :feature_name: Eldritch Strike
@@ -4124,6 +4231,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 14
@@ -4147,6 +4255,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 14
@@ -4214,6 +4323,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 11
@@ -4247,6 +4357,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 14
@@ -4270,6 +4381,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 14
@@ -4304,6 +4416,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 11
@@ -4327,6 +4440,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders:
         - :feature_slug: eldritch-knight-eldritch-strike
           :feature_name: Eldritch Strike
@@ -4354,6 +4468,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 7
@@ -4386,6 +4501,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 14
@@ -4409,6 +4525,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 14
@@ -4496,6 +4613,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders:
         - :feature_slug: eldritch-knight-eldritch-strike
           :feature_name: Eldritch Strike
@@ -4523,6 +4641,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 57
@@ -4546,6 +4665,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 57
@@ -4613,6 +4733,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 36
@@ -4636,6 +4757,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 36
@@ -4668,6 +4790,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 36
@@ -4691,6 +4814,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 6
         :hp_before: 36
@@ -4759,6 +4883,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 25
@@ -4792,6 +4917,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 30
@@ -4815,6 +4941,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 8
         :hp_before: 30
@@ -4884,6 +5011,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 22
@@ -4907,6 +5035,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 22
@@ -4941,6 +5070,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders:
         - :feature_slug: eldritch-knight-eldritch-strike
           :feature_name: Eldritch Strike
@@ -4968,6 +5098,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders:
         - :feature_slug: eldritch-knight-eldritch-strike
           :feature_name: Eldritch Strike
@@ -5019,6 +5150,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 6
         :hp_before: 36
@@ -5042,6 +5174,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 9
         :hp_before: 30
@@ -5074,6 +5207,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 11
         :hp_before: 21
@@ -5097,6 +5231,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 8
         :hp_before: 10
@@ -5234,6 +5369,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 45
@@ -5257,6 +5393,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders:
         - :feature_slug: eldritch-knight-eldritch-strike
           :feature_name: Eldritch Strike
@@ -5284,6 +5421,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders:
         - :feature_slug: eldritch-knight-eldritch-strike
           :feature_name: Eldritch Strike
@@ -5323,6 +5461,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 2
@@ -5346,6 +5485,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 14
         :hp_before: 2
@@ -5489,6 +5629,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 36
@@ -5512,6 +5653,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 11
         :hp_before: 36
@@ -5547,6 +5689,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 48
@@ -5570,6 +5713,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders:
         - :feature_slug: eldritch-knight-eldritch-strike
           :feature_name: Eldritch Strike
@@ -5597,6 +5741,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders:
         - :feature_slug: eldritch-knight-eldritch-strike
           :feature_name: Eldritch Strike
@@ -5633,6 +5778,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 25
@@ -5656,6 +5802,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 9
         :hp_before: 25
@@ -5723,6 +5870,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 32
@@ -5756,6 +5904,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 9
         :hp_before: 16
@@ -5780,6 +5929,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 6
         :hp_before: 7
@@ -5814,6 +5964,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 32
@@ -5837,6 +5988,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders:
         - :feature_slug: eldritch-knight-eldritch-strike
           :feature_name: Eldritch Strike
@@ -5864,6 +6016,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders:
         - :feature_slug: eldritch-knight-eldritch-strike
           :feature_name: Eldritch Strike
@@ -5900,6 +6053,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 13
         :hp_before: 1
@@ -5975,6 +6129,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 36
@@ -5998,6 +6153,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 36
@@ -6102,6 +6258,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 36
@@ -6125,6 +6282,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 6
         :hp_before: 36
@@ -6187,6 +6345,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 36
@@ -6210,6 +6369,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 8
         :hp_before: 36
@@ -6242,6 +6402,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 46
@@ -6265,6 +6426,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 46
@@ -6288,6 +6450,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 46
@@ -6322,6 +6485,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 28
@@ -6345,6 +6509,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 11
         :hp_before: 28
@@ -6378,6 +6543,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 46
@@ -6401,6 +6567,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders:
         - :feature_slug: eldritch-knight-eldritch-strike
           :feature_name: Eldritch Strike
@@ -6428,6 +6595,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders:
         - :feature_slug: eldritch-knight-eldritch-strike
           :feature_name: Eldritch Strike
@@ -6466,6 +6634,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 6
         :hp_before: 17
@@ -6489,6 +6658,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 9
         :hp_before: 11
@@ -6521,6 +6691,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders:
         - :feature_slug: eldritch-knight-eldritch-strike
           :feature_name: Eldritch Strike
@@ -6548,6 +6719,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 29
@@ -6571,6 +6743,7 @@
         :target_id: Campeão
         :target_name: Campeão
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 29
@@ -6605,6 +6778,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 0
         :hp_before: 2
@@ -6628,6 +6802,7 @@
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
         :advantage: false
+        :disadvantage: false
         :riders: []
         :amount: 10
         :hp_before: 2

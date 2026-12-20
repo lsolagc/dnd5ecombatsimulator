@@ -554,7 +554,7 @@ class SimulationBatchTest < ActiveSupport::TestCase
 
     assert_equal({ "type" => "attack" }, turn["action"])
     assert_equal [ [ "bite", "Mordida" ], [ "spear", "Lança" ] ], turn["results"].map { it.values_at("weapon_slug", "weapon_name") }
-    turn["results"].each { assert_equal %w[ kind target_id target_name weapon_slug weapon_name advantage riders ], it.keys.first(7) }
+    turn["results"].each { assert_equal %w[ kind target_id target_name weapon_slug weapon_name advantage disadvantage riders ], it.keys.first(8) }
   end
 
   private

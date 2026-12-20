@@ -137,7 +137,7 @@ module Combat
         action = CombatAction.new(source_type: :attack, source_id: nil, actor:, context: { weapons: })
 
         advantage_against = ->(target) { target.take_statuses("next_attack_advantage", not_from: actor).any? || (actor.advantage_on_wounded? && target.wounded?) }
-        ActionRunner.attack(action:, next_target:, attacks:, advantage_against:) do |target, result, advantage|
+        ActionRunner.attack(action:, next_target:, attacks:, advantage_against:) do |target, result, advantage, disadvantage|
           riders = []
           if result.attack_roll.hit
             eldritch_strike, ends = actor.feature_book.rider(event: "weapon_hit", applies: "disadvantage_on_next_save")
@@ -154,7 +154,7 @@ module Combat
           weapon = weapons&.fetch(entries.size)
           weapon_log = weapon ? { weapon_slug: weapon.slug, weapon_name: weapon.name } : {}
           effect = TurnRecord.serialize_results([ result ]).first.except(:kind, :applied)
-          entries << { kind: :attack, target_id: target.id, target_name: target.name, **weapon_log, advantage:, riders: riders.map(&:to_h), **effect }
+          entries << { kind: :attack, target_id: target.id, target_name: target.name, **weapon_log, advantage:, disadvantage:, riders: riders.map(&:to_h), **effect }
         end
 
         record(actor:, round:, turn:, action: { type: :attack, riders: maneuver && [ Rider.for(feature: maneuver.class_feature).to_h ] }.compact, results: entries)

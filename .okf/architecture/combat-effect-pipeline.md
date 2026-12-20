@@ -81,12 +81,14 @@ on a malformed die instead of letting `RollExpression` read it as a variable
 worth 0. With `context[:weapons]` ([monster](/models/monster.md)) it resolves one effect per
 weapon, each feature's `effect_payload` as it is, nothing of the sheet added (one
 weapon is a list of one, a multiattack the whole list). `Combat::ActionRunner.attack(action:, next_target:,
-advantage_against:, attacks:)` makes the action's effects, in order, `attacks` times over (at
+advantage_against:, disadvantage_against:, attacks:)` makes the action's effects, in order, `attacks` times over (at
 least once; a character has one effect, a monster `attacks_per_action` 1), by default `attacks_per_action` (Extra Attack; War Magic's bonus asks for 1), each
-with advantage when `advantage_against.(target)` says so; it returns every
-`[target, result, advantage]` made. Before each one it calls `next_target`, so an attack that follows a
+with advantage when `advantage_against.(target)` says so and disadvantage when `disadvantage_against.(target)` does
+(both default to never); it returns every
+`[target, result, advantage, disadvantage]` made. Before each one it calls `next_target`, so an attack that follows a
 kill goes to another target and `nil` ends the action; the caller's block sees
-each `(target, result, advantage)` before the next target is picked. Target
+each `(target, result, advantage, disadvantage)` before the next target is picked. The attack's log entry carries both
+flags as they were asked, even when they cancel. Target
 choice stays with the caller (the simulator's gambits, War Magic focus or
 random pick); the pipeline only asks for "the next target".
 
@@ -167,7 +169,8 @@ rolls with `#weapon_attack_bonus` (the sheet's final attack bonus, Archery
 included, + any passive `attack_bonus`) and crits at `#critical_hit_threshold` (19 for a Champion).
 A payload's own `attack_bonus` (a monster's stat block) replaces the sheet's
 bonus on either kind of attack. `advantage:`
-on `EffectExecutor.call` rolls the d20 twice and keeps the higher:
+on `EffectExecutor.call` rolls the d20 twice and keeps the higher, `disadvantage:` keeps the lower, and the two
+together cancel into one straight d20, no extra die drawn (the rule of `Combat::SavingThrow`; issue #48):
 `Dice::D20Roll#with_advantage`/`#with_disadvantage` roll one more d20 with the
 same modifier and keep the better/worse total (equal naturals, equal totals), and
 keep both dice in `rolls`. `#reroll_lower_die` is a reroll by the PHB (Advantage
