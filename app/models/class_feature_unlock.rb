@@ -16,7 +16,7 @@ class ClassFeatureUnlock < ApplicationRecord
     "damage" => {
       voluntary: true,
       required: { "roll" => String, "target" => TARGETS },
-      optional: { "damage_type" => String, "attack" => %w[spell weapon], "attack_bonus" => Integer, "save" => SAVE, "applies_to" => %w[weapon_attack],
+      optional: { "damage_type" => String, "attack" => %w[melee_spell ranged_spell], "range" => (1..), "attack_bonus" => Integer, "save" => SAVE, "applies_to" => %w[weapon_attack],
                   "statuses" => [ STATUS ], "trigger" => %w[turn_start turn_end], "when" => Hash }
     },
     # attack_bonus and armor_class: no feature declares them, the sheet holds the final values (Archery, Defense in).

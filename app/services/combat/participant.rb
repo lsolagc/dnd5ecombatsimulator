@@ -1,7 +1,7 @@
 module Combat
   class Participant
     delegate :level, :initiative, :armor_class,
-             :damage_dice, :damage_type, :attacks_per_action, :weapon_attack_bonus, :weapon_damage_modifier, :critical_hit_threshold,
+             :weapons, :attacks_per_action, :weapon_attack_bonus, :weapon_damage_roll, :critical_hit_threshold,
              :proficiency_bonus, :spellcasting_feature, :spell_save_dc, :spell_attack_bonus, :spells, :gambits,
              :passive_effect_payloads, :defenses, :attack_options, :advantage_on_wounded?,
              *AbilityScores::ABILITY_SCORE_COLUMNS.map { |ability| :"#{ability}_modifier" },

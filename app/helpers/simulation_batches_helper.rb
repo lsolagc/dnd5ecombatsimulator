@@ -37,19 +37,17 @@ module SimulationBatchesHelper
     "CR #{rating.denominator == 1 ? rating.to_i : rating}"
   end
 
-  def weapons_line(weapons)
+  # The numbers the engine rolls: a character's sheet adds its modifiers to the weapon's.
+  def weapons_line(sheet, weapons)
     weapons.map do |weapon|
-      payload = weapon.effect_payload
-      "#{weapon.name} #{format("%+d", payload["attack_bonus"])}, #{payload["roll"]} #{damage_type_labels[payload["damage_type"]].to_s.downcase}".strip
+      reach = weapon.ranged_weapon? ? "distância #{weapon.range_in_squares} q" : "alcance #{weapon.range_in_squares} q"
+      "#{weapon.name} #{format("%+d", sheet.weapon_attack_bonus(weapon))}, #{sheet.weapon_damage_roll(weapon)} " \
+        "#{damage_type_labels[weapon.damage_type].to_s.downcase} (#{reach})"
     end.join(" + ")
   end
 
   def combat_line(settings, sheet)
-    line = [ hit_points_line(settings, sheet), "CA #{settings["armor_class"]}" ]
-    if settings.key?("damage_dice")
-      line << format("%+d", settings["attack_bonus"].to_i) << "#{settings["damage_dice"]} #{damage_type_labels[settings["damage_type"]].to_s.downcase}"
-    end
-    line.join(" · ")
+    [ hit_points_line(settings, sheet), "CA #{settings["armor_class"]}" ].join(" · ")
   end
 
   private

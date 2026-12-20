@@ -20,6 +20,11 @@ module ActiveSupport
     end
 
     # A valid monster made for the test: a Kobold, with +attributes+ over it.
+    # A character needs a weapon.
+    def armed(**combatant)
+      { combatant_attributes: { weapons_attributes: [ { name: "Espada", damage_dice: "1d8" } ], **combatant } }
+    end
+
     def create_monster(**attributes)
       Monster.create!(name: "Kobold", challenge_rating: 0.125, size: "small", creature_type: "humanoid", hit_dice: "2d6", **attributes)
     end

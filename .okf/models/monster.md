@@ -39,8 +39,8 @@ CON modifier per die, as in every SRD stat block (the Tarrasque's 33d20 + 330, C
 `roll_max_hit_points(rng)` rolls one maximum on the given generator, one `rand` per die; an
 experiment can inform a maximum in that range or roll it for every copy
 ([simulation batch](/architecture/simulation-batches.md), Monster HP).
-The Combatant's basic-attack columns (`attack_bonus`, `damage_dice`,
-`damage_type`) stay at their defaults: a monster's attacks are its features.
+Its attacks are its Combatant's [weapons](/models/weapon.md), with the stat block's
+final numbers; a multiattack is a feature that lists them.
 
 It fights in [Combat::Simulator](/architecture/combat-simulator.md) since the
 Monster epic's G2 (see In combat), and in an experiment
@@ -62,18 +62,18 @@ they read of a sheet.[^monster-rb]
 | `spellcasting_feature`, `spells`, `spell_slots` | nil, none, none |
 | `feature_unlocks`, `effect_payloads`, `passive_effect_payloads(trigger:)` | none: it has no class features, uses, rerolls or passives |
 | `gambits` | its own ([Gambit](/models/gambit.md), through `GambitOwner`), since S3; none is a random pick |
-| `attack_options` | one Attack option per multiattack, else one per weapon (`attack_features`) |
+| `attack_options` | one Attack option per multiattack (`attack_features`), else one per weapon |
+| `weapon_attack_bonus(weapon)`, `weapon_damage_roll(weapon)` | the weapon's `attack_bonus` and `damage_dice`, as they are |
 | `advantage_on_wounded?` | whether it has an `advantage` feature (Blood Frenzy); a character never does |
 
-- **Turn options**: one `:attack` `Combat::ActionOption` per feature that is a
-  weapon attack (`MonsterFeature#weapon_attack?`: `kind: damage` and `attack:
-  weapon`), in `monster_features`' order, the option's `weapons` being that one
-  feature (also the option's `monster_feature`). Any other feature (Nimble Escape) is ignored. The Goblin picks the
+- **Turn options**: one `:attack` `Combat::ActionOption` per weapon, in the
+  weapons' order, the option's `weapons` being that one weapon. Features other
+  than a multiattack (Nimble Escape) are not options. The Goblin picks the
   Cimitarra or the Arco Curto with equal odds, against a random living enemy;
   a monster with no weapon does nothing on its turn.
 - **Multiattack** (since S1): a monster with a `multiattack` feature
   (`MonsterFeature#multiattack?`) has one option per `multiattack` instead, its `weapons` the
-  features its `attacks` name, in that order: it always uses one, never a weapon
+  weapons its `attacks` name by slug, in that order, and its `monster_feature` the multiattack: it always uses one, never a weapon
   alone. Each attack draws its own living target, as a character's Extra Attack
   does, so one that follows a kill goes to whoever is left, and the turn ends when
   no enemy is. The Sahuagin has two: the Mordida, then the Lança or the Garras
@@ -82,7 +82,8 @@ they read of a sheet.[^monster-rb]
   fewer attacks in silence. At random, it draws one of its multiattacks.
 - **Gambits** (since S3): a monster with an enabled rule follows its rules like a
   character ([Gambits](/architecture/combat-simulator.md#gambits-ffxii-style-turn-ai)),
-  every copy of it the same ones. A rule's action is one of its `attack_features`. The
+  every copy of it the same ones. A rule's action is one of its `attack_features` or,
+  for a monster without one, `Ataque` (any weapon, drawn) or `Ataque: <weapon>` (that one). The
   Sahuagin's: 1. `Inimigo: HP < 100% → Mordida + Lança`, 2. `Inimigo: qualquer → Mordida
   + Lança`; the Goblin has none. Measured effect:
   [monster-gambits-impact.md](/architecture/monster-gambits-impact.md), weaker since
@@ -95,11 +96,11 @@ they read of a sheet.[^monster-rb]
   Every weapon counts: the engine does not tell melee from ranged. The log's
   `advantage` is true, with no reason.
 - **To hit and damage** are the stat block's final values: the d20 adds the
-  payload's `attack_bonus`, the damage is its `roll` and `damage_type`, and no
+  weapon's `attack_bonus`, the damage is its `damage_dice` and `damage_type`, and no
   ability modifier is added to either (a critical hit, natural 20 only, doubles
   the dice).
-- **Log**: each attack of a monster carries `weapon_slug` and `weapon_name`
-  after `target_name`; a character's attack has neither key. A multiattack is one
+- **Log**: each attack carries `weapon_slug` and `weapon_name` after
+  `target_name`, a monster's as a character's. A multiattack is one
   turn (`action: { type: :attack }`) with one entry of `results` per attack made.
 - The features are loaded once per sheet; a turn or an attack queries
   nothing.[^monster-combat-test]
@@ -136,20 +137,17 @@ class features and spells, `ClassFeatureUnlock::EFFECT_KINDS` (see
 `Monster#monster_features` is ordered by id, the seed's order: the simulator's
 random picks follow it.
 
-- A weapon attack is a `damage` with `attack: weapon` and the stat block's
-  final values: `attack_bonus` (the to-hit bonus) and a `roll` with the
-  modifier in it. The Goblin's Cimitarra: `{ kind: damage, attack: weapon,
-  attack_bonus: 4, roll: "1d6 + 2", damage_type: slashing, target: enemy }`.
-  A `MonsterFeature` with `attack` and no `attack_bonus` is invalid ("is missing
-  attack_bonus"): there is no fallback to the ability scores. Only for a weapon
-  attack, `MonsterFeature` also requires `target: enemy`, a `roll` of one die term
-  and an optional number (`WEAPON_ROLL`: `"1d6"`, `"1d6 + 2"`, `"1d6 - 1"`) and,
-  if it has a `save`, a `dc` that is a number (not `spell`). Plain on purpose, to
-  be loosened when a monster needs it.
+- A weapon is not a feature: it is one of the Combatant's
+  [weapons](/models/weapon.md) (#84). The Goblin's Cimitarra: `{ name: Cimitarra,
+  slug: scimitar, attack_type: melee_weapon, range: 5, attack_bonus: 4,
+  damage_dice: "1d6 + 2", damage_type: slashing }`. A feature's `attack` is only
+  a spell's (`melee_spell` or `ranged_spell`, with a `range`), and a
+  `MonsterFeature` with one and no `attack_bonus` is invalid ("is missing
+  attack_bonus"): there is no fallback to the ability scores.
 - A multiattack is `{ kind: multiattack, attacks: [bite, spear] }`: the slugs (not
-  ids: it comes from the seed) of one or more weapon attacks **of the same
+  ids: it comes from the seed) of one or more weapons **of the same
   monster**, in the order it attacks, repeats allowed (`[claw, claw]`); anything
-  else is invalid. So in a seed it comes after its weapons. No other model takes
+  else is invalid. A seed loads the weapons before the features. No other model takes
   this kind.
 - Blood Frenzy is `{ kind: advantage, roll: weapon_attack, when: target_wounded }`,
   the only `roll` and `when` so far. No other model takes this kind.

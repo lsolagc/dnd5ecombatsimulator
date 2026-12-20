@@ -15,14 +15,14 @@ combatant:
   intelligence: 2
   wisdom: 12
   charisma: 6
+# Armas do stat block, com os números finais (acerto e dano já somados). range em pés: alcance corpo a corpo ou alcance normal.
+weapons:
+  - { name: Mordida, slug: bite, attack_type: melee_weapon, range: 5, attack_bonus: 4, damage_dice: "2d4 + 2", damage_type: piercing }
 features:
-  - name: Mordida
-    slug: bite
-    effect_payload: { kind: damage, attack: weapon, attack_bonus: 4, roll: "2d4 + 2", damage_type: piercing, target: enemy }
   - name: Fuga Ágil
     slug: fuga-agil
     effect_payload: { kind: grants_activity, activity: [disengage, hide], count: 1, as: bonus_action }
-# Opcional, da maior para a menor prioridade; action é o slug de um ataque. Cada db:seed substitui as regras do monstro por estas.
+# Opcional, da maior para a menor prioridade; action é o slug de uma arma (Ataque com ela) ou de um ataque múltiplo. Cada db:seed substitui as regras do monstro por estas.
 gambits:
   - { target: enemy, criterion: hp_below, criterion_value: 50, action: bite }
   - { target: enemy, criterion: any, action: bite }

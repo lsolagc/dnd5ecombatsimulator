@@ -54,6 +54,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa-duas-maos
+        :weapon_name: Espada longa (duas mãos)
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -123,6 +125,8 @@
       - :kind: :attack
         :target_id: Mestre de Batalha
         :target_name: Mestre de Batalha
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -162,6 +166,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa-duas-maos
+        :weapon_name: Espada longa (duas mãos)
         :advantage: false
         :disadvantage: false
         :riders:
@@ -259,6 +265,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa-duas-maos
+        :weapon_name: Espada longa (duas mãos)
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -392,6 +400,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa-duas-maos
+        :weapon_name: Espada longa (duas mãos)
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -501,6 +511,8 @@
       - :kind: :attack
         :target_id: Mestre de Batalha
         :target_name: Mestre de Batalha
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -538,6 +550,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa-duas-maos
+        :weapon_name: Espada longa (duas mãos)
         :advantage: false
         :disadvantage: false
         :riders:
@@ -592,6 +606,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa-duas-maos
+        :weapon_name: Espada longa (duas mãos)
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -664,6 +680,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa-duas-maos
+        :weapon_name: Espada longa (duas mãos)
         :advantage: false
         :disadvantage: false
         :riders:
@@ -825,6 +843,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa-duas-maos
+        :weapon_name: Espada longa (duas mãos)
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -899,6 +919,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa-duas-maos
+        :weapon_name: Espada longa (duas mãos)
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -950,6 +972,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa-duas-maos
+        :weapon_name: Espada longa (duas mãos)
         :advantage: false
         :disadvantage: false
         :riders:
@@ -1002,6 +1026,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa-duas-maos
+        :weapon_name: Espada longa (duas mãos)
         :advantage: false
         :disadvantage: false
         :riders:
@@ -1052,6 +1078,8 @@
       - :kind: :attack
         :target_id: Mestre de Batalha
         :target_name: Mestre de Batalha
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -1085,6 +1113,8 @@
       - :kind: :attack
         :target_id: Mestre de Batalha
         :target_name: Mestre de Batalha
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -1121,6 +1151,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa-duas-maos
+        :weapon_name: Espada longa (duas mãos)
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -1266,6 +1298,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa-duas-maos
+        :weapon_name: Espada longa (duas mãos)
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -1335,6 +1369,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa-duas-maos
+        :weapon_name: Espada longa (duas mãos)
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -1445,6 +1481,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa-duas-maos
+        :weapon_name: Espada longa (duas mãos)
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -1478,6 +1516,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa-duas-maos
+        :weapon_name: Espada longa (duas mãos)
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -1592,6 +1632,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa-duas-maos
+        :weapon_name: Espada longa (duas mãos)
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -1628,6 +1670,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa-duas-maos
+        :weapon_name: Espada longa (duas mãos)
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -1662,6 +1706,8 @@
       - :kind: :attack
         :target_id: Mestre de Batalha
         :target_name: Mestre de Batalha
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -1731,6 +1777,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa-duas-maos
+        :weapon_name: Espada longa (duas mãos)
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -1815,6 +1863,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa-duas-maos
+        :weapon_name: Espada longa (duas mãos)
         :advantage: false
         :disadvantage: false
         :riders:
@@ -1928,6 +1978,8 @@
       - :kind: :attack
         :target_id: Mestre de Batalha
         :target_name: Mestre de Batalha
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -1964,6 +2016,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa-duas-maos
+        :weapon_name: Espada longa (duas mãos)
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -1997,6 +2051,8 @@
       - :kind: :attack
         :target_id: Mestre de Batalha
         :target_name: Mestre de Batalha
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -2078,6 +2134,8 @@
       - :kind: :attack
         :target_id: Mestre de Batalha
         :target_name: Mestre de Batalha
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -2115,6 +2173,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa-duas-maos
+        :weapon_name: Espada longa (duas mãos)
         :advantage: false
         :disadvantage: false
         :riders:
@@ -2167,6 +2227,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa-duas-maos
+        :weapon_name: Espada longa (duas mãos)
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -2234,6 +2296,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa-duas-maos
+        :weapon_name: Espada longa (duas mãos)
         :advantage: false
         :disadvantage: false
         :riders:
@@ -2391,6 +2455,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa-duas-maos
+        :weapon_name: Espada longa (duas mãos)
         :advantage: false
         :disadvantage: false
         :riders:
@@ -2443,6 +2509,8 @@
       - :kind: :attack
         :target_id: Mestre de Batalha
         :target_name: Mestre de Batalha
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -2476,6 +2544,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa-duas-maos
+        :weapon_name: Espada longa (duas mãos)
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -2591,6 +2661,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa-duas-maos
+        :weapon_name: Espada longa (duas mãos)
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -2627,6 +2699,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa-duas-maos
+        :weapon_name: Espada longa (duas mãos)
         :advantage: false
         :disadvantage: false
         :riders:
@@ -2712,6 +2786,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa-duas-maos
+        :weapon_name: Espada longa (duas mãos)
         :advantage: false
         :disadvantage: false
         :riders: []

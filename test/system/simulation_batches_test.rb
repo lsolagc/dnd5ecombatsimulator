@@ -88,7 +88,7 @@ class SimulationBatchesTest < ApplicationSystemTestCase
 
     click_on "Iniciar experimento"
     assert_text "0 / 5 simulações finalizadas"
-    assert_text "HP 7/12 · CA 19 · +0 · 1d4 concussão"
+    assert_text "HP 7/12 · CA 19"
     assert_selector ".sim-tag", text: "R fogo"
     assert_stream_connected
     assert_enqueued_jobs 5, only: SimulationRunJob
@@ -151,8 +151,8 @@ class SimulationBatchesTest < ApplicationSystemTestCase
   test "repeating an experiment brings back its combatants and parameters to tweak" do
     aragorn = player_characters(:aragorn)
     batch = SimulationBatch.create!(requested_count: 30, status: "completed", combatants: {
-      aragorn.combatant.id => { side: "party_one", current_hit_points: 9, armor_class: 21, attack_bonus: 0, damage_dice: "1d4", damage_type: "bludgeoning" },
-      player_characters(:merlin).combatant.id => { side: "party_two", current_hit_points: 8, armor_class: 12, attack_bonus: 0, damage_dice: "1d4", damage_type: "bludgeoning" }
+      aragorn.combatant.id => { side: "party_one", current_hit_points: 9, armor_class: 21 },
+      player_characters(:merlin).combatant.id => { side: "party_two", current_hit_points: 8, armor_class: 12 }
     })
 
     visit simulation_batch_url(batch)
@@ -388,7 +388,8 @@ class SimulationBatchesTest < ApplicationSystemTestCase
     find("select[data-side=party_two] option", text: "Sahuagin — CR 1/2").select_option
     within ".sim-card[data-combatant-id='#{sahuagin.combatant.id}']" do
       assert_text "Monstro · CR 1/2 · HP máx. 22"
-      assert_text "Ataque múltiplo: Mordida +3, 1d4 + 1 perfurante + Lança +3, 1d8 + 1 perfurante · Mordida +3, 1d4 + 1 perfurante + Garras +3, 1d4 + 1 cortante"
+      assert_text "Ataque múltiplo: Mordida +3, 1d4 + 1 perfurante (alcance 1 q) + Lança +3, 1d8 + 1 perfurante (alcance 1 q) · " \
+                  "Mordida +3, 1d4 + 1 perfurante (alcance 1 q) + Garras +3, 1d4 + 1 cortante (alcance 1 q)"
       assert_text "1. Inimigo: HP < 100% → Mordida + Lança · 2. Inimigo: qualquer → Mordida + Lança"
       assert_no_link "Editar gambits"
       assert_no_text "Armas"

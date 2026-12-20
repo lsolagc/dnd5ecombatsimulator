@@ -8,7 +8,6 @@ export default class extends Controller {
     "railItem", "panel", "backButton", "nextButton", "submitButton", "stepsRemaining",
     "nameInput", "levelInput", "classSelect", "armorClassInput", "maxHpOverrideInput",
     "abilityInput", "abilityModifier",
-    "offhandName", "offhandField",
     "damageChip", "damageFlagInput", "featureGroup",
     "outName", "outClassLevel", "outHp", "outAc", "outAttacks"
   ]
@@ -141,11 +140,6 @@ export default class extends Controller {
     this.featureGroupTargets.forEach((group) => {
       group.classList.toggle("d-none", group.dataset.playerClassId !== classId)
     })
-  }
-
-  toggleOffhand() {
-    const hasName = this.offhandNameTarget.value.trim().length > 0
-    this.offhandFieldTargets.forEach((field) => { field.disabled = !hasName })
   }
 
   refreshPreview() {

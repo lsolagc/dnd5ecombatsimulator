@@ -38,9 +38,12 @@ weighed it and was closed, since the polymorphic owner already serves.[^issue-46
   (`criterion_value` 1..100 %; 100 is "wounded", any HP missing), `hp_above` (1..99 %), `lowest_hp`, `highest_hp`, `marked`,
   `unmarked`, `resource_at_least` (`criterion_value` 1..20; rejected with Ataque,
   a monster's attacks and cantrips). New values are appended, never renumbered.
-- Action: `action_kind` `attack` (no record) / `class_feature` (FK) / `spell` (FK) /
-  `monster_feature` (FK): a monster's rule takes only this last kind, with one of its
-  `Monster#attack_features` (a multiattack, or a weapon if it has none), and no other owner takes it.
+- Action: `action_kind` `attack` (optionally `weapon_id`: one of the owner's
+  [weapons](/models/weapon.md), "Ataque: Espada"; without it the attack draws among the weapons;
+  nulled if the weapon is deleted) / `class_feature` (FK) / `spell` (FK) /
+  `monster_feature` (FK): a monster's multiattack (`Monster#attack_features`), and no other owner
+  takes it. A monster's rule is a multiattack if it has one, else an `attack`; a preset names no weapon.
+  The character's action list offers `Ataque` and, with more than one weapon, one `Ataque: <arma>` each.
   A DB check constraint keeps the FKs consistent with the kind.
 - The target must fit the action's natural target (attack and a monster's attacks → enemy; payload
   `self`/`enemy` → same; `ally` → ally or self), read from the feature's effect at the

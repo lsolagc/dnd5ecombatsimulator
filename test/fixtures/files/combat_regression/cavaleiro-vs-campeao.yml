@@ -51,6 +51,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -75,6 +77,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -99,6 +103,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -133,6 +139,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -157,6 +165,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -190,6 +200,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -214,6 +226,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -251,6 +265,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -275,6 +291,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders:
@@ -303,6 +321,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders:
@@ -370,6 +390,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -394,6 +416,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -418,6 +442,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -451,6 +477,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -475,6 +503,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -551,6 +581,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders:
@@ -579,6 +611,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders:
@@ -607,6 +641,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -669,6 +705,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -693,6 +731,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -763,6 +803,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -787,6 +829,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -822,6 +866,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -846,6 +892,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -870,6 +918,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -903,6 +953,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -952,6 +1004,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -976,6 +1030,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -1110,6 +1166,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -1134,6 +1192,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -1207,6 +1267,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -1231,6 +1293,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -1294,6 +1358,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -1318,6 +1384,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -1388,6 +1456,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -1412,6 +1482,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -1488,6 +1560,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -1512,6 +1586,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -1615,6 +1691,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -1639,6 +1717,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -1705,6 +1785,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -1741,6 +1823,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -1765,6 +1849,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -1798,6 +1884,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -1822,6 +1910,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -1846,6 +1936,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -1881,6 +1973,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -1992,6 +2086,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -2016,6 +2112,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -2049,6 +2147,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -2073,6 +2173,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -2147,6 +2249,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -2171,6 +2275,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -2219,6 +2325,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -2243,6 +2351,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -2276,6 +2386,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -2300,6 +2412,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -2334,6 +2448,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -2358,6 +2474,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders:
@@ -2386,6 +2504,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders:
@@ -2460,6 +2580,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -2537,6 +2659,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -2561,6 +2685,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -2661,6 +2787,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -2685,6 +2813,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -2751,6 +2881,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders:
@@ -2791,6 +2923,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -2815,6 +2949,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -2848,6 +2984,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -2872,6 +3010,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders:
@@ -2900,6 +3040,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -2935,6 +3077,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -2959,6 +3103,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -2992,6 +3138,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -3016,6 +3164,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -3040,6 +3190,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders:
@@ -3079,6 +3231,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -3103,6 +3257,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -3169,6 +3325,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -3205,6 +3363,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -3229,6 +3389,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -3299,6 +3461,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -3323,6 +3487,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -3356,6 +3522,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -3380,6 +3548,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -3404,6 +3574,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -3439,6 +3611,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -3463,6 +3637,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -3533,6 +3709,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -3557,6 +3735,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -3606,6 +3786,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -3630,6 +3812,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -3654,6 +3838,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -3721,6 +3907,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -3745,6 +3933,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -3843,6 +4033,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -3867,6 +4059,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -3930,6 +4124,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -3954,6 +4150,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -3989,6 +4187,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders:
@@ -4017,6 +4217,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders:
@@ -4045,6 +4247,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders:
@@ -4082,6 +4286,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -4106,6 +4312,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -4141,6 +4349,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders:
@@ -4169,6 +4379,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -4193,6 +4405,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders:
@@ -4230,6 +4444,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -4254,6 +4470,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -4322,6 +4540,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -4356,6 +4576,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -4380,6 +4602,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -4415,6 +4639,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -4439,6 +4665,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders:
@@ -4467,6 +4695,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -4500,6 +4730,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -4524,6 +4756,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -4612,6 +4846,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders:
@@ -4640,6 +4876,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -4664,6 +4902,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -4732,6 +4972,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -4756,6 +4998,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -4789,6 +5033,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -4813,6 +5059,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -4882,6 +5130,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -4916,6 +5166,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -4940,6 +5192,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -5010,6 +5264,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -5034,6 +5290,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -5069,6 +5327,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders:
@@ -5097,6 +5357,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders:
@@ -5149,6 +5411,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -5173,6 +5437,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -5206,6 +5472,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -5230,6 +5498,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -5368,6 +5638,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -5392,6 +5664,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders:
@@ -5420,6 +5694,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders:
@@ -5460,6 +5736,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -5484,6 +5762,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -5628,6 +5908,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -5652,6 +5934,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -5688,6 +5972,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -5712,6 +5998,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders:
@@ -5740,6 +6028,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders:
@@ -5777,6 +6067,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -5801,6 +6093,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -5869,6 +6163,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -5903,6 +6199,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -5928,6 +6226,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -5963,6 +6263,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -5987,6 +6289,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders:
@@ -6015,6 +6319,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders:
@@ -6052,6 +6358,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -6128,6 +6436,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -6152,6 +6462,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -6257,6 +6569,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -6281,6 +6595,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -6344,6 +6660,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -6368,6 +6686,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -6401,6 +6721,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -6425,6 +6747,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -6449,6 +6773,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -6484,6 +6810,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -6508,6 +6836,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -6542,6 +6872,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -6566,6 +6898,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders:
@@ -6594,6 +6928,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders:
@@ -6633,6 +6969,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -6657,6 +6995,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -6690,6 +7030,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders:
@@ -6718,6 +7060,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -6742,6 +7086,8 @@
       - :kind: :attack
         :target_id: Campeão
         :target_name: Campeão
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -6777,6 +7123,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -6801,6 +7149,8 @@
       - :kind: :attack
         :target_id: Cavaleiro Arcano
         :target_name: Cavaleiro Arcano
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []

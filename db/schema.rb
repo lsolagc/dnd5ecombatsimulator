@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_13_153310) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_230059) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -84,9 +84,6 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_13_153310) do
     t.string "combatable_type", null: false
     t.bigint "combatable_id", null: false
     t.integer "max_hit_points", default: 1, null: false
-    t.integer "attack_bonus", default: 0, null: false
-    t.string "damage_dice", default: "1d4", null: false
-    t.string "damage_type", default: "bludgeoning", null: false
     t.index ["combatable_type", "combatable_id"], name: "index_combatants_on_combatable"
   end
 
@@ -111,11 +108,14 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_13_153310) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "monster_feature_id"
+    t.bigint "weapon_id"
     t.index ["class_feature_id"], name: "index_gambits_on_class_feature_id"
     t.index ["monster_feature_id"], name: "index_gambits_on_monster_feature_id"
     t.index ["spell_id"], name: "index_gambits_on_spell_id"
+    t.index ["weapon_id"], name: "index_gambits_on_weapon_id"
     t.check_constraint "\"position\" >= 1", name: "gambits_position_range"
     t.check_constraint "action_kind >= 0 AND action_kind <= 3 AND (class_feature_id IS NOT NULL) = (action_kind = 1) AND (spell_id IS NOT NULL) = (action_kind = 2) AND (monster_feature_id IS NOT NULL) = (action_kind = 3)", name: "gambits_action_consistency"
+    t.check_constraint "weapon_id IS NULL OR action_kind = 0", name: "gambits_weapon_only_on_attack"
     t.unique_constraint ["owner_type", "owner_id", "position"], deferrable: :deferred, name: "gambits_owner_position_unique"
   end
 
@@ -240,6 +240,21 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_13_153310) do
     t.index ["slug"], name: "index_spells_on_slug", unique: true
   end
 
+  create_table "weapons", force: :cascade do |t|
+    t.bigint "combatant_id", null: false
+    t.string "name", null: false
+    t.string "slug", null: false
+    t.integer "attack_type", default: 0, null: false
+    t.integer "range", default: 5, null: false
+    t.integer "attack_bonus", default: 0, null: false
+    t.string "damage_dice", null: false
+    t.string "damage_type", default: "bludgeoning", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["combatant_id", "slug"], name: "index_weapons_on_combatant_id_and_slug", unique: true
+    t.index ["combatant_id"], name: "index_weapons_on_combatant_id"
+  end
+
   add_foreign_key "class_feature_unlocks", "class_features"
   add_foreign_key "class_features", "class_features", column: "subclass_marker_id"
   add_foreign_key "class_features", "player_classes"
@@ -247,6 +262,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_13_153310) do
   add_foreign_key "gambits", "class_features"
   add_foreign_key "gambits", "monster_features"
   add_foreign_key "gambits", "spells"
+  add_foreign_key "gambits", "weapons", on_delete: :nullify
   add_foreign_key "monster_features", "monsters"
   add_foreign_key "player_character_maneuvers", "class_features", column: "maneuver_id"
   add_foreign_key "player_character_maneuvers", "player_characters"
@@ -257,4 +273,5 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_13_153310) do
   add_foreign_key "player_characters", "player_classes"
   add_foreign_key "simulation_runs", "simulation_batches", on_delete: :cascade
   add_foreign_key "spell_slot_progressions", "class_features"
+  add_foreign_key "weapons", "combatants"
 end

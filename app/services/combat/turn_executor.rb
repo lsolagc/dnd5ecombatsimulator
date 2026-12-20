@@ -92,6 +92,9 @@ module Combat
 
     private
 
+      # No draw for a single weapon: a one-weapon sheet keeps the draw sequence it had before the weapon list.
+      def pick(choices) = choices.to_a.then { it.many? ? it.sample(random: @rng) : it.first }
+
       def gambit_turns(actor:, round:, turn:, surging: false, extra: false)
         return [] if @encounter.over?
 
@@ -124,6 +127,7 @@ module Combat
         enemy_party = @encounter.enemies_of(actor)
         entries = []
         pending_maneuver = maneuver
+        weapons ||= [ pick(actor.weapons) ]
 
         next_target = lambda do
           if gambit
@@ -151,10 +155,9 @@ module Combat
             end
           end
 
-          weapon = weapons&.fetch(entries.size)
-          weapon_log = weapon ? { weapon_slug: weapon.slug, weapon_name: weapon.name } : {}
+          weapon = weapons[entries.size % weapons.size]
           effect = TurnRecord.serialize_results([ result ]).first.except(:kind, :applied)
-          entries << { kind: :attack, target_id: target.id, target_name: target.name, **weapon_log, advantage:, disadvantage:, riders: riders.map(&:to_h), **effect }
+          entries << { kind: :attack, target_id: target.id, target_name: target.name, weapon_slug: weapon.slug, weapon_name: weapon.name, advantage:, disadvantage:, riders: riders.map(&:to_h), **effect }
         end
 
         record(actor:, round:, turn:, action: { type: :attack, riders: maneuver && [ Rider.for(feature: maneuver.class_feature).to_h ] }.compact, results: entries)

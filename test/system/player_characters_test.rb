@@ -19,11 +19,22 @@ class PlayerCharactersTest < ApplicationSystemTestCase
     fill_in "Nível", with: @player_character.level
 
     click_on "Continuar"
+    find("input[aria-label='Nome da arma']").set("Machado")
+    find("input[aria-label='Dado de dano']").set("1d8")
+    click_on "Adicionar arma"
+    within(all("[data-weapons-target=row]").last) do
+      find("input[aria-label='Nome da arma']").set("Arco curto")
+      find("select[aria-label='Tipo de ataque']").select("À distância")
+      find("input[aria-label='Alcance em quadrados']").set(16)
+      find("input[aria-label='Dado de dano']").set("1d6")
+    end
     click_on "Continuar"
     click_on "Continuar"
     click_on "Criar personagem"
 
     assert_text "Player character was successfully created"
+    assert_equal [ [ "Machado", "melee_weapon", 5 ], [ "Arco curto", "ranged_weapon", 80 ] ],
+                 PlayerCharacter.find_by!(name: "Gimli").weapons.map { [ it.name, it.attack_type, it.range ] }
   end
 
   test "editing pre-fills every wizard step with the character's current values" do
@@ -51,7 +62,7 @@ class PlayerCharactersTest < ApplicationSystemTestCase
     page.save_screenshot(Rails.root.join("tmp/screenshots/edit_prefilled_step2.png"))
   end
 
-  test "the sheet's AC and attack bonus are the final values, as the help texts say" do
+  test "the sheet's AC and weapon attack bonus are the final values, as the help texts say" do
     defender = player_characters(:fighter_defender) # Fighting Style: Defense, already in the sheet's AC
     visit edit_player_character_url(defender)
     find("[data-wizard-target='railItem'][data-step='2']").click
@@ -60,8 +71,8 @@ class PlayerCharactersTest < ApplicationSystemTestCase
     assert_selector "#armor_class_help", text: "Valor final, como na ficha: armadura, escudo, Destreza e estilo de luta já somados."
     assert_equal "armor_class_help", find_field("Classe de armadura")["aria-describedby"]
     assert_equal 17, defender.armor_class, "the simulator uses the sheet's value"
-    assert_selector "#attack_bonus_help", text: "Bônus final de acerto, com proficiência e estilo de luta."
-    assert_equal "attack_bonus_help", find("input[name$='[attack_bonus]']")["aria-describedby"]
+    assert_selector "#weapons_help", text: "Acerto final, com proficiência e estilo de luta"
+    assert_equal "weapons_help", find("input[aria-label='Bônus de acerto']")["aria-describedby"]
     page.save_screenshot(Rails.root.join("tmp/screenshots/wizard_final_values_help.png"))
   end
 
@@ -134,6 +145,7 @@ class PlayerCharactersTest < ApplicationSystemTestCase
 
     click_on "Continuar"
     fill_in "HP máximo (opcional — substitui o cálculo automático)", with: "50"
+    arm
     page.save_screenshot(Rails.root.join("tmp/screenshots/wizard_hp_override_combat_step.png"))
 
     click_on "Continuar"
@@ -155,6 +167,7 @@ class PlayerCharactersTest < ApplicationSystemTestCase
     fill_in "Nível", with: 1
 
     click_on "Continuar"
+    arm
     click_on "Continuar"
     click_on "Continuar"
     assert_no_selector "[data-wizard-target='outHp']", text: "—"
@@ -174,6 +187,7 @@ class PlayerCharactersTest < ApplicationSystemTestCase
     fill_in "Nível", with: 4
 
     click_on "Continuar"
+    arm
     click_on "Continuar"
     click_on "Continuar"
     preview = find("[data-wizard-target='outHp']", match: :first, visible: true).text
@@ -222,4 +236,12 @@ class PlayerCharactersTest < ApplicationSystemTestCase
 
     assert_text "Player character was successfully destroyed"
   end
+
+  private
+
+    # The wizard's Combate step: the weapon a new character needs.
+    def arm
+      find("input[aria-label='Nome da arma']").set("Espada")
+      find("input[aria-label='Dado de dano']").set("1d8")
+    end
 end

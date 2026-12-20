@@ -10,52 +10,38 @@ class MonsterFeatureTest < ActiveSupport::TestCase
   end
 
   test "its effect payload fits the effect vocabulary" do
-    dagger = { kind: "damage", attack: "weapon", attack_bonus: 4, roll: "1d4 + 2", damage_type: "piercing", target: "enemy" }
+    ray = { kind: "damage", attack: "ranged_spell", range: 60, attack_bonus: 4, roll: "1d8", damage_type: "cold", target: "enemy" }
 
-    assert_empty errors_for(dagger)
+    assert_empty errors_for(ray)
     assert_empty errors_for({ kind: "grants_activity", activity: %w[ disengage hide ], count: 1, as: "bonus_action" })
     assert_equal [ "has an unknown kind: \"teleport\"" ], errors_for({ kind: "teleport" })
-    assert_equal [ "attack_bonus must be of type integer" ], errors_for(dagger.merge(attack_bonus: "+4"))
+    assert_equal [ "attack_bonus must be of type integer" ], errors_for(ray.merge(attack_bonus: "+4"))
     assert_equal [ "activity must be one of weapon_attack, disengage, hide, or a list of them" ],
       errors_for({ kind: "grants_activity", activity: %w[ disengage fly ], count: 1, as: "bonus_action" })
     [ nil, "", [], {}, false ].each { assert_equal [ "can't be blank" ], errors_for(it), it.inspect }
     [ "text", 5, true, [ "a" ] ].each { assert_equal [ "must be an object" ], errors_for(it), it.inspect }
   end
 
-  test "an attack, with a weapon or a spell, declares its attack_bonus" do
-    %w[ weapon spell ].each do |attack|
-      payload = { kind: "damage", attack:, roll: "1d4 + 2", target: "enemy" }
+  test "a spell attack declares its attack_bonus and its range; a weapon is no payload, it is one of the monster's weapons" do
+    %w[ melee_spell ranged_spell ].each do |attack|
+      payload = { kind: "damage", attack:, range: 5, roll: "1d4 + 2", target: "enemy" }
 
       assert_equal [ "is missing attack_bonus" ], errors_for(payload)
       assert_equal [ "is missing attack_bonus" ], errors_for(payload.deep_stringify_keys)
+      assert_equal [ "is missing range" ], errors_for(payload.except(:range).merge(attack_bonus: 0))
+      assert_equal [ "range must be an integer of at least 1" ], errors_for(payload.merge(attack_bonus: 0, range: 0))
       assert_empty errors_for(payload.merge(attack_bonus: 0))
     end
+    assert_equal [ "attack must be one of melee_spell, ranged_spell" ],
+                 errors_for({ kind: "damage", attack: "melee_weapon", range: 5, attack_bonus: 4, roll: "1d6 + 2", target: "enemy" })
     assert_empty errors_for({ kind: "damage", roll: "1d4", target: "enemy" })
   end
 
-  test "a weapon targets an enemy, rolls a die and an optional number, and its save has a number for DC" do
-    weapon = { kind: "damage", attack: "weapon", attack_bonus: 4, roll: "1d6 + 2", target: "enemy" }
-
-    [ "1d6", "2d10 + 4", "1d6 - 1", "1d6+2" ].each { assert_empty errors_for(weapon.merge(roll: it)), it }
-    [ "", "5", "d6", "0d6", "1d0", "1d6 +", "1d6 * 2", "1d6 + 1d4", "1d6 + 2 + 2", "1d6 + strength_modifier", "oops", "1d6\n" ].each do |roll|
-      assert_equal [ "roll must be a die and an optional number on a weapon, like 1d6 + 2" ], errors_for(weapon.merge(roll:)), roll
-    end
-    %w[ self ally ].each { assert_equal [ "target must be enemy on a weapon" ], errors_for(weapon.merge(target: it)) }
-    save = { ability: "constitution", dc: 11, on_success: "half" }
-    assert_empty errors_for(weapon.merge(save:))
-    assert_equal [ "save.dc must be a number on a weapon" ], errors_for(weapon.merge(save: save.merge(dc: "spell")))
-
-    # Only a weapon.
-    assert_empty errors_for({ kind: "damage", attack: "spell", attack_bonus: 4, roll: "1d6 + wisdom_modifier", target: "ally", save: save.merge(dc: "spell") })
-    assert_empty errors_for({ kind: "heal", roll: "1d4 + 1d6", target: "self" })
-  end
-
   test "a multiattack lists one or more of its own monster's weapons" do
-    weapon = { kind: "damage", attack: "weapon", attack_bonus: 4, roll: "1d4 + 2", target: "enemy" }
-    other = create_monster(name: "Rat")
-    other.monster_features.create!(name: "Cauda", slug: "tail", effect_payload: weapon)
-    @monster.monster_features.create!(name: "Mordida", slug: "bite", effect_payload: weapon)
-    @monster.monster_features.create!(name: "Garra", slug: "claw", effect_payload: weapon)
+    weapon = { attack_bonus: 4, damage_dice: "1d4 + 2" }
+    create_monster(name: "Rat").combatant.weapons.create!(name: "Cauda", slug: "tail", **weapon)
+    @monster.combatant.weapons.create!(name: "Mordida", slug: "bite", **weapon)
+    @monster.combatant.weapons.create!(name: "Garra", slug: "claw", **weapon)
     @monster.monster_features.create!(name: "Sopro", slug: "breath", effect_payload: { kind: "damage", roll: "1d6", target: "enemy" })
     multiattack = ->(attacks) { errors_for({ kind: "multiattack", attacks: }) }
 

@@ -15,13 +15,10 @@ combatant:
   intelligence: 10
   wisdom: 8
   charisma: 8
+weapons:
+  - { name: Cimitarra, slug: scimitar, attack_type: melee_weapon, range: 5, attack_bonus: 4, damage_dice: "1d6 + 2", damage_type: slashing }
+  - { name: Arco Curto, slug: shortbow, attack_type: ranged_weapon, range: 80, attack_bonus: 4, damage_dice: "1d6 + 2", damage_type: piercing }
 features:
-  - name: Cimitarra
-    slug: scimitar
-    effect_payload: { kind: damage, attack: weapon, attack_bonus: 4, roll: "1d6 + 2", damage_type: slashing, target: enemy }
-  - name: Arco Curto
-    slug: shortbow
-    effect_payload: { kind: damage, attack: weapon, attack_bonus: 4, roll: "1d6 + 2", damage_type: piercing, target: enemy }
   - name: Nimble Escape
     slug: nimble-escape
     effect_payload: { kind: grants_activity, activity: [disengage, hide], count: 1, as: bonus_action }

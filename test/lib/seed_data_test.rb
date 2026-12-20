@@ -2,7 +2,7 @@ require "test_helper"
 
 class SeedDataTest < ActiveSupport::TestCase
   MODELS = [ PlayerClass, ClassLevelProgression, ClassFeature, ClassFeatureUnlock, Spell, SpellSlotProgression,
-             PlayerCharacter, PlayerCharacterSpell, PlayerCharacterManeuver, Monster, MonsterFeature, Gambit, Combatant ].freeze
+             PlayerCharacter, PlayerCharacterSpell, PlayerCharacterManeuver, Monster, MonsterFeature, Gambit, Combatant, Weapon ].freeze
 
   test "loads the classes, progressions, features, spells and characters from db/seeds" do
     SeedData.load_all
@@ -21,9 +21,14 @@ class SeedDataTest < ActiveSupport::TestCase
     battle_master = PlayerCharacter.find_by!(name: "Mestre de Batalha")
     assert_equal 3, battle_master.known_maneuvers.count
     assert_equal 19, PlayerCharacter.find_by!(name: "Campeão").critical_hit_threshold
+    assert_equal [ [ "Espada longa (duas mãos)", "espada-longa-duas-maos", "melee_weapon", 5, 5, "1d10", "slashing" ] ],
+                 battle_master.weapons.map { it.slice(*WEAPON_FIELDS).values }
+    assert_equal [ "ranged_spell", 120 ], Spell.find_by!(slug: "fire-bolt").effect_payload.values_at("attack", "range")
   end
 
-  test "loads the goblin with the SRD 5.1 stat block, its attacks in its features" do
+  WEAPON_FIELDS = %w[ name slug attack_type range attack_bonus damage_dice damage_type ].freeze
+
+  test "loads the goblin with the SRD 5.1 stat block, its scimitar and shortbow as its weapons" do
     SeedData.load_all
 
     goblin = Monster.find_by!(name: "Goblin")
@@ -35,10 +40,11 @@ class SeedDataTest < ActiveSupport::TestCase
     assert goblin.combatant.monster?
     assert_not_includes Combatant.player_characters, goblin.combatant
 
-    weapon = ->(damage_type) { { "kind" => "damage", "attack" => "weapon", "attack_bonus" => 4, "roll" => "1d6 + 2", "damage_type" => damage_type, "target" => "enemy" } }
     assert_equal [
-      [ "Cimitarra", "scimitar", weapon.("slashing") ],
-      [ "Arco Curto", "shortbow", weapon.("piercing") ],
+      [ "Cimitarra", "scimitar", "melee_weapon", 5, 4, "1d6 + 2", "slashing" ],
+      [ "Arco Curto", "shortbow", "ranged_weapon", 80, 4, "1d6 + 2", "piercing" ]
+    ], goblin.weapons.map { it.slice(*WEAPON_FIELDS).values }
+    assert_equal [
       [ "Nimble Escape", "nimble-escape", { "kind" => "grants_activity", "activity" => %w[ disengage hide ], "count" => 1, "as" => "bonus_action" } ]
     ], goblin.monster_features.map { [ it.name, it.slug, it.effect_payload ] }
     assert goblin.monster_features.all?(&:valid?)
@@ -54,11 +60,12 @@ class SeedDataTest < ActiveSupport::TestCase
                    "constitution" => 12, "intelligence" => 12, "wisdom" => 13, "charisma" => 9 }, stats)
     assert_empty sahuagin.defenses.to_h
 
-    weapon = ->(roll, damage_type) { { "kind" => "damage", "attack" => "weapon", "attack_bonus" => 3, "roll" => roll, "damage_type" => damage_type, "target" => "enemy" } }
     assert_equal [
-      [ "Mordida", "bite", weapon.("1d4 + 1", "piercing") ],
-      [ "Garras", "claws", weapon.("1d4 + 1", "slashing") ],
-      [ "Lança", "spear", weapon.("1d8 + 1", "piercing") ],
+      [ "Mordida", "bite", "melee_weapon", 5, 3, "1d4 + 1", "piercing" ],
+      [ "Garras", "claws", "melee_weapon", 5, 3, "1d4 + 1", "slashing" ],
+      [ "Lança", "spear", "melee_weapon", 5, 3, "1d8 + 1", "piercing" ]
+    ], sahuagin.weapons.map { it.slice(*WEAPON_FIELDS).values }
+    assert_equal [
       [ "Mordida + Lança", "multiattack", { "kind" => "multiattack", "attacks" => %w[ bite spear ] } ],
       [ "Mordida + Garras", "multiattack-claws", { "kind" => "multiattack", "attacks" => %w[ bite claws ] } ],
       [ "Blood Frenzy", "blood-frenzy", { "kind" => "advantage", "roll" => "weapon_attack", "when" => "target_wounded" } ]
@@ -74,7 +81,7 @@ class SeedDataTest < ActiveSupport::TestCase
     assert_empty goblin.gambits
     sahuagin.gambits.first.update!(enabled: false, criterion_value: 10)
     sahuagin.gambits.last.destroy!
-    rule = goblin.add_gambit(target: :enemy, criterion: :lowest_hp, action_kind: :monster_feature, monster_feature: goblin.monster_features.first)
+    rule = goblin.add_gambit(target: :enemy, criterion: :lowest_hp, action_kind: :attack, weapon: goblin.weapons.first)
     assert rule.persisted?
 
     SeedData.load_all
@@ -83,19 +90,23 @@ class SeedDataTest < ActiveSupport::TestCase
     assert_equal [ rule ], goblin.reload.gambits
   end
 
-  test "a monster is created once; its features are updated in place" do
+  test "a monster is created once; its weapons and features are updated in place" do
     SeedData.load_all
     goblin = Monster.find_by!(name: "Goblin")
-    ids = goblin.monster_features.ids
+    ids = [ goblin.weapons.ids, goblin.monster_features.ids ]
     file = Tempfile.new([ "goblin", ".yml" ]).tap do |f|
-      f.write(YAML.load_file(SeedData::ROOT.join("monsters/goblin.yml")).tap { it["challenge_rating"] = 1; it["features"][0]["effect_payload"]["roll"] = "1d6 + 3" }.to_yaml)
+      f.write(YAML.load_file(SeedData::ROOT.join("monsters/goblin.yml")).tap do
+        it["challenge_rating"] = 1
+        it["weapons"][0]["damage_dice"] = "1d6 + 3"
+        it["features"][0]["effect_payload"]["count"] = 2
+      end.to_yaml)
       f.close
     end
 
     SeedData.load_monster(file.path)
 
-    assert_equal [ 1, 0.25, ids ], [ Monster.where(name: "Goblin").count, goblin.reload.challenge_rating, goblin.monster_features.ids ]
-    assert_equal "1d6 + 3", goblin.monster_features.first.effect_payload["roll"]
+    assert_equal [ 1, 0.25, ids ], [ Monster.where(name: "Goblin").count, goblin.reload.challenge_rating, [ goblin.weapons.ids, goblin.monster_features.ids ] ]
+    assert_equal [ "1d6 + 3", 2 ], [ goblin.weapons.first.damage_dice, goblin.monster_features.first.effect_payload["count"] ]
   end
 
   test "running it twice creates nothing new" do
@@ -116,9 +127,10 @@ class SeedDataTest < ActiveSupport::TestCase
     SeedData.load_monster(templates.join("monster.yml"))
 
     assert_equal [ 3 ], ClassFeature.find_by!(slug: "conjuracao-da-subclasse").spell_slot_progressions.pluck(:level)
-    assert_equal "Personagem de Exemplo", PlayerCharacter.last.name
+    assert_equal [ "Personagem de Exemplo", %w[ espada-longa arco-curto ] ], PlayerCharacter.last.then { [ it.name, it.weapons.map(&:slug) ] }
     example = Monster.find_by!(name: "Monstro de Exemplo")
-    assert_equal [ %w[ bite fuga-agil ], 2 ], [ example.monster_features.map(&:slug), example.gambits.size ]
+    assert_equal [ %w[ bite ], %w[ fuga-agil ], [ "Inimigo: HP < 50% → Ataque: Mordida", "Inimigo: qualquer → Ataque: Mordida" ] ],
+                 [ example.weapons.map(&:slug), example.monster_features.map(&:slug), example.gambits.map(&:label) ]
   end
 
   test "an unknown key is rejected instead of silently ignored" do

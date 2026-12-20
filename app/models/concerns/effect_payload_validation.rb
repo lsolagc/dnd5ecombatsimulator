@@ -17,6 +17,7 @@ module EffectPayloadValidation
       return errors.add(:effect_payload, "has an unknown kind: #{payload['kind'].inspect}") if spec.nil? || spec.fetch(:only, self.class.name) != self.class.name
 
       field_problems(payload.except("kind"), spec[:required], spec.fetch(:optional, {})).each { errors.add(:effect_payload, it) }
+      errors.add(:effect_payload, "is missing range") if payload.key?("attack") && !payload.key?("range")
     end
 
     def field_problems(fields, required, optional, path = nil)

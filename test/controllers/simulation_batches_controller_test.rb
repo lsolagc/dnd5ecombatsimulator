@@ -145,7 +145,7 @@ class SimulationBatchesControllerTest < ActionDispatch::IntegrationTest
       assert_select "input[name$='[quantity]'][value='1'][min='1'][max='20']:not([data-blueprint])"
       assert_select "input[name$='[current_hit_points]'][value='7'][max='7']"
       assert_select "input[name$='[armor_class]'][value='15']"
-      assert_select ".sim-card__weapons", text: /Armas\s+Cimitarra \+4, 1d6 \+ 2 cortante · Arco Curto \+4, 1d6 \+ 2 perfurante/
+      assert_select ".sim-card__weapons", text: /Armas\s+Cimitarra \+4, 1d6 \+ 2 cortante \(alcance 1 q\) · Arco Curto \+4, 1d6 \+ 2 perfurante \(distância 16 q\)/
       assert_select ".sim-card__gambits", text: /\AGambits\s+Ação aleatória\z/
       assert_select "[name$='[attack_bonus]'], [name$='[damage_dice]'], [name$='[damage_type]'], a", count: 0
     end
@@ -159,7 +159,8 @@ class SimulationBatchesControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "template[data-combatant-id='#{sahuagin.combatant.id}']" do
       assert_select ".sim-card__weapons" do |weapons|
-        assert_equal "Ataque múltiplo: Mordida +3, 1d4 + 1 perfurante + Lança +3, 1d8 + 1 perfurante · Mordida +3, 1d4 + 1 perfurante + Garras +3, 1d4 + 1 cortante", weapons.text.squish
+        assert_equal "Ataque múltiplo: Mordida +3, 1d4 + 1 perfurante (alcance 1 q) + Lança +3, 1d8 + 1 perfurante (alcance 1 q) · " \
+                     "Mordida +3, 1d4 + 1 perfurante (alcance 1 q) + Garras +3, 1d4 + 1 cortante (alcance 1 q)", weapons.text.squish
       end
       assert_select ".sim-card__gambits" do |gambits|
         assert_equal "Gambits 1. Inimigo: HP < 100% → Mordida + Lança · 2. Inimigo: qualquer → Mordida + Lança", gambits.text.squish
@@ -169,14 +170,14 @@ class SimulationBatchesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "new queries the same with more monsters" do
-    rule = ->(monster) { monster.add_gambit(target: :enemy, criterion: :any, action_kind: :monster_feature, monster_feature: monster.monster_features.first).persisted? or flunk }
+    rule = ->(monster) { monster.add_gambit(target: :enemy, criterion: :any, action_kind: :attack, weapon: monster.weapons.first).persisted? or flunk }
     rule.(seed_monster("goblin"))
     count = -> { CombatRegression.count_queries { get new_simulation_batch_url } }
     count.call # warm up
     before = count.call
     3.times do |n|
       ogre = create_monster(name: "Ogro #{n}", challenge_rating: 2, size: "large", creature_type: "giant", hit_dice: "7d10")
-      ogre.monster_features.create!(name: "Clava", slug: "club", effect_payload: { kind: "damage", attack: "weapon", attack_bonus: 6, roll: "2d8 + 4", damage_type: "bludgeoning", target: "enemy" })
+      ogre.combatant.weapons.create!(name: "Clava", slug: "club", attack_bonus: 6, damage_dice: "2d8 + 4")
       rule.(ogre)
     end
 

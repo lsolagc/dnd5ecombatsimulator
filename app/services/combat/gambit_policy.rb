@@ -23,7 +23,8 @@ module Combat
       options += [ surge ] if surge
 
       rules_for(actor).each do |gambit|
-        option = options.find { |candidate| action_of?(gambit, candidate) }
+        matching = options.select { |candidate| action_of?(gambit, candidate) }
+        option = matching.many? ? matching.sample(random: @rng) : matching.first
         next unless option
         next if gambit.criterion_resource_at_least? && !resource_at_least?(actor, option, gambit.criterion_value)
 
@@ -63,7 +64,7 @@ module Combat
 
       def action_of?(gambit, option)
         case gambit.action_kind
-        when "attack" then option.type == :attack
+        when "attack" then option.type == :attack && (gambit.weapon_id.nil? || option.weapons.map(&:id) == [ gambit.weapon_id ])
         when "class_feature" then option.class_feature&.id == gambit.class_feature_id
         when "spell" then option.spell? && option.spell.id == gambit.spell_id
         when "monster_feature" then option.monster_feature&.id == gambit.monster_feature_id

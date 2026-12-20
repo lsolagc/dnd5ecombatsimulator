@@ -37,7 +37,7 @@ class Combat::TurnRecordTest < ActiveSupport::TestCase
     player_characters(:aragorn).combatant.update!(armor_class: 100)
     target = Combat::Participant.new(player_characters(:aragorn))
 
-    attack_effect = Combat::EffectInstance.new(kind: :damage, roll_expression: "1d10", target_type: "target", attack: "spell")
+    attack_effect = Combat::EffectInstance.new(kind: :damage, roll_expression: "1d10", target_type: "target", attack: "ranged_spell")
     plain_effect = Combat::EffectInstance.new(kind: :damage, roll_expression: "1d10", target_type: "target")
     Random.srand(2) # first d20 = 9: neither an auto-hit nor an auto-miss against AC 100
     results = [ attack_effect, plain_effect ].map { |effect| Combat::EffectExecutor.call(effect:, actor: caster, target:) }

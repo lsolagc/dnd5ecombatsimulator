@@ -145,7 +145,7 @@ class GambitSetupsTest < ActiveSupport::TestCase
     end
 
     def fighter(name, archetype:, style:)
-      PlayerCharacter.create!(name:, level: 4, player_class: PlayerClass.find_by!(name: "Guerreiro"),
+      PlayerCharacter.create!(**armed, name:, level: 4, player_class: PlayerClass.find_by!(name: "Guerreiro"),
                               martial_archetype: feature(archetype), fighting_style: feature(style))
     end
 

@@ -1,20 +1,14 @@
 require "test_helper"
 
 class CombatantTest < ActiveSupport::TestCase
-  test "basic attack fields default to the legacy fixed values" do
+  test "its weapons come in the order they were added, and go with it" do
     combatant = combatants(:aragorn_combatant)
+    bow = combatant.weapons.create!(name: "Arco curto", attack_type: :ranged_weapon, range: 80, damage_dice: "1d6")
 
-    assert_equal 0, combatant.attack_bonus
-    assert_equal "1d4", combatant.damage_dice
-    assert_equal "bludgeoning", combatant.damage_type
-  end
-
-  test "damage_type must be one of the known damage types" do
-    combatant = combatants(:aragorn_combatant)
-    combatant.damage_type = "not-a-real-type"
-
-    assert_not combatant.valid?
-    assert_includes combatant.errors.attribute_names, :damage_type
+    assert_equal [ weapons(:aragorn_weapon), bow ], combatant.weapons.to_a
+    assert_difference -> { Weapon.count }, -2 do
+      combatant.destroy!
+    end
   end
 
   test "defenses reads and writes the three columns" do

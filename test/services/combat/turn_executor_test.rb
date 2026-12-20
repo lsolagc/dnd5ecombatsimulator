@@ -8,7 +8,7 @@ class Combat::TurnExecutorTest < ActiveSupport::TestCase
 
   test "weapon and spell attacks log the same attack_roll, against the target's effective AC" do
     fire_bolt = spells(:fire_bolt)
-    fire_bolt.update!(effect_payload: fire_bolt.effect_payload.merge("attack" => "spell"))
+    fire_bolt.update!(effect_payload: fire_bolt.effect_payload.merge("attack" => "ranged_spell", "range" => 120))
     caster = spellcaster_with_known_spells(:eldritch_knight_seven)
     defender = sturdy(player_characters(:fighter_defender))
     # No seed declares an AC passive (the sheet's AC is final); one declared here, so the effective AC differs.
@@ -25,8 +25,25 @@ class Combat::TurnExecutorTest < ActiveSupport::TestCase
       assert_equal %i[ natural total armor_class hit crit ], entry[:attack_roll].keys
       assert_equal defender.combatant.armor_class + 1, entry.dig(:attack_roll, :armor_class)
     end
-    assert_equal %i[ kind target_id target_name advantage disadvantage riders amount hp_before hp_after roll_outcome attack_roll ], weapon.keys
+    assert_equal %i[ kind target_id target_name weapon_slug weapon_name advantage disadvantage riders amount hp_before hp_after roll_outcome attack_roll ], weapon.keys
     assert_equal weapon[:hp_before] - weapon[:hp_after], weapon.dig(:attack_roll, :hit) ? weapon[:amount] : 0
+  end
+
+  test "Extra Attack makes every attack of the action with the one weapon drawn for it" do
+    fighter = player_characters(:battle_master_seven)
+    fighter.weapons.create!(name: "Arco", attack_type: :ranged_weapon, range: 80, damage_dice: "1d6")
+    defender = sturdy(player_characters(:fighter_defender))
+
+    turns = fighter.stub(:attacks_per_action, 2) do # no test progression grants Extra Attack
+      (1..20).map do |seed|
+        encounter = build_encounter(party_one: [ fighter ], party_two: [ defender ], hit_points: { defender.combatant.id => 1000 })
+        build_turn_executor(encounter, rng: Random.new(seed)).run(actor: participant_of(encounter, fighter), option: ATTACK, round: 1, turn: 1)
+          .results.pluck(:weapon_slug)
+      end
+    end
+
+    assert_equal [ 2 ], turns.map(&:size).uniq
+    assert_equal [ %w[ arco arco ], %w[ arma arma ] ], turns.uniq.sort
   end
 
   test "a maneuver rides on a weapon attack: its die is added on a hit, spending one superiority die, and nothing on a miss" do

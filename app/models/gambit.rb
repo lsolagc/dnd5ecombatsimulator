@@ -13,6 +13,7 @@ class Gambit < ApplicationRecord
   belongs_to :class_feature, optional: true
   belongs_to :spell, optional: true
   belongs_to :monster_feature, optional: true
+  belongs_to :weapon, optional: true
 
   # Messages are whole pt-BR sentences: the gambits screen shows them as they are (errors.map(&:message)).
   # validate: makes a tampered enum value a validation error instead of an ArgumentError.
@@ -35,7 +36,7 @@ class Gambit < ApplicationRecord
   validate :resource_criterion_has_a_resource
   validate :owner_has_room
 
-  SNAPSHOT_ATTRIBUTES = %w[position enabled target criterion criterion_value action_kind class_feature_id spell_id monster_feature_id].freeze
+  SNAPSHOT_ATTRIBUTES = %w[position enabled target criterion criterion_value action_kind class_feature_id spell_id monster_feature_id weapon_id].freeze
 
   # With the readable texts at copy time, so the log never depends on the database (a renamed feature or spell, an edited rule).
   def snapshot
@@ -74,7 +75,7 @@ class Gambit < ApplicationRecord
 
   def action_label
     case action_kind
-    when "attack" then "Ataque"
+    when "attack" then weapon ? "Ataque: #{weapon.name}" : "Ataque"
     when "class_feature" then class_feature&.name
     when "spell" then spell&.name
     when "monster_feature" then monster_feature&.name
@@ -82,7 +83,7 @@ class Gambit < ApplicationRecord
   end
 
   def action_choice
-    action_attack? ? "attack" : "#{action_kind}:#{class_feature_id || spell_id}"
+    action_attack? ? [ "attack", weapon_id ].compact.join(":") : "#{action_kind}:#{class_feature_id || spell_id}"
   end
 
   def action_target
@@ -112,6 +113,8 @@ class Gambit < ApplicationRecord
       case action_kind
       when "attack"
         errors.add(:base, "Um ataque não leva feature nem magia") if class_feature_id || spell_id
+        errors.add(:weapon, "Escolha uma das armas") if weapon && weapon.combatant_id != owner.try(:combatant)&.id
+        errors.add(:weapon, "Com ataque múltiplo, o monstro só ataca por ele") if weapon && owner.is_a?(Monster) && owner.attack_features.any?
       when "class_feature"
         errors.add(:class_feature, "Escolha a feature da ação") if class_feature.nil?
         errors.add(:spell, "Uma ação de feature não leva magia") if spell_id
@@ -121,14 +124,14 @@ class Gambit < ApplicationRecord
       end
 
       if action_monster_feature?
-        errors.add(:monster_feature, "Escolha um dos ataques do monstro") unless owner.is_a?(Monster) && owner.attack_features.include?(monster_feature)
-      elsif owner.is_a?(Monster)
+        errors.add(:monster_feature, "Escolha um dos ataques múltiplos do monstro") unless owner.is_a?(Monster) && owner.attack_features.include?(monster_feature)
+      elsif owner.is_a?(Monster) && !action_attack?
         errors.add(:base, "A ação de um monstro é um dos ataques dele")
       end
     end
 
     def target_fits_the_action
-      return if target.nil? || %i[base class_feature spell monster_feature].any? { |attribute| errors.include?(attribute) }
+      return if target.nil? || %i[base class_feature spell monster_feature weapon].any? { |attribute| errors.include?(attribute) }
 
       natural = action_target
       if natural.nil?

@@ -133,12 +133,13 @@ class GambitsController < ApplicationController
       attributes.merge(
         action_kind: kind,
         class_feature_id: (id if kind == "class_feature"),
-        spell_id: (id if kind == "spell")
+        spell_id: (id if kind == "spell"),
+        weapon_id: (id if kind == "attack")
       )
     end
 
     def load_screen(new_gambit: nil, invalid: nil)
-      @gambits = @player_character.gambits.includes(:class_feature, :spell).map { |gambit| gambit == invalid ? invalid : gambit }
+      @gambits = @player_character.gambits.includes(:class_feature, :spell, :weapon).map { |gambit| gambit == invalid ? invalid : gambit }
       @new_gambit = new_gambit || Gambit.new(target: :enemy, criterion: :any, action_kind: :attack)
       @presets = GambitPreset.includes(:gambits).order(:name)
     end

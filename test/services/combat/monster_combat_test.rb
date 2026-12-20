@@ -21,9 +21,9 @@ class Combat::MonsterCombatTest < ActiveSupport::TestCase
   end
 
   test "its turn options are its weapons, in the stat block's order whatever the rows'" do
-    scimitar = @goblin.monster_features.find_by!(slug: "scimitar")
+    scimitar = @goblin.weapons.find_by!(slug: "scimitar")
     scimitar.update_columns(slug: "zz-scimitar") # now last in the table and in the slug index
-    assert_equal scimitar.id, MonsterFeature.connection.select_value("SELECT id FROM monster_features ORDER BY ctid DESC LIMIT 1")
+    assert_equal scimitar.id, Weapon.connection.select_value("SELECT id FROM weapons ORDER BY ctid DESC LIMIT 1")
 
     options = Combat::Participant.new(@goblin.reload).action_options
 
@@ -43,9 +43,9 @@ class Combat::MonsterCombatTest < ActiveSupport::TestCase
     assert_equal [ "Merlin" ], attacks.pluck(:target_name).uniq
   end
 
-  # Other ability scores, and a Combatant's basic attack: none of them may reach the stat block's final values.
+  # Other ability scores: none of them may reach the stat block's final values.
   test "it rolls d20 + 4 to hit and deals 1d6 + 2, or 2d6 + 2 on a natural 20 only, whatever its ability scores" do
-    @goblin.combatant.update!(strength: 20, dexterity: 18, proficiency_bonus: 6, attack_bonus: 9, damage_dice: "1d12")
+    @goblin.combatant.update!(strength: 20, dexterity: 18, proficiency_bonus: 6)
 
     %w[ scimitar shortbow ].each do |slug|
       { 12 => "1d6", 19 => "1d6", 20 => "2d6" }.each do |natural, dice|
@@ -96,7 +96,7 @@ class Combat::MonsterCombatTest < ActiveSupport::TestCase
 
     attack = Dice.stub(:hit?, true) { executor.run(actor:, option: ATTACK, round: 1, turn: 1) }.results.first
     assert_equal [ [ "disadvantage_on_next_save" ], goblin.id ], [ attack[:riders].sole[:statuses], attack[:target_id] ]
-    assert_not attack.key?(:weapon_slug)
+    assert_equal [ "arma", "Arma" ], attack.values_at(:weapon_slug, :weapon_name)
 
     failed = with_d20(18, 12) { executor.run(actor:, option:, round: 1, turn: 1) }.results.sole # DEX +2: 20 passes DC 15, 14 does not
     assert_equal failed.dig(:roll_outcome, :total), failed[:amount]
@@ -157,13 +157,25 @@ class Combat::MonsterCombatTest < ActiveSupport::TestCase
     assert_equal %w[ Aragorn Merlin ].product(%w[ Aragorn Merlin ]).to_set, turns.map { it.results.pluck(:target_name) }.to_set
   end
 
-  test "a rule picks the multiattack it names, or a lone weapon of a monster without one" do
-    { sahuagin => [ "multiattack-claws", %w[ bite claws ] ], @goblin => [ "shortbow", %w[ shortbow ] ] }.each do |monster, (slug, weapons)|
-      monster.replace_gambits([ { target: :enemy, criterion: :any, action_kind: :monster_feature, monster_feature: monster.monster_features.find_by!(slug:) } ])
+  test "a rule picks the multiattack it names, or the weapon it names of a monster without one" do
+    claws = sahuagin.then { [ it, { action_kind: :monster_feature, monster_feature: it.monster_features.find_by!(slug: "multiattack-claws") }, %w[ bite claws ] ] }
+    shortbow = [ @goblin, { action_kind: :attack, weapon: @goblin.weapons.find_by!(slug: "shortbow") }, %w[ shortbow ] ]
+    [ claws, shortbow ].each do |monster, action, weapons|
+      monster.replace_gambits([ { target: :enemy, criterion: :any, **action } ])
       encounter, executor = fight(monster, player_characters(:aragorn))
 
       assert_equal weapons, executor.take_turn(encounter.party_one.sole, round: 1, turn: 1).sole.results.pluck(:weapon_slug)
     end
+  end
+
+  test "an Ataque that names no weapon draws one of the monster's weapons on the seed" do
+    @goblin.replace_gambits([ { target: :enemy, criterion: :any, action_kind: :attack } ])
+    weapons = (1..20).map do |seed|
+      encounter = build_encounter(party_one: [ @goblin ], party_two: [ player_characters(:aragorn) ], hit_points: { player_characters(:aragorn).combatant.id => 1000 })
+      build_turn_executor(encounter, rng: Random.new(seed)).take_turn(encounter.party_one.sole, round: 1, turn: 1).sole.results.sole[:weapon_slug]
+    end
+
+    assert_equal %w[ scimitar shortbow ], weapons.uniq.sort
   end
 
   test "every turn of a sahuagin, in any fight, is one entry with the bite and then the spear, or the bite alone once it ends the fight" do
@@ -216,7 +228,7 @@ class Combat::MonsterCombatTest < ActiveSupport::TestCase
   end
 
   test "each attack of the multiattack has its own weapon's damage type and reads like any monster's in the log" do
-    sahuagin.monster_features.find_by!(slug: "bite").then { it.update!(effect_payload: it.effect_payload.merge("damage_type" => "fire")) }
+    sahuagin.weapons.find_by!(slug: "bite").update!(damage_type: "fire")
     player_characters(:aragorn).combatant.update!(defenses: { "piercing" => "I" })
     bite, spear = attacks = sahuagin_attacks(15, 15)
 
@@ -232,7 +244,7 @@ class Combat::MonsterCombatTest < ActiveSupport::TestCase
     turn.call
     assert_equal 0, CombatRegression.count_queries { 5.times { turn.call } }
 
-    MonsterFeature.where(slug: "spear").delete_all
+    Weapon.where(slug: "spear").delete_all
     error = assert_raises(KeyError) { Combat::Simulator.new(party_one: [ player_characters(:aragorn) ], party_two: [ sahuagin ], seed: 1, hit_points: { sahuagin.combatant.id => 1000 }).call }
     assert_match(/spear/, error.message)
   end

@@ -15,17 +15,12 @@ combatant:
   intelligence: 12
   wisdom: 13
   charisma: 9
-features:
-  - name: Mordida
-    slug: bite
-    effect_payload: { kind: damage, attack: weapon, attack_bonus: 3, roll: "1d4 + 1", damage_type: piercing, target: enemy }
-  - name: Garras
-    slug: claws
-    effect_payload: { kind: damage, attack: weapon, attack_bonus: 3, roll: "1d4 + 1", damage_type: slashing, target: enemy }
+weapons:
+  - { name: Mordida, slug: bite, attack_type: melee_weapon, range: 5, attack_bonus: 3, damage_dice: "1d4 + 1", damage_type: piercing }
+  - { name: Garras, slug: claws, attack_type: melee_weapon, range: 5, attack_bonus: 3, damage_dice: "1d4 + 1", damage_type: slashing }
   # Com duas mãos.
-  - name: Lança
-    slug: spear
-    effect_payload: { kind: damage, attack: weapon, attack_bonus: 3, roll: "1d8 + 1", damage_type: piercing, target: enemy }
+  - { name: Lança, slug: spear, attack_type: melee_weapon, range: 5, attack_bonus: 3, damage_dice: "1d8 + 1", damage_type: piercing }
+features:
   - name: Mordida + Lança
     slug: multiattack
     effect_payload: { kind: multiattack, attacks: [bite, spear] }

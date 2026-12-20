@@ -57,24 +57,6 @@
       <%= number_field_tag "#{prefix}[armor_class]", settings["armor_class"], id: "#{dom}_ac", min: 0, required: true,
             class: "form-control form-control-sm font-monospace", data: { blueprint: blueprint["armor_class"] } %>
     <% end %>
-    <% unless monster %>
-      <%= tag.div(**field.("attack_bonus")) do %>
-        <label for="<%= dom %>_attack">Ataque</label>
-        <%= number_field_tag "#{prefix}[attack_bonus]", settings["attack_bonus"], id: "#{dom}_attack", required: true,
-              class: "form-control form-control-sm font-monospace", data: { blueprint: blueprint["attack_bonus"] } %>
-      <% end %>
-      <%= tag.div(**field.("damage_dice")) do %>
-        <label for="<%= dom %>_dice">Dano</label>
-        <%= text_field_tag "#{prefix}[damage_dice]", settings["damage_dice"], id: "#{dom}_dice", required: true, pattern: "[1-9][0-9]*[dD][1-9][0-9]*",
-              title: "Formato: quantidade d faces, ex.: 1d8", autocomplete: "off",
-              class: "form-control form-control-sm font-monospace", data: { blueprint: blueprint["damage_dice"] } %>
-      <% end %>
-      <%= tag.div(**field.("damage_type")) do %>
-        <label for="<%= dom %>_type">Tipo de dano</label>
-        <%= select_tag "#{prefix}[damage_type]", options_for_select(damage_type_labels.invert, settings["damage_type"]), id: "#{dom}_type",
-              class: "form-select form-select-sm", data: { blueprint: blueprint["damage_type"] } %>
-      <% end %>
-    <% end %>
   </div>
   <%= render("resource_steppers", sheet:, settings:, prefix:, dom:) unless monster %>
 
@@ -96,13 +78,11 @@
     </div>
   </details>
 
-  <% if monster %>
-    <% attacks = sheet.attack_options.map(&:weapons) %>
-    <p class="sim-card__weapons">
-      <span class="sim-card__defenses-title"><%= attacks.any?(&:many?) ? "Ataque múltiplo:" : "Armas" %></span>
-      <span class="text-body-secondary"><%= attacks.map { |weapons| weapons_line(weapons) }.join(" · ").presence || "nenhuma" %></span>
-    </p>
-  <% end %>
+  <% attacks = sheet.attack_options.map(&:weapons) %>
+  <p class="sim-card__weapons">
+    <span class="sim-card__defenses-title"><%= attacks.any?(&:many?) ? "Ataque múltiplo:" : "Armas" %></span>
+    <span class="text-body-secondary"><%= attacks.map { |weapons| weapons_line(sheet, weapons) }.join(" · ").presence || "nenhuma" %></span>
+  </p>
   <%# Short summary: only the enabled rules. %>
   <% rules = sheet.gambits.select(&:enabled?) %>
   <p class="sim-card__gambits">

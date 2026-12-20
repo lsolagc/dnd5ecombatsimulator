@@ -60,11 +60,12 @@ class PlayerCharacterTest < ActiveSupport::TestCase
     count = Module.new { define_method(:effect_payload_at) { |*args| calls += 1; super(*args) } }
 
     character.feature_unlocks.each { |unlock| unlock.class_feature.singleton_class.prepend(count) }
-    10.times { character.weapon_attack_bonus + character.armor_class + character.critical_hit_threshold }
+    weapon = character.weapons.first
+    10.times { character.weapon_attack_bonus(weapon) + character.armor_class + character.critical_hit_threshold }
     10.times { character.action_payload(second_wind) }
     once = calls
 
-    10.times { character.weapon_damage_modifier + character.critical_hit_threshold }
+    10.times { character.weapon_damage_roll(weapon).size + character.critical_hit_threshold }
     10.times { character.action_payload(second_wind) }
     assert_equal once, calls, "the passives and action payloads are cached on the character"
     assert_operator once, :<=, 2 * character.feature_unlocks.size, "one pass for the passives, one for the action payloads"
@@ -107,7 +108,7 @@ class PlayerCharacterTest < ActiveSupport::TestCase
 
   test "critical_hit_threshold is 18 when Superior Critical is unlocked" do
     fighter = player_classes(:fighter)
-    character = PlayerCharacter.create!(name: "Champion 15", level: 15, player_class: fighter,
+    character = PlayerCharacter.create!(**armed, name: "Champion 15", level: 15, player_class: fighter,
                                          martial_archetype: class_features(:fighter_champion_archetype))
 
     assert_equal 18, character.critical_hit_threshold
@@ -115,7 +116,7 @@ class PlayerCharacterTest < ActiveSupport::TestCase
 
   test "passive_effect_payloads returns only turn_start passives for current level" do
     fighter = player_classes(:fighter)
-    character = PlayerCharacter.create!(name: "Champion 18 Passive List", level: 18, player_class: fighter,
+    character = PlayerCharacter.create!(**armed, name: "Champion 18 Passive List", level: 18, player_class: fighter,
                                          martial_archetype: class_features(:fighter_champion_archetype))
 
     payloads = character.passive_effect_payloads(trigger: "turn_start")
@@ -129,7 +130,7 @@ class PlayerCharacterTest < ActiveSupport::TestCase
     survivor = class_features(:fighter_champion_survivor)
     payload = survivor.class_feature_unlocks.find_by!(level: 18).effect_payload.merge("roll" => "10")
     ClassFeatureUnlock.create!(class_feature: survivor, level: 20, description: "Test: heals more.", effect_payload: payload)
-    character = PlayerCharacter.create!(name: "Champion 20", level: 20, player_class: player_classes(:fighter),
+    character = PlayerCharacter.create!(**armed, name: "Champion 20", level: 20, player_class: player_classes(:fighter),
                                         martial_archetype: class_features(:fighter_champion_archetype))
 
     assert_equal [ "10" ], character.passive_effect_payloads(trigger: "turn_start").map { |passive| passive["roll"] }
@@ -140,7 +141,7 @@ class PlayerCharacterTest < ActiveSupport::TestCase
 
   test "passive_effect_payloads returns always-on modifier payloads" do
     fighter = player_classes(:fighter)
-    character = PlayerCharacter.create!(name: "Champion 15 Passive Mod", level: 15, player_class: fighter,
+    character = PlayerCharacter.create!(**armed, name: "Champion 15 Passive Mod", level: 15, player_class: fighter,
                                          martial_archetype: class_features(:fighter_champion_archetype))
 
     payloads = character.passive_effect_payloads(trigger: "always")
@@ -154,14 +155,14 @@ class PlayerCharacterTest < ActiveSupport::TestCase
 
   test "setup_hit_points uses the override instead of the automatic calculation when present" do
     fighter = player_classes(:fighter)
-    character = PlayerCharacter.create!(name: "HP Override", level: 5, player_class: fighter, max_hit_points_input: 999)
+    character = PlayerCharacter.create!(**armed, name: "HP Override", level: 5, player_class: fighter, max_hit_points_input: 999)
 
     assert_equal 999, character.reload.max_hit_points
   end
 
   test "setup_hit_points falls back to the automatic calculation when the override is blank" do
     fighter = player_classes(:fighter)
-    character = PlayerCharacter.create!(name: "HP Auto", level: 1, player_class: fighter)
+    character = PlayerCharacter.create!(**armed, name: "HP Auto", level: 1, player_class: fighter)
 
     assert_equal character.hit_points_at_level_one, character.reload.max_hit_points
   end
@@ -170,7 +171,7 @@ class PlayerCharacterTest < ActiveSupport::TestCase
     fighter = player_classes(:fighter) # d10
     character = PlayerCharacter.create!(
       name: "Full HP", level: 4, player_class: fighter,
-      combatant_attributes: { constitution: 14 } # +2
+      combatant_attributes: { constitution: 14, weapons_attributes: [ { name: "Espada", damage_dice: "1d8" } ] } # +2
     )
 
     assert_equal 4 * (10 + 2), character.reload.max_hit_points
@@ -182,7 +183,7 @@ class PlayerCharacterTest < ActiveSupport::TestCase
     character = PlayerCharacter.create!(
       name: "EK Casting", level: 5, player_class: player_classes(:fighter),
       martial_archetype: class_features(:fighter_eldritch_knight_archetype),
-      combatant_attributes: { intelligence: 16 } # +3, proficiency +3 at level 5
+      combatant_attributes: { intelligence: 16, weapons_attributes: [ { name: "Espada", damage_dice: "1d8" } ] } # +3, proficiency +3 at level 5
     )
 
     assert_equal 14, character.spell_save_dc # 8 + 3 + 3
@@ -216,9 +217,26 @@ class PlayerCharacterTest < ActiveSupport::TestCase
 
   test "max_hit_points_input allows a blank value" do
     fighter = player_classes(:fighter)
-    character = PlayerCharacter.new(name: "Blank HP", level: 1, player_class: fighter)
+    character = PlayerCharacter.new(**armed, name: "Blank HP", level: 1, player_class: fighter)
 
     assert character.valid?
+  end
+
+  test "its gambit actions offer Ataque, and one per weapon only when it has more than one" do
+    thorin = player_characters(:thorin)
+    assert_equal [ "Ataque" ], thorin.gambit_actions.select(&:action_attack?).map(&:action_label)
+
+    thorin.weapons.create!(name: "Arco", attack_type: :ranged_weapon, range: 80, damage_dice: "1d6")
+
+    assert_equal [ "Ataque", "Ataque: Arma", "Ataque: Arco" ], thorin.reload.gambit_actions.select(&:action_attack?).map(&:action_label)
+  end
+
+  test "a character needs a weapon, with or without a combatant" do
+    [ {}, { combatant_attributes: { armor_class: 12 } } ].each do |attributes|
+      character = PlayerCharacter.new(name: "Desarmado", level: 1, player_class: player_classes(:fighter), **attributes)
+
+      assert_equal [ "O personagem precisa de ao menos uma arma" ], character.tap(&:valid?).errors[:base], attributes.inspect
+    end
   end
 
   # basic attack configuration
@@ -239,7 +257,8 @@ class PlayerCharacterTest < ActiveSupport::TestCase
     character.level = 2
 
     assert_equal character.combatant.armor_class + 1, character.armor_class
-    assert_equal character.combatant.attack_bonus + 2, character.weapon_attack_bonus
+    weapon = character.weapons.first
+    assert_equal weapon.attack_bonus + 2, character.weapon_attack_bonus(weapon)
   end
 
   test "armor_class has no bonus without a chosen fighting style" do

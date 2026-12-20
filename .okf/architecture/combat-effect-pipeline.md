@@ -70,17 +70,17 @@ action = Combat::CombatAction.new(
 `source_type` is `:class_feature`, `:spell` or `:attack`; `source_id` the
 `ClassFeature`'s or `Spell`'s id (nil for `:attack`); `actor` the participant
 acting; `targets` an array (`Array(targets)`; empty for a self-targeted
-effect); `context` a hash: an `:attack`'s `weapons`, the `MonsterFeature` of each
-of a monster's attacks in order (nil or absent for a character's).
+effect); `context` a hash: an `:attack`'s `weapons`, the [Weapon](/models/weapon.md)s of
+the action in order (one for a character's or a lone weapon, a multiattack's list).
 
 **The Attack action — `source_type: :attack`.** `source_id` is nil: the
-`EffectResolver` derives the payload from the actor's equipped weapon —
-`kind: damage`, `roll: "<damage_dice> ± weapon_damage_modifier"`, the weapon's
-`damage_type`, `target: enemy`, `attack: weapon` — and raises `ArgumentError`
-on a malformed die instead of letting `RollExpression` read it as a variable
-worth 0. With `context[:weapons]` ([monster](/models/monster.md)) it resolves one effect per
-weapon, each feature's `effect_payload` as it is, nothing of the sheet added (one
-weapon is a list of one, a multiattack the whole list). `Combat::ActionRunner.attack(action:, next_target:,
+`EffectResolver` resolves one effect per weapon of `context[:weapons]` —
+`kind: damage`, `roll: actor.weapon_damage_roll(weapon)`, the weapon's
+`damage_type` and `attack_type` (`melee_weapon`\|`ranged_weapon`),
+`attack_bonus: actor.weapon_attack_bonus(weapon)`, `target: enemy`. A character's roll
+adds its ability modifier and passives; a [monster](/models/monster.md)'s is the stat
+block's, as it is. A weapon's dice are validated on the `Weapon`, so a malformed die
+never reaches `RollExpression`. `Combat::ActionRunner.attack(action:, next_target:,
 advantage_against:, disadvantage_against:, attacks:)` makes the action's effects, in order, `attacks` times over (at
 least once; a character has one effect, a monster `attacks_per_action` 1), by default `attacks_per_action` (Extra Attack; War Magic's bonus asks for 1), each
 with advantage when `advantage_against.(target)` says so and disadvantage when `disadvantage_against.(target)` does
@@ -159,16 +159,17 @@ sum: the same mean, twice the variance, and fewer draws, so every seed with a
 critical attack roll plays differently from that roll on (see
 [critical-hit-dice-impact.md](/architecture/critical-hit-dice-impact.md)).
 
-Damage effects can also declare `"attack": "spell"` or `"attack": "weapon"` (an
+Damage effects can also declare an `attack` (`melee_weapon`, `ranged_weapon`, `melee_spell`,
+`ranged_spell`: `EffectInstance::ATTACK_TYPES`; a payload only the spell ones, with a `range`) (an
 attack roll against the target's AC; a miss sets `applied: false` and deals 0; a
 natural 20 always hits, a natural 1 always misses, otherwise total >= AC —
 `Dice.hit?`; a critical hit doubles the dice via `RollExpression#resolve(crit:
 true)`, as above, never the flat modifier). A spell attack rolls with
 `PlayerCharacter#spell_attack_bonus` and crits on a natural 20; a weapon attack
-rolls with `#weapon_attack_bonus` (the sheet's final attack bonus, Archery
+rolls with the effect's `attack_bonus` (`#weapon_attack_bonus(weapon)`: the weapon's final bonus, Archery
 included, + any passive `attack_bonus`) and crits at `#critical_hit_threshold` (19 for a Champion).
-A payload's own `attack_bonus` (a monster's stat block) replaces the sheet's
-bonus on either kind of attack. `advantage:`
+A payload's own `attack_bonus` (a monster's spell attack) replaces the sheet's
+spell attack bonus. `advantage:`
 on `EffectExecutor.call` rolls the d20 twice and keeps the higher, `disadvantage:` keeps the lower, and the two
 together cancel into one straight d20, no extra die drawn (the rule of `Combat::SavingThrow`; issue #48):
 `Dice::D20Roll#with_advantage`/`#with_disadvantage` roll one more d20 with the

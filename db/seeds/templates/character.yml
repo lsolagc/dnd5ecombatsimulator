@@ -16,8 +16,11 @@ combatant:
   wisdom: 10
   charisma: 8
   armor_class: 16     # valor final, como na ficha: armadura, escudo, Destreza e estilo de luta já somados
-  attack_bonus: 5     # bônus final de acerto, com proficiência e estilo de luta
-  damage_dice: 1d8
-  damage_type: slashing
+# Armas (ao menos uma). attack_type: melee_weapon (Força no dano) ou ranged_weapon (Destreza no dano).
+# range em pés: o alcance corpo a corpo (5, ou 10 com haste) ou o alcance normal à distância (arco curto 80).
+# attack_bonus é o bônus final de acerto, com proficiência e estilo de luta; damage_dice só o dado.
+weapons:
+  - { name: Espada longa, attack_type: melee_weapon, range: 5, attack_bonus: 5, damage_dice: 1d8, damage_type: slashing }
+  - { name: Arco curto, attack_type: ranged_weapon, range: 80, attack_bonus: 4, damage_dice: 1d6, damage_type: piercing }
 spells: [fire-bolt, shield]      # opcional; respeita os limites de magias conhecidas do nível
 # maneuvers: [battle-master-maneuver-parry]   # opcional; só para Battle Master

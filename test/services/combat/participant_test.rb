@@ -79,7 +79,7 @@ class Combat::ParticipantTest < ActiveSupport::TestCase
   end
 
   test "Survivor heals at the start of the turn at half HP or below, and not above it" do
-    champion = PlayerCharacter.create!(name: "Champion 18", level: 18, player_class: player_classes(:fighter),
+    champion = PlayerCharacter.create!(**armed, name: "Champion 18", level: 18, player_class: player_classes(:fighter),
                                        martial_archetype: class_features(:fighter_champion_archetype))
     half = champion.max_hit_points / 2
 
@@ -97,12 +97,13 @@ class Combat::ParticipantTest < ActiveSupport::TestCase
     fighter = Combat::Participant.new(thorin)
 
     assert_equal thorin.combatant.id, fighter.id, "the Combatant's id, not the sheet's"
-    %i[name level max_hit_points initiative armor_class damage_dice damage_type attacks_per_action weapon_attack_bonus
-       weapon_damage_modifier critical_hit_threshold proficiency_bonus strength_modifier
+    %i[name level max_hit_points initiative armor_class weapons attacks_per_action critical_hit_threshold proficiency_bonus strength_modifier
        dexterity_modifier constitution_modifier intelligence_modifier wisdom_modifier charisma_modifier].each do |reading|
       assert_equal thorin.public_send(reading), fighter.public_send(reading), reading
     end
     assert_equal thorin.spells.to_a, fighter.spells.to_a
+    weapon = thorin.weapons.first
+    assert_equal [ thorin.weapon_attack_bonus(weapon), thorin.weapon_damage_roll(weapon) ], [ fighter.weapon_attack_bonus(weapon), fighter.weapon_damage_roll(weapon) ]
     merlin = player_characters(:merlin)
     assert_equal [ merlin.spellcasting_feature, merlin.spell_save_dc, merlin.spell_attack_bonus ],
                  Combat::Participant.new(merlin).then { |wizard| [ wizard.spellcasting_feature, wizard.spell_save_dc, wizard.spell_attack_bonus ] }

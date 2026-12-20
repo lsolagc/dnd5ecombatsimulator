@@ -1,0 +1,158 @@
+# One weapon each, as the combatants had before the weapon list: 1d4 bludgeoning, attack +0 unless noted.
+
+aragorn_weapon:
+  combatant: aragorn_combatant
+  name: Arma
+  slug: arma
+  attack_type: melee_weapon
+  range: 5
+  damage_dice: 1d4
+  damage_type: bludgeoning
+
+aragorn_copy_weapon:
+  combatant: aragorn_copy_combatant
+  name: Arma
+  slug: arma
+  attack_type: melee_weapon
+  range: 5
+  damage_dice: 1d4
+  damage_type: bludgeoning
+
+merlin_weapon:
+  combatant: merlin_combatant
+  name: Arma
+  slug: arma
+  attack_type: melee_weapon
+  range: 5
+  damage_dice: 1d4
+  damage_type: bludgeoning
+
+elora_weapon:
+  combatant: elora_combatant
+  name: Arma
+  slug: arma
+  attack_type: melee_weapon
+  range: 5
+  damage_dice: 1d4
+  damage_type: bludgeoning
+
+fighter_archer_weapon:
+  combatant: fighter_archer_combatant
+  name: Arma
+  slug: arma
+  attack_type: melee_weapon
+  range: 5
+  attack_bonus: 2
+  damage_dice: 1d4
+  damage_type: bludgeoning
+
+fighter_defender_weapon:
+  combatant: fighter_defender_combatant
+  name: Arma
+  slug: arma
+  attack_type: melee_weapon
+  range: 5
+  damage_dice: 1d4
+  damage_type: bludgeoning
+
+fighter_duelist_weapon:
+  combatant: fighter_duelist_combatant
+  name: Arma
+  slug: arma
+  attack_type: melee_weapon
+  range: 5
+  damage_dice: 1d4
+  damage_type: bludgeoning
+
+thorin_weapon:
+  combatant: thorin_combatant
+  name: Arma
+  slug: arma
+  attack_type: melee_weapon
+  range: 5
+  damage_dice: 1d4
+  damage_type: bludgeoning
+
+champion_seven_weapon:
+  combatant: champion_seven_combatant
+  name: Arma
+  slug: arma
+  attack_type: melee_weapon
+  range: 5
+  damage_dice: 1d4
+  damage_type: bludgeoning
+
+battle_master_seven_weapon:
+  combatant: battle_master_seven_combatant
+  name: Arma
+  slug: arma
+  attack_type: melee_weapon
+  range: 5
+  damage_dice: 1d4
+  damage_type: bludgeoning
+
+eldritch_knight_seven_weapon:
+  combatant: eldritch_knight_seven_combatant
+  name: Arma
+  slug: arma
+  attack_type: melee_weapon
+  range: 5
+  damage_dice: 1d4
+  damage_type: bludgeoning
+
+eldritch_knight_ten_weapon:
+  combatant: eldritch_knight_ten_combatant
+  name: Arma
+  slug: arma
+  attack_type: melee_weapon
+  range: 5
+  # Test-only: an unrealistically high attack_bonus guarantees weapon attacks hit,
+  # so the Eldritch Strike pending mark test doesn't depend on the attack roll.
+  attack_bonus: 50
+  damage_dice: 1d4
+  damage_type: bludgeoning
+
+eldritch_knight_eighteen_weapon:
+  combatant: eldritch_knight_eighteen_combatant
+  name: Arma
+  slug: arma
+  attack_type: melee_weapon
+  range: 5
+  damage_dice: 1d4
+  damage_type: bludgeoning
+
+fighter_no_archetype_seven_weapon:
+  combatant: fighter_no_archetype_seven_combatant
+  name: Arma
+  slug: arma
+  attack_type: melee_weapon
+  range: 5
+  damage_dice: 1d4
+  damage_type: bludgeoning
+
+champion_eighteen_weapon:
+  combatant: champion_eighteen_combatant
+  name: Arma
+  slug: arma
+  attack_type: melee_weapon
+  range: 5
+  damage_dice: 1d4
+  damage_type: bludgeoning
+
+fighter_indomitable_nine_weapon:
+  combatant: fighter_indomitable_nine_combatant
+  name: Arma
+  slug: arma
+  attack_type: melee_weapon
+  range: 5
+  damage_dice: 1d4
+  damage_type: bludgeoning
+
+barbarian_test_striker_weapon:
+  combatant: barbarian_test_striker_combatant
+  name: Arma
+  slug: arma
+  attack_type: melee_weapon
+  range: 5
+  damage_dice: 1d4
+  damage_type: bludgeoning
