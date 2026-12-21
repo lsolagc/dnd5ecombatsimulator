@@ -134,6 +134,8 @@ module CombatRegression
 
   # Record ids change between runs (sequences are not rolled back): stable labels replace them, and any other id key fails loudly.
   def normalize(value, key = nil)
+    return value.to_h { |id, ids| [ normalize(id, :id), ids.map { normalize(it, :id) } ] } if key == :engaged_with
+
     case value
     when Hash then value.to_h { |k, v| [ k, normalize(v, k) ] }
     when Array then value.map { |item| normalize(item) }

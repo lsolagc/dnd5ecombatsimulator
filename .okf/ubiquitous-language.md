@@ -1,11 +1,11 @@
 ---
 type: Glossary
 title: Ubiquitous language
-description: The project's agreed vocabulary in one place (action, Attack action, attack, effect, rider, action cost, feature book, combatant, monster, participant, encounter, simulator, gambit policy, turn executor; voluntary and automatic features; effect kinds; resource, use; condition, status, criterion), with each term's name in code and its meaning, so code, UI and docs use the same words.
+description: The project's agreed vocabulary in one place (action, Attack action, attack, effect, rider, action cost, feature book, combatant, monster, participant, encounter, engaged, simulator, gambit policy, turn executor; voluntary and automatic features; effect kinds; resource, use; condition, status, criterion), with each term's name in code and its meaning, so code, UI and docs use the same words.
 tags: [combat, gambits]
 generated:
   by: claude-code/claude-opus-5-5
-  at: 2026-12-12T00:00:00Z
+  at: 2026-12-20T00:00:00Z
 verified: { by: human:lsolagc, at: 2026-10-11T21:31:58Z }
 sources:
   - id: issue-43
@@ -42,6 +42,7 @@ decisions behind it are in
 | **Monster** (monstro) | `Monster` (`app/models/monster.rb`), its actions and traits `MonsterFeature` | A creature from an SRD 5.1 stat block (challenge rating, size, creature type), the second kind of **Combatant**. Its attacks and traits are features in the effect vocabulary, with the stat block's final values; it has no class or level (it fights as level 1). In combat since the Monster epic's G2 and in experiments since G3 (2026-12-06), in up to 20 copies; with gambits of its own since S3. |
 | **Participant** | `Combat::Participant` | Who fights in one simulation, built from a sheet when it starts (one per **copy** of a monster's sheet, numbered: "Goblin 2", id `"7-2"`): owns current HP, spell slots left, uses left, the **statuses** it carries and its feature book, and reads everything else from the sheet (its `delegate` list is the contract a sheet, `PlayerCharacter` or **Monster**, meets). |
 | **Encounter** | `Combat::Encounter` (`app/services/combat/encounter.rb`) | The fight as a whole, one per simulation: the two parties of participants and the initiative order. Answers who is on whose side (`party_for`, `allies_of`, the participant included, `enemies_of`), who is standing (`alive`, `first_living_enemy` in initiative order) and whether it is `over?`; at the start and end of each turn (`start_turn`, `end_turn`, dead actor included) it expires the statuses the actor applied that end then. Agreed on 2026-10-18 (phase 3.4). |
+| **Engaged** (engajado) | `Combat::Engagement#engaged?(actor, target)`, `Encounter#engagement`; in the log, each turn entry's `engaged_with` | A is engaged with B when A can act (not at 0 HP; other conditions come with issue #45) and A's longest melee weapon reaches the distance between them. It has a direction: a tail at 20 ft engages the paladin, whose sword does not reach back. There is no map: a pair has a distance only once a melee attack brought them close (the weapon's reach, or a melee spell's range); every other pair is far. A melee attack on someone out of reach moves the attacker there and leaves everyone else behind; shooting never moves anyone; a pair's distance only shrinks. Moving away costs nothing yet (no opportunity attack until issue #39). Agreed on 2026-12-20 (issue #79). |
 | **Simulator** | `Combat::Simulator` (`app/services/combat/simulator.rb`) | The combat orchestrator: one seeded fight from two parties of sheets. Builds the **encounter**, rolls initiative, runs the rounds and each turn's start and turn passives, and returns the result. Was `CombatSimulatorService` until phase 3.5 (2026-10-19). |
 | **Gambit policy** | `Combat::GambitPolicy` (`app/services/combat/gambit_policy.rb`) | How a gambit-driven actor chooses, one per simulation: its enabled rules by priority (its own, or a batch's copy), the first one whose action is offered and whose **criterion** finds a target, and the log of the rule. Agreed on 2026-10-19 (phase 3.5). |
 | **Turn executor** | `Combat::TurnExecutor` (`app/services/combat/turn_executor.rb`) | One actor's turn in an encounter: by the **gambit policy** or at random, chains Action Surge and War Magic, runs the actions through the pipeline and returns the **turn records**. Agreed on 2026-10-19 (phase 3.5). |

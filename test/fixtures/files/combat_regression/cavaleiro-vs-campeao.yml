@@ -128,6 +128,11 @@
           :crit: false
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
     - :round: 1
       :turn: 2
       :actor_id: Campeão
@@ -189,6 +194,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
     - :round: 1
       :turn: 2
       :actor_id: Campeão
@@ -252,6 +262,11 @@
           :crit: true
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
   - :round: 2
     :turns:
     - :round: 2
@@ -349,6 +364,11 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
     - :round: 2
       :turn: 2
       :actor_id: Campeão
@@ -377,6 +397,11 @@
             actor_level: 9
           :total: 12
       :gambit: aleatório
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
   - :round: 3
     :turns:
     - :round: 3
@@ -466,6 +491,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
     - :round: 3
       :turn: 2
       :actor_id: Campeão
@@ -666,6 +696,11 @@
           :crit: false
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
     - :round: 1
       :turn: 2
       :actor_id: Campeão
@@ -694,6 +729,11 @@
             actor_level: 9
           :total: 11
       :gambit: aleatório
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
     - :round: 1
       :turn: 2
       :actor_id: Campeão
@@ -756,6 +796,11 @@
           :crit: false
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
   - :round: 2
     :turns:
     - :round: 2
@@ -792,6 +837,11 @@
           :modifiers: {}
           :total: 36
       :gambit: aleatório
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
     - :round: 2
       :turn: 2
       :actor_id: Campeão
@@ -853,6 +903,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
   - :round: 3
     :turns:
     - :round: 3
@@ -942,6 +997,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
     - :round: 3
       :turn: 2
       :actor_id: Campeão
@@ -1055,6 +1115,11 @@
           :hit: true
           :crit: true
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 1
       :turn: 1
       :actor_id: Campeão
@@ -1084,6 +1149,11 @@
           :total: 19
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 1
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -1119,6 +1189,11 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 1
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -1153,6 +1228,11 @@
           :crit: false
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
   - :round: 2
     :turns:
     - :round: 2
@@ -1216,6 +1296,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 2
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -1254,6 +1339,11 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
   - :round: 3
     :turns:
     - :round: 3
@@ -1317,6 +1407,11 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 3
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -1345,6 +1440,11 @@
             actor_level: 13
           :total: 22
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
   - :round: 4
     :turns:
     - :round: 4
@@ -1408,6 +1508,11 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 4
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -1443,6 +1548,11 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
   - :round: 5
     :turns:
     - :round: 5
@@ -1611,6 +1721,11 @@
           :crit: false
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 1
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -1649,6 +1764,11 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 1
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -1678,6 +1798,11 @@
           :total: 16
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
   - :round: 2
     :turns:
     - :round: 2
@@ -1741,6 +1866,11 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 2
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -1774,6 +1904,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 2
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -1810,6 +1945,11 @@
           :crit: false
       :gambit: aleatório
       :bonus: true
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
   - :round: 3
     :turns:
     - :round: 3
@@ -1873,6 +2013,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 3
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -1960,6 +2105,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
   - :round: 4
     :turns:
     - :round: 4
@@ -2136,6 +2286,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
     - :round: 1
       :turn: 2
       :actor_id: Campeão
@@ -2198,6 +2353,11 @@
           :crit: false
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
   - :round: 2
     :turns:
     - :round: 2
@@ -2238,6 +2398,11 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
     - :round: 2
       :turn: 2
       :actor_id: Campeão
@@ -2375,6 +2540,11 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 1
       :turn: 1
       :actor_id: Campeão
@@ -2437,6 +2607,11 @@
           :crit: false
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 1
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -2532,6 +2707,11 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 1
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -2567,6 +2747,11 @@
           :total: 30
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
   - :round: 2
     :turns:
     - :round: 2
@@ -2710,6 +2895,11 @@
           :crit: false
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 1
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -2738,6 +2928,11 @@
             actor_level: 13
           :total: 23
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 1
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -2774,6 +2969,11 @@
           :crit: false
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
   - :round: 2
     :turns:
     - :round: 2
@@ -2837,6 +3037,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 2
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -2870,6 +3075,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 2
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -2910,6 +3120,11 @@
           :crit: false
       :gambit: aleatório
       :bonus: true
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
   - :round: 3
     :turns:
     - :round: 3
@@ -2973,6 +3188,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 3
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -3064,6 +3284,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
   - :round: 4
     :turns:
     - :round: 4
@@ -3127,6 +3352,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 4
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -3218,6 +3448,11 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
   - :round: 5
     :turns:
     - :round: 5
@@ -3281,6 +3516,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 5
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -3314,6 +3554,11 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 5
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -3350,6 +3595,11 @@
           :crit: false
       :gambit: aleatório
       :bonus: true
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
   - :round: 6
     :turns:
     - :round: 6
@@ -3413,6 +3663,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 6
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -3448,6 +3703,11 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
   - :round: 7
     :turns:
     - :round: 7
@@ -3511,6 +3771,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 7
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -3598,6 +3863,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
   - :round: 8
     :turns:
     - :round: 8
@@ -3661,6 +3931,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 8
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -3696,6 +3971,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
   - :round: 9
     :turns:
     - :round: 9
@@ -3862,6 +4142,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
     - :round: 1
       :turn: 1
       :actor_id: Cavaleiro Arcano
@@ -3896,6 +4181,11 @@
           :crit: false
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
     - :round: 1
       :turn: 2
       :actor_id: Campeão
@@ -3957,6 +4247,11 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
     - :round: 1
       :turn: 2
       :actor_id: Campeão
@@ -3986,6 +4281,11 @@
           :total: 19
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
   - :round: 2
     :turns:
     - :round: 2
@@ -4022,6 +4322,11 @@
           :modifiers: {}
           :total: 31
       :gambit: aleatório
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
     - :round: 2
       :turn: 2
       :actor_id: Campeão
@@ -4083,6 +4388,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
   - :round: 3
     :turns:
     - :round: 3
@@ -4113,6 +4423,11 @@
             actor_level: 13
           :total: 23
       :gambit: aleatório
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
     - :round: 3
       :turn: 2
       :actor_id: Campeão
@@ -4174,6 +4489,11 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
   - :round: 4
     :turns:
     - :round: 4
@@ -4275,6 +4595,11 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
     - :round: 4
       :turn: 2
       :actor_id: Campeão
@@ -4336,6 +4661,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
   - :round: 5
     :turns:
     - :round: 5
@@ -4433,6 +4763,11 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
     - :round: 5
       :turn: 2
       :actor_id: Campeão
@@ -4494,6 +4829,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
   - :round: 6
     :turns:
     - :round: 6
@@ -4529,6 +4869,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
     - :round: 6
       :turn: 1
       :actor_id: Cavaleiro Arcano
@@ -4565,6 +4910,11 @@
           :crit: false
       :gambit: aleatório
       :bonus: true
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
     - :round: 6
       :turn: 2
       :actor_id: Campeão
@@ -4626,6 +4976,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
   - :round: 7
     :turns:
     - :round: 7
@@ -4719,6 +5074,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
     - :round: 7
       :turn: 2
       :actor_id: Campeão
@@ -4780,6 +5140,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
   - :round: 8
     :turns:
     - :round: 8
@@ -4926,6 +5291,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
     - :round: 1
       :turn: 1
       :actor_id: Cavaleiro Arcano
@@ -4961,6 +5331,11 @@
           :total: 24
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
     - :round: 1
       :turn: 2
       :actor_id: Campeão
@@ -5022,6 +5397,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
     - :round: 1
       :turn: 2
       :actor_id: Campeão
@@ -5084,6 +5464,11 @@
           :crit: false
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
   - :round: 2
     :turns:
     - :round: 2
@@ -5119,6 +5504,11 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
     - :round: 2
       :turn: 1
       :actor_id: Cavaleiro Arcano
@@ -5155,6 +5545,11 @@
           :crit: false
       :gambit: aleatório
       :bonus: true
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
     - :round: 2
       :turn: 2
       :actor_id: Campeão
@@ -5216,6 +5611,11 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
   - :round: 3
     :turns:
     - :round: 3
@@ -5253,6 +5653,11 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
     - :round: 3
       :turn: 2
       :actor_id: Campeão
@@ -5314,6 +5719,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
   - :round: 4
     :turns:
     - :round: 4
@@ -5461,6 +5871,11 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 1
       :turn: 1
       :actor_id: Campeão
@@ -5523,6 +5938,11 @@
           :crit: false
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 1
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -5558,6 +5978,11 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 1
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -5597,6 +6022,11 @@
           :crit: false
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
   - :round: 2
     :turns:
     - :round: 2
@@ -5627,6 +6057,11 @@
             actor_level: 9
           :total: 11
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 2
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -5723,6 +6158,11 @@
           :hit: true
           :crit: true
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
   - :round: 3
     :turns:
     - :round: 3
@@ -5959,6 +6399,11 @@
           :crit: false
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
   - :round: 2
     :turns:
     - :round: 2
@@ -6056,6 +6501,11 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
     - :round: 2
       :turn: 2
       :actor_id: Campeão
@@ -6117,6 +6567,11 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
   - :round: 3
     :turns:
     - :round: 3
@@ -6152,6 +6607,11 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
     - :round: 3
       :turn: 1
       :actor_id: Cavaleiro Arcano
@@ -6188,6 +6648,11 @@
           :crit: false
       :gambit: aleatório
       :bonus: true
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
     - :round: 3
       :turn: 2
       :actor_id: Campeão
@@ -6250,6 +6715,11 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
   - :round: 4
     :turns:
     - :round: 4
@@ -6347,6 +6817,11 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
     - :round: 4
       :turn: 2
       :actor_id: Campeão
@@ -6487,6 +6962,11 @@
           :crit: false
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 1
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -6522,6 +7002,11 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 1
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -6556,6 +7041,11 @@
           :crit: false
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
   - :round: 2
     :turns:
     - :round: 2
@@ -6619,6 +7109,11 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 2
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -6647,6 +7142,11 @@
             actor_level: 13
           :total: 19
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
   - :round: 3
     :turns:
     - :round: 3
@@ -6710,6 +7210,11 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 3
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -6797,6 +7302,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
   - :round: 4
     :turns:
     - :round: 4
@@ -6861,6 +7371,11 @@
           :hit: true
           :crit: true
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 4
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -6956,6 +7471,11 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
   - :round: 5
     :turns:
     - :round: 5
@@ -7019,6 +7539,11 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 5
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -7110,6 +7635,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
   - :round: 6
     :turns:
     - :round: 6

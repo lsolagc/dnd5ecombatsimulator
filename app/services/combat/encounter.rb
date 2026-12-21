@@ -10,6 +10,8 @@ module Combat
       @initiative_order = @participants
     end
 
+    def engagement = @engagement ||= Engagement.new(self)
+
     def party_for(participant)
       party_one.include?(participant) ? :party_one : :party_two
     end

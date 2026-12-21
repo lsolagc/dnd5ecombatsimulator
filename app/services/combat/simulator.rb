@@ -128,7 +128,8 @@ module Combat
         return nil if results.empty?
 
         TurnRecord.for(actor:, party: @encounter.party_for(actor), round:, turn:,
-                       action: { type: :turn_passive, trigger: trigger.to_s }, results: TurnRecord.serialize_results(results))
+                       action: { type: :turn_passive, trigger: trigger.to_s }, results: TurnRecord.serialize_results(results),
+                       engaged_with: @encounter.engagement.snapshot)
       end
 
       def build_result(round_number:)

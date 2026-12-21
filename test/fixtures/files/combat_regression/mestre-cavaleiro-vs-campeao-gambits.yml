@@ -88,6 +88,11 @@
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
       :bonus: true
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
     - :round: 1
       :turn: 2
       :actor_id: Mestre de Batalha
@@ -146,6 +151,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 1
       :turn: 3
       :actor_id: Campeão
@@ -157,6 +170,14 @@
       :gambit:
         :position: 1
         :rule: 'Self: qualquer → Action Surge'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 1
       :turn: 3
       :actor_id: Campeão
@@ -166,6 +187,14 @@
         :type: :idle
       :results: []
       :gambit: 'nenhum aplicável: parado'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 1
       :turn: 3
       :actor_id: Campeão
@@ -176,6 +205,14 @@
       :results: []
       :gambit: 'nenhum aplicável: parado'
       :extra: true
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
   - :round: 2
     :turns:
     - :round: 2
@@ -241,6 +278,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: marcado → Ataque'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 2
       :turn: 2
       :actor_id: Mestre de Batalha
@@ -281,6 +326,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 2
       :turn: 3
       :actor_id: Campeão
@@ -290,6 +343,14 @@
         :type: :idle
       :results: []
       :gambit: 'nenhum aplicável: parado'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
   - :round: 3
     :turns:
     - :round: 3
@@ -327,6 +388,14 @@
       :gambit:
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 3
       :turn: 1
       :actor_id: Cavaleiro Arcano
@@ -365,6 +434,14 @@
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
       :bonus: true
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 3
       :turn: 2
       :actor_id: Mestre de Batalha
@@ -423,6 +500,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 3
       :turn: 3
       :actor_id: Campeão
@@ -453,6 +538,14 @@
       :gambit:
         :position: 2
         :rule: 'Self: HP < 50% → Second Wind'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
   - :round: 4
     :turns:
     - :round: 4
@@ -518,6 +611,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: marcado → Ataque'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 4
       :turn: 2
       :actor_id: Mestre de Batalha
@@ -576,6 +677,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 4
       :turn: 3
       :actor_id: Campeão
@@ -585,6 +694,14 @@
         :type: :idle
       :results: []
       :gambit: 'nenhum aplicável: parado'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
   - :round: 5
     :turns:
     - :round: 5
@@ -650,6 +767,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: marcado → Ataque'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 5
       :turn: 2
       :actor_id: Mestre de Batalha
@@ -799,6 +924,11 @@
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
       :bonus: true
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
     - :round: 1
       :turn: 2
       :actor_id: Mestre de Batalha
@@ -857,6 +987,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 1
       :turn: 3
       :actor_id: Campeão
@@ -868,6 +1006,14 @@
       :gambit:
         :position: 1
         :rule: 'Self: qualquer → Action Surge'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 1
       :turn: 3
       :actor_id: Campeão
@@ -877,6 +1023,14 @@
         :type: :idle
       :results: []
       :gambit: 'nenhum aplicável: parado'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 1
       :turn: 3
       :actor_id: Campeão
@@ -887,6 +1041,14 @@
       :results: []
       :gambit: 'nenhum aplicável: parado'
       :extra: true
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
   - :round: 2
     :turns:
     - :round: 2
@@ -952,6 +1114,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: marcado → Ataque'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 2
       :turn: 2
       :actor_id: Mestre de Batalha
@@ -1010,6 +1180,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 2
       :turn: 3
       :actor_id: Campeão
@@ -1040,6 +1218,14 @@
       :gambit:
         :position: 2
         :rule: 'Self: HP < 50% → Second Wind'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
   - :round: 3
     :turns:
     - :round: 3
@@ -1105,6 +1291,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: marcado → Ataque'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 3
       :turn: 2
       :actor_id: Mestre de Batalha
@@ -1145,6 +1339,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 3
       :turn: 3
       :actor_id: Campeão
@@ -1154,6 +1356,14 @@
         :type: :idle
       :results: []
       :gambit: 'nenhum aplicável: parado'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
   - :round: 4
     :turns:
     - :round: 4
@@ -1191,6 +1401,14 @@
       :gambit:
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 4
       :turn: 1
       :actor_id: Cavaleiro Arcano
@@ -1229,6 +1447,14 @@
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
       :bonus: true
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 4
       :turn: 2
       :actor_id: Mestre de Batalha
@@ -1269,6 +1495,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 4
       :turn: 3
       :actor_id: Campeão
@@ -1278,6 +1512,14 @@
         :type: :idle
       :results: []
       :gambit: 'nenhum aplicável: parado'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
   - :round: 5
     :turns:
     - :round: 5
@@ -1315,6 +1557,14 @@
       :gambit:
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 5
       :turn: 1
       :actor_id: Cavaleiro Arcano
@@ -1354,6 +1604,14 @@
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
       :bonus: true
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 5
       :turn: 2
       :actor_id: Mestre de Batalha
@@ -1394,6 +1652,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 5
       :turn: 3
       :actor_id: Campeão
@@ -1403,6 +1669,14 @@
         :type: :idle
       :results: []
       :gambit: 'nenhum aplicável: parado'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
   - :round: 6
     :turns:
     - :round: 6
@@ -1528,6 +1802,11 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Campeão:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Campeão
     - :round: 1
       :turn: 3
       :actor_id: Cavaleiro Arcano
@@ -1564,6 +1843,11 @@
       :gambit:
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
+      :engaged_with:
+        Campeão:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Campeão
     - :round: 1
       :turn: 3
       :actor_id: Cavaleiro Arcano
@@ -1602,6 +1886,14 @@
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
       :bonus: true
+      :engaged_with:
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
+        Mestre de Batalha:
+        - Campeão
+        Cavaleiro Arcano:
+        - Campeão
   - :round: 2
     :turns:
     - :round: 2
@@ -1613,6 +1905,14 @@
         :type: :idle
       :results: []
       :gambit: 'nenhum aplicável: parado'
+      :engaged_with:
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
+        Mestre de Batalha:
+        - Campeão
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 2
       :turn: 2
       :actor_id: Mestre de Batalha
@@ -1653,6 +1953,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
+        Mestre de Batalha:
+        - Campeão
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 2
       :turn: 3
       :actor_id: Cavaleiro Arcano
@@ -1688,6 +1996,14 @@
       :gambit:
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
+      :engaged_with:
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
+        Mestre de Batalha:
+        - Campeão
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 2
       :turn: 3
       :actor_id: Cavaleiro Arcano
@@ -1726,6 +2042,14 @@
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
       :bonus: true
+      :engaged_with:
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
+        Mestre de Batalha:
+        - Campeão
+        Cavaleiro Arcano:
+        - Campeão
   - :round: 3
     :turns:
     - :round: 3
@@ -1758,6 +2082,14 @@
       :gambit:
         :position: 2
         :rule: 'Self: HP < 50% → Second Wind'
+      :engaged_with:
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
+        Mestre de Batalha:
+        - Campeão
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 3
       :turn: 2
       :actor_id: Mestre de Batalha
@@ -1798,6 +2130,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
+        Mestre de Batalha:
+        - Campeão
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 3
       :turn: 3
       :actor_id: Cavaleiro Arcano
@@ -1833,6 +2173,14 @@
       :gambit:
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
+      :engaged_with:
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
+        Mestre de Batalha:
+        - Campeão
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 3
       :turn: 3
       :actor_id: Cavaleiro Arcano
@@ -1871,6 +2219,14 @@
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
       :bonus: true
+      :engaged_with:
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
+        Mestre de Batalha:
+        - Campeão
+        Cavaleiro Arcano:
+        - Campeão
   - :round: 4
     :turns:
     - :round: 4
@@ -1882,6 +2238,14 @@
         :type: :idle
       :results: []
       :gambit: 'nenhum aplicável: parado'
+      :engaged_with:
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
+        Mestre de Batalha:
+        - Campeão
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 4
       :turn: 2
       :actor_id: Mestre de Batalha
@@ -1940,6 +2304,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
+        Mestre de Batalha:
+        - Campeão
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 4
       :turn: 3
       :actor_id: Cavaleiro Arcano
@@ -2003,6 +2375,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: marcado → Ataque'
+      :engaged_with:
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
+        Mestre de Batalha:
+        - Campeão
+        Cavaleiro Arcano:
+        - Campeão
   - :round: 5
     :turns:
     - :round: 5
@@ -2014,6 +2394,14 @@
         :type: :idle
       :results: []
       :gambit: 'nenhum aplicável: parado'
+      :engaged_with:
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
+        Mestre de Batalha:
+        - Campeão
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 5
       :turn: 2
       :actor_id: Mestre de Batalha
@@ -2072,6 +2460,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
+        Mestre de Batalha:
+        - Campeão
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 5
       :turn: 3
       :actor_id: Cavaleiro Arcano
@@ -2230,6 +2626,11 @@
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
       :bonus: true
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 1
       :turn: 3
       :actor_id: Mestre de Batalha
@@ -2270,6 +2671,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
   - :round: 2
     :turns:
     - :round: 2
@@ -2281,6 +2690,14 @@
         :type: :idle
       :results: []
       :gambit: 'nenhum aplicável: parado'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 2
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -2316,6 +2733,14 @@
       :gambit:
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 2
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -2354,6 +2779,14 @@
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
       :bonus: true
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 2
       :turn: 3
       :actor_id: Mestre de Batalha
@@ -2412,6 +2845,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
   - :round: 3
     :turns:
     - :round: 3
@@ -2423,6 +2864,14 @@
         :type: :idle
       :results: []
       :gambit: 'nenhum aplicável: parado'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 3
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -2486,6 +2935,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: marcado → Ataque'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 3
       :turn: 3
       :actor_id: Mestre de Batalha
@@ -2526,6 +2983,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
   - :round: 4
     :turns:
     - :round: 4
@@ -2537,6 +3002,14 @@
         :type: :idle
       :results: []
       :gambit: 'nenhum aplicável: parado'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 4
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -2572,6 +3045,14 @@
       :gambit:
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 4
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -2610,6 +3091,14 @@
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
       :bonus: true
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 4
       :turn: 3
       :actor_id: Mestre de Batalha
@@ -2650,6 +3139,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
   - :round: 5
     :turns:
     - :round: 5
@@ -2661,6 +3158,14 @@
         :type: :idle
       :results: []
       :gambit: 'nenhum aplicável: parado'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 5
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -2696,6 +3201,14 @@
       :gambit:
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 5
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -2735,6 +3248,14 @@
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
       :bonus: true
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 5
       :turn: 3
       :actor_id: Mestre de Batalha
@@ -2775,6 +3296,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
   - :round: 6
     :turns:
     - :round: 6
@@ -2807,6 +3336,14 @@
       :gambit:
         :position: 2
         :rule: 'Self: HP < 50% → Second Wind'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 6
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -2842,6 +3379,14 @@
       :gambit:
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 6
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -2880,6 +3425,14 @@
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
       :bonus: true
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 6
       :turn: 3
       :actor_id: Mestre de Batalha
@@ -2938,6 +3491,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
   - :round: 7
     :turns:
     - :round: 7
@@ -2949,6 +3510,14 @@
         :type: :idle
       :results: []
       :gambit: 'nenhum aplicável: parado'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 7
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -3012,6 +3581,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: marcado → Ataque'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 7
       :turn: 3
       :actor_id: Mestre de Batalha
@@ -3161,6 +3738,11 @@
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
       :bonus: true
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
     - :round: 1
       :turn: 2
       :actor_id: Mestre de Batalha
@@ -3201,6 +3783,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 1
       :turn: 3
       :actor_id: Campeão
@@ -3212,6 +3802,14 @@
       :gambit:
         :position: 1
         :rule: 'Self: qualquer → Action Surge'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 1
       :turn: 3
       :actor_id: Campeão
@@ -3221,6 +3819,14 @@
         :type: :idle
       :results: []
       :gambit: 'nenhum aplicável: parado'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 1
       :turn: 3
       :actor_id: Campeão
@@ -3231,6 +3837,14 @@
       :results: []
       :gambit: 'nenhum aplicável: parado'
       :extra: true
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
   - :round: 2
     :turns:
     - :round: 2
@@ -3268,6 +3882,14 @@
       :gambit:
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 2
       :turn: 1
       :actor_id: Cavaleiro Arcano
@@ -3306,6 +3928,14 @@
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
       :bonus: true
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 2
       :turn: 2
       :actor_id: Mestre de Batalha
@@ -3364,6 +3994,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 2
       :turn: 3
       :actor_id: Campeão
@@ -3373,6 +4011,14 @@
         :type: :idle
       :results: []
       :gambit: 'nenhum aplicável: parado'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
   - :round: 3
     :turns:
     - :round: 3
@@ -3438,6 +4084,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: marcado → Ataque'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 3
       :turn: 2
       :actor_id: Mestre de Batalha
@@ -3496,6 +4150,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 3
       :turn: 3
       :actor_id: Campeão
@@ -3526,6 +4188,14 @@
       :gambit:
         :position: 2
         :rule: 'Self: HP < 50% → Second Wind'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
   - :round: 4
     :turns:
     - :round: 4
@@ -3591,6 +4261,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: marcado → Ataque'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 4
       :turn: 2
       :actor_id: Mestre de Batalha
@@ -3631,6 +4309,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 4
       :turn: 3
       :actor_id: Campeão
@@ -3640,6 +4326,14 @@
         :type: :idle
       :results: []
       :gambit: 'nenhum aplicável: parado'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
   - :round: 5
     :turns:
     - :round: 5
@@ -3677,6 +4371,14 @@
       :gambit:
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 5
       :turn: 1
       :actor_id: Cavaleiro Arcano
@@ -3715,6 +4417,14 @@
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
       :bonus: true
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 5
       :turn: 2
       :actor_id: Mestre de Batalha
@@ -3755,6 +4465,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 5
       :turn: 3
       :actor_id: Campeão
@@ -3764,6 +4482,14 @@
         :type: :idle
       :results: []
       :gambit: 'nenhum aplicável: parado'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
   - :round: 6
     :turns:
     - :round: 6
@@ -3801,6 +4527,14 @@
       :gambit:
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 6
       :turn: 1
       :actor_id: Cavaleiro Arcano
@@ -3839,6 +4573,14 @@
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
       :bonus: true
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 6
       :turn: 2
       :actor_id: Mestre de Batalha
@@ -3879,6 +4621,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 6
       :turn: 3
       :actor_id: Campeão
@@ -3888,6 +4638,14 @@
         :type: :idle
       :results: []
       :gambit: 'nenhum aplicável: parado'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
   - :round: 7
     :turns:
     - :round: 7
@@ -3925,6 +4683,14 @@
       :gambit:
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 7
       :turn: 1
       :actor_id: Cavaleiro Arcano
@@ -3964,6 +4730,14 @@
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
       :bonus: true
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 7
       :turn: 2
       :actor_id: Mestre de Batalha
@@ -4143,6 +4917,11 @@
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
       :bonus: true
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 1
       :turn: 3
       :actor_id: Mestre de Batalha
@@ -4201,6 +4980,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
   - :round: 2
     :turns:
     - :round: 2
@@ -4212,6 +4999,14 @@
         :type: :idle
       :results: []
       :gambit: 'nenhum aplicável: parado'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 2
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -4275,6 +5070,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: marcado → Ataque'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 2
       :turn: 3
       :actor_id: Mestre de Batalha
@@ -4315,6 +5118,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
   - :round: 3
     :turns:
     - :round: 3
@@ -4347,6 +5158,14 @@
       :gambit:
         :position: 2
         :rule: 'Self: HP < 50% → Second Wind'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 3
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -4382,6 +5201,14 @@
       :gambit:
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 3
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -4420,6 +5247,14 @@
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
       :bonus: true
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 3
       :turn: 3
       :actor_id: Mestre de Batalha
@@ -4478,6 +5313,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
   - :round: 4
     :turns:
     - :round: 4
@@ -4489,6 +5332,14 @@
         :type: :idle
       :results: []
       :gambit: 'nenhum aplicável: parado'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 4
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -4552,6 +5403,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: marcado → Ataque'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 4
       :turn: 3
       :actor_id: Mestre de Batalha
@@ -4592,6 +5451,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
   - :round: 5
     :turns:
     - :round: 5
@@ -4603,6 +5470,14 @@
         :type: :idle
       :results: []
       :gambit: 'nenhum aplicável: parado'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 5
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -4638,6 +5513,14 @@
       :gambit:
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 5
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -4676,6 +5559,14 @@
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
       :bonus: true
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 5
       :turn: 3
       :actor_id: Mestre de Batalha
@@ -4858,6 +5749,11 @@
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
       :bonus: true
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 1
       :turn: 3
       :actor_id: Mestre de Batalha
@@ -4898,6 +5794,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
   - :round: 2
     :turns:
     - :round: 2
@@ -4909,6 +5813,14 @@
         :type: :idle
       :results: []
       :gambit: 'nenhum aplicável: parado'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 2
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -4944,6 +5856,14 @@
       :gambit:
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 2
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -4982,6 +5902,14 @@
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
       :bonus: true
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 2
       :turn: 3
       :actor_id: Mestre de Batalha
@@ -5022,6 +5950,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
   - :round: 3
     :turns:
     - :round: 3
@@ -5054,6 +5990,14 @@
       :gambit:
         :position: 2
         :rule: 'Self: HP < 50% → Second Wind'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 3
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -5089,6 +6033,14 @@
       :gambit:
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 3
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -5127,6 +6079,14 @@
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
       :bonus: true
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 3
       :turn: 3
       :actor_id: Mestre de Batalha
@@ -5167,6 +6127,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
   - :round: 4
     :turns:
     - :round: 4
@@ -5178,6 +6146,14 @@
         :type: :idle
       :results: []
       :gambit: 'nenhum aplicável: parado'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 4
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -5213,6 +6189,14 @@
       :gambit:
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 4
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -5251,6 +6235,14 @@
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
       :bonus: true
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 4
       :turn: 3
       :actor_id: Mestre de Batalha
@@ -5291,6 +6283,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
   - :round: 5
     :turns:
     - :round: 5
@@ -5302,6 +6302,14 @@
         :type: :idle
       :results: []
       :gambit: 'nenhum aplicável: parado'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 5
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -5337,6 +6345,14 @@
       :gambit:
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 5
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -5375,6 +6391,14 @@
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
       :bonus: true
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 5
       :turn: 3
       :actor_id: Mestre de Batalha
@@ -5415,6 +6439,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
   - :round: 6
     :turns:
     - :round: 6
@@ -5426,6 +6458,14 @@
         :type: :idle
       :results: []
       :gambit: 'nenhum aplicável: parado'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 6
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -5461,6 +6501,14 @@
       :gambit:
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 6
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -5499,6 +6547,14 @@
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
       :bonus: true
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 6
       :turn: 3
       :actor_id: Mestre de Batalha
@@ -5557,6 +6613,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
   - :round: 7
     :turns:
     - :round: 7
@@ -5568,6 +6632,14 @@
         :type: :idle
       :results: []
       :gambit: 'nenhum aplicável: parado'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 7
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -5631,6 +6703,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: marcado → Ataque'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 7
       :turn: 3
       :actor_id: Mestre de Batalha
@@ -5671,6 +6751,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
   - :round: 8
     :turns:
     - :round: 8
@@ -5682,6 +6770,14 @@
         :type: :idle
       :results: []
       :gambit: 'nenhum aplicável: parado'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 8
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -5717,6 +6813,14 @@
       :gambit:
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 8
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -5755,6 +6859,14 @@
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
       :bonus: true
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 8
       :turn: 3
       :actor_id: Mestre de Batalha
@@ -5795,6 +6907,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
   - :round: 9
     :turns:
     - :round: 9
@@ -5806,6 +6926,14 @@
         :type: :idle
       :results: []
       :gambit: 'nenhum aplicável: parado'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 9
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -5841,6 +6969,14 @@
       :gambit:
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 9
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -5879,6 +7015,14 @@
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
       :bonus: true
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 9
       :turn: 3
       :actor_id: Mestre de Batalha
@@ -5919,6 +7063,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
   - :round: 10
     :turns:
     - :round: 10
@@ -5930,6 +7082,14 @@
         :type: :idle
       :results: []
       :gambit: 'nenhum aplicável: parado'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 10
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -5965,6 +7125,14 @@
       :gambit:
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 10
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -6003,6 +7171,14 @@
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
       :bonus: true
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 10
       :turn: 3
       :actor_id: Mestre de Batalha
@@ -6043,6 +7219,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
   - :round: 11
     :turns:
     - :round: 11
@@ -6054,6 +7238,14 @@
         :type: :idle
       :results: []
       :gambit: 'nenhum aplicável: parado'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 11
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -6089,6 +7281,14 @@
       :gambit:
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
+      :engaged_with:
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
     - :round: 11
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -6220,6 +7420,11 @@
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
       :bonus: true
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
     - :round: 1
       :turn: 2
       :actor_id: Mestre de Batalha
@@ -6278,6 +7483,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 1
       :turn: 3
       :actor_id: Campeão
@@ -6289,6 +7502,14 @@
       :gambit:
         :position: 1
         :rule: 'Self: qualquer → Action Surge'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 1
       :turn: 3
       :actor_id: Campeão
@@ -6298,6 +7519,14 @@
         :type: :idle
       :results: []
       :gambit: 'nenhum aplicável: parado'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 1
       :turn: 3
       :actor_id: Campeão
@@ -6308,6 +7537,14 @@
       :results: []
       :gambit: 'nenhum aplicável: parado'
       :extra: true
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
   - :round: 2
     :turns:
     - :round: 2
@@ -6374,6 +7611,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: marcado → Ataque'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 2
       :turn: 2
       :actor_id: Mestre de Batalha
@@ -6414,6 +7659,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 2
       :turn: 3
       :actor_id: Campeão
@@ -6444,6 +7697,14 @@
       :gambit:
         :position: 2
         :rule: 'Self: HP < 50% → Second Wind'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
   - :round: 3
     :turns:
     - :round: 3
@@ -6481,6 +7742,14 @@
       :gambit:
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 3
       :turn: 1
       :actor_id: Cavaleiro Arcano
@@ -6519,6 +7788,14 @@
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
       :bonus: true
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 3
       :turn: 2
       :actor_id: Mestre de Batalha
@@ -6559,6 +7836,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 3
       :turn: 3
       :actor_id: Campeão
@@ -6568,6 +7853,14 @@
         :type: :idle
       :results: []
       :gambit: 'nenhum aplicável: parado'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
   - :round: 4
     :turns:
     - :round: 4
@@ -6605,6 +7898,14 @@
       :gambit:
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 4
       :turn: 1
       :actor_id: Cavaleiro Arcano
@@ -6643,6 +7944,14 @@
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
       :bonus: true
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 4
       :turn: 2
       :actor_id: Mestre de Batalha
@@ -6683,6 +7992,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 4
       :turn: 3
       :actor_id: Campeão
@@ -6692,6 +8009,14 @@
         :type: :idle
       :results: []
       :gambit: 'nenhum aplicável: parado'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
   - :round: 5
     :turns:
     - :round: 5
@@ -6729,6 +8054,14 @@
       :gambit:
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 5
       :turn: 1
       :actor_id: Cavaleiro Arcano
@@ -6767,6 +8100,14 @@
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
       :bonus: true
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
     - :round: 5
       :turn: 2
       :actor_id: Mestre de Batalha
@@ -6883,6 +8224,11 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
     - :round: 1
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -6918,6 +8264,11 @@
       :gambit:
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
     - :round: 1
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -6956,6 +8307,14 @@
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
       :bonus: true
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
     - :round: 1
       :turn: 3
       :actor_id: Campeão
@@ -6967,6 +8326,14 @@
       :gambit:
         :position: 1
         :rule: 'Self: qualquer → Action Surge'
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
     - :round: 1
       :turn: 3
       :actor_id: Campeão
@@ -6976,6 +8343,14 @@
         :type: :idle
       :results: []
       :gambit: 'nenhum aplicável: parado'
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
     - :round: 1
       :turn: 3
       :actor_id: Campeão
@@ -6986,6 +8361,14 @@
       :results: []
       :gambit: 'nenhum aplicável: parado'
       :extra: true
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
   - :round: 2
     :turns:
     - :round: 2
@@ -7028,6 +8411,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
     - :round: 2
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -7063,6 +8454,14 @@
       :gambit:
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
     - :round: 2
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -7101,6 +8500,14 @@
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
       :bonus: true
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
     - :round: 2
       :turn: 3
       :actor_id: Campeão
@@ -7110,6 +8517,14 @@
         :type: :idle
       :results: []
       :gambit: 'nenhum aplicável: parado'
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
   - :round: 3
     :turns:
     - :round: 3
@@ -7152,6 +8567,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
     - :round: 3
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -7188,6 +8611,14 @@
       :gambit:
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
     - :round: 3
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -7226,6 +8657,14 @@
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
       :bonus: true
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
     - :round: 3
       :turn: 3
       :actor_id: Campeão
@@ -7235,6 +8674,14 @@
         :type: :idle
       :results: []
       :gambit: 'nenhum aplicável: parado'
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
   - :round: 4
     :turns:
     - :round: 4
@@ -7295,6 +8742,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
     - :round: 4
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -7416,6 +8871,11 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
     - :round: 1
       :turn: 2
       :actor_id: Campeão
@@ -7427,6 +8887,11 @@
       :gambit:
         :position: 1
         :rule: 'Self: qualquer → Action Surge'
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
     - :round: 1
       :turn: 2
       :actor_id: Campeão
@@ -7436,6 +8901,11 @@
         :type: :idle
       :results: []
       :gambit: 'nenhum aplicável: parado'
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
     - :round: 1
       :turn: 2
       :actor_id: Campeão
@@ -7446,6 +8916,11 @@
       :results: []
       :gambit: 'nenhum aplicável: parado'
       :extra: true
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
     - :round: 1
       :turn: 3
       :actor_id: Cavaleiro Arcano
@@ -7481,6 +8956,11 @@
       :gambit:
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
     - :round: 1
       :turn: 3
       :actor_id: Cavaleiro Arcano
@@ -7519,6 +8999,14 @@
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
       :bonus: true
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
   - :round: 2
     :turns:
     - :round: 2
@@ -7561,6 +9049,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 2
       :turn: 2
       :actor_id: Campeão
@@ -7570,6 +9066,14 @@
         :type: :idle
       :results: []
       :gambit: 'nenhum aplicável: parado'
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 2
       :turn: 3
       :actor_id: Cavaleiro Arcano
@@ -7605,6 +9109,14 @@
       :gambit:
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 2
       :turn: 3
       :actor_id: Cavaleiro Arcano
@@ -7643,6 +9155,14 @@
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
       :bonus: true
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
   - :round: 3
     :turns:
     - :round: 3
@@ -7703,6 +9223,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 3
       :turn: 2
       :actor_id: Campeão
@@ -7712,6 +9240,14 @@
         :type: :idle
       :results: []
       :gambit: 'nenhum aplicável: parado'
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 3
       :turn: 3
       :actor_id: Cavaleiro Arcano
@@ -7775,6 +9311,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: marcado → Ataque'
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
   - :round: 4
     :turns:
     - :round: 4
@@ -7835,6 +9379,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 4
       :turn: 2
       :actor_id: Campeão
@@ -7865,6 +9417,14 @@
       :gambit:
         :position: 2
         :rule: 'Self: HP < 50% → Second Wind'
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 4
       :turn: 3
       :actor_id: Cavaleiro Arcano
@@ -7929,6 +9489,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: marcado → Ataque'
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
   - :round: 5
     :turns:
     - :round: 5
@@ -7989,6 +9557,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 5
       :turn: 2
       :actor_id: Campeão
@@ -7998,6 +9574,14 @@
         :type: :idle
       :results: []
       :gambit: 'nenhum aplicável: parado'
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 5
       :turn: 3
       :actor_id: Cavaleiro Arcano
@@ -8126,6 +9710,11 @@
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
       :bonus: true
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
     - :round: 1
       :turn: 2
       :actor_id: Campeão
@@ -8137,6 +9726,11 @@
       :gambit:
         :position: 1
         :rule: 'Self: qualquer → Action Surge'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
     - :round: 1
       :turn: 2
       :actor_id: Campeão
@@ -8146,6 +9740,11 @@
         :type: :idle
       :results: []
       :gambit: 'nenhum aplicável: parado'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
     - :round: 1
       :turn: 2
       :actor_id: Campeão
@@ -8156,6 +9755,11 @@
       :results: []
       :gambit: 'nenhum aplicável: parado'
       :extra: true
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
     - :round: 1
       :turn: 3
       :actor_id: Mestre de Batalha
@@ -8214,6 +9818,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Campeão
   - :round: 2
     :turns:
     - :round: 2
@@ -8279,6 +9891,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: marcado → Ataque'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Campeão
     - :round: 2
       :turn: 2
       :actor_id: Campeão
@@ -8288,6 +9908,14 @@
         :type: :idle
       :results: []
       :gambit: 'nenhum aplicável: parado'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Campeão
     - :round: 2
       :turn: 3
       :actor_id: Mestre de Batalha
@@ -8346,6 +9974,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Campeão
   - :round: 3
     :turns:
     - :round: 3
@@ -8411,6 +10047,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: marcado → Ataque'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Campeão
     - :round: 3
       :turn: 2
       :actor_id: Campeão
@@ -8441,6 +10085,14 @@
       :gambit:
         :position: 2
         :rule: 'Self: HP < 50% → Second Wind'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Campeão
     - :round: 3
       :turn: 3
       :actor_id: Mestre de Batalha
@@ -8499,6 +10151,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Campeão
   - :round: 4
     :turns:
     - :round: 4
@@ -8564,6 +10224,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: marcado → Ataque'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Campeão
     - :round: 4
       :turn: 2
       :actor_id: Campeão
@@ -8573,6 +10241,14 @@
         :type: :idle
       :results: []
       :gambit: 'nenhum aplicável: parado'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Campeão
     - :round: 4
       :turn: 3
       :actor_id: Mestre de Batalha
@@ -8631,6 +10307,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Campeão
   - :round: 5
     :turns:
     - :round: 5
@@ -8696,6 +10380,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: marcado → Ataque'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Campeão
     - :round: 5
       :turn: 2
       :actor_id: Campeão
@@ -8705,6 +10397,14 @@
         :type: :idle
       :results: []
       :gambit: 'nenhum aplicável: parado'
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Campeão
+        Campeão:
+        - Cavaleiro Arcano
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Campeão
     - :round: 5
       :turn: 3
       :actor_id: Mestre de Batalha
@@ -8800,6 +10500,11 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
     - :round: 1
       :turn: 2
       :actor_id: Campeão
@@ -8811,6 +10516,11 @@
       :gambit:
         :position: 1
         :rule: 'Self: qualquer → Action Surge'
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
     - :round: 1
       :turn: 2
       :actor_id: Campeão
@@ -8820,6 +10530,11 @@
         :type: :idle
       :results: []
       :gambit: 'nenhum aplicável: parado'
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
     - :round: 1
       :turn: 2
       :actor_id: Campeão
@@ -8830,6 +10545,11 @@
       :results: []
       :gambit: 'nenhum aplicável: parado'
       :extra: true
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
     - :round: 1
       :turn: 3
       :actor_id: Cavaleiro Arcano
@@ -8865,6 +10585,11 @@
       :gambit:
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
     - :round: 1
       :turn: 3
       :actor_id: Cavaleiro Arcano
@@ -8903,6 +10628,14 @@
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
       :bonus: true
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
   - :round: 2
     :turns:
     - :round: 2
@@ -8945,6 +10678,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 2
       :turn: 2
       :actor_id: Campeão
@@ -8954,6 +10695,14 @@
         :type: :idle
       :results: []
       :gambit: 'nenhum aplicável: parado'
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 2
       :turn: 3
       :actor_id: Cavaleiro Arcano
@@ -8989,6 +10738,14 @@
       :gambit:
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 2
       :turn: 3
       :actor_id: Cavaleiro Arcano
@@ -9027,6 +10784,14 @@
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
       :bonus: true
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
   - :round: 3
     :turns:
     - :round: 3
@@ -9069,6 +10834,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 3
       :turn: 2
       :actor_id: Campeão
@@ -9078,6 +10851,14 @@
         :type: :idle
       :results: []
       :gambit: 'nenhum aplicável: parado'
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 3
       :turn: 3
       :actor_id: Cavaleiro Arcano
@@ -9113,6 +10894,14 @@
       :gambit:
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 3
       :turn: 3
       :actor_id: Cavaleiro Arcano
@@ -9151,6 +10940,14 @@
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
       :bonus: true
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
   - :round: 4
     :turns:
     - :round: 4
@@ -9193,6 +10990,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 4
       :turn: 2
       :actor_id: Campeão
@@ -9202,6 +11007,14 @@
         :type: :idle
       :results: []
       :gambit: 'nenhum aplicável: parado'
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 4
       :turn: 3
       :actor_id: Cavaleiro Arcano
@@ -9237,6 +11050,14 @@
       :gambit:
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 4
       :turn: 3
       :actor_id: Cavaleiro Arcano
@@ -9275,6 +11096,14 @@
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
       :bonus: true
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
   - :round: 5
     :turns:
     - :round: 5
@@ -9335,6 +11164,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 5
       :turn: 2
       :actor_id: Campeão
@@ -9344,6 +11181,14 @@
         :type: :idle
       :results: []
       :gambit: 'nenhum aplicável: parado'
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 5
       :turn: 3
       :actor_id: Cavaleiro Arcano
@@ -9407,6 +11252,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: marcado → Ataque'
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
   - :round: 6
     :turns:
     - :round: 6
@@ -9449,6 +11302,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 6
       :turn: 2
       :actor_id: Campeão
@@ -9479,6 +11340,14 @@
       :gambit:
         :position: 2
         :rule: 'Self: HP < 50% → Second Wind'
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 6
       :turn: 3
       :actor_id: Cavaleiro Arcano
@@ -9514,6 +11383,14 @@
       :gambit:
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 6
       :turn: 3
       :actor_id: Cavaleiro Arcano
@@ -9552,6 +11429,14 @@
         :position: 2
         :rule: 'Inimigo: qualquer → Fire Bolt'
       :bonus: true
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
   - :round: 7
     :turns:
     - :round: 7
@@ -9612,6 +11497,14 @@
       :gambit:
         :position: 1
         :rule: 'Inimigo: qualquer → Maneuver: Distracting Strike'
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 7
       :turn: 2
       :actor_id: Campeão
@@ -9621,6 +11514,14 @@
         :type: :idle
       :results: []
       :gambit: 'nenhum aplicável: parado'
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Campeão
     - :round: 7
       :turn: 3
       :actor_id: Cavaleiro Arcano
