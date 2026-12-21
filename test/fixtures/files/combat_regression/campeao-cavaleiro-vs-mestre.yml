@@ -131,6 +131,11 @@
           :crit: false
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Cavaleiro Arcano
     - :round: 1
       :turn: 2
       :actor_id: Mestre de Batalha
@@ -237,6 +242,11 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
     - :round: 1
       :turn: 2
       :actor_id: Mestre de Batalha
@@ -266,6 +276,11 @@
           :total: 21
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
     - :round: 1
       :turn: 3
       :actor_id: Campeão
@@ -294,6 +309,11 @@
             actor_level: 5
           :total: 8
       :gambit: aleatório
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
     - :round: 1
       :turn: 3
       :actor_id: Campeão
@@ -356,6 +376,11 @@
           :crit: false
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
   - :round: 2
     :turns:
     - :round: 2
@@ -392,6 +417,11 @@
           :modifiers: {}
           :total: 27
       :gambit: aleatório
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
     - :round: 2
       :turn: 1
       :actor_id: Cavaleiro Arcano
@@ -428,6 +458,14 @@
           :crit: false
       :gambit: aleatório
       :bonus: true
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Cavaleiro Arcano
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
     - :round: 2
       :turn: 1
       :actor_id: Cavaleiro Arcano
@@ -632,6 +670,11 @@
           :crit: false
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Cavaleiro Arcano
     - :round: 1
       :turn: 2
       :actor_id: Mestre de Batalha
@@ -660,6 +703,11 @@
             actor_level: 15
           :total: 17
       :gambit: aleatório
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Cavaleiro Arcano
     - :round: 1
       :turn: 2
       :actor_id: Mestre de Batalha
@@ -748,6 +796,11 @@
           :crit: false
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Cavaleiro Arcano
     - :round: 1
       :turn: 3
       :actor_id: Campeão
@@ -776,6 +829,11 @@
             actor_level: 5
           :total: 9
       :gambit: aleatório
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Cavaleiro Arcano
     - :round: 1
       :turn: 3
       :actor_id: Campeão
@@ -838,6 +896,14 @@
           :crit: false
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Cavaleiro Arcano
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
   - :round: 2
     :turns:
     - :round: 2
@@ -932,6 +998,14 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Cavaleiro Arcano
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
     - :round: 2
       :turn: 1
       :actor_id: Cavaleiro Arcano
@@ -1025,6 +1099,14 @@
           :crit: true
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Cavaleiro Arcano
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
     - :round: 2
       :turn: 2
       :actor_id: Mestre de Batalha
@@ -1131,6 +1213,14 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Cavaleiro Arcano
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
     - :round: 2
       :turn: 3
       :actor_id: Campeão
@@ -1192,6 +1282,14 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Cavaleiro Arcano
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
   - :round: 3
     :turns:
     - :round: 3
@@ -1313,6 +1411,11 @@
           :hit: true
           :crit: true
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Campeão
     - :round: 1
       :turn: 1
       :actor_id: Campeão
@@ -1342,6 +1445,11 @@
           :total: 15
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Campeão:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Campeão
     - :round: 1
       :turn: 2
       :actor_id: Mestre de Batalha
@@ -1370,6 +1478,11 @@
             actor_level: 15
           :total: 25
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Campeão
     - :round: 1
       :turn: 2
       :actor_id: Mestre de Batalha
@@ -1458,6 +1571,11 @@
           :crit: false
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Mestre de Batalha:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Mestre de Batalha
     - :round: 1
       :turn: 3
       :actor_id: Cavaleiro Arcano
@@ -1493,6 +1611,11 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Mestre de Batalha:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Mestre de Batalha
     - :round: 1
       :turn: 3
       :actor_id: Cavaleiro Arcano
@@ -1529,6 +1652,11 @@
           :crit: false
       :gambit: aleatório
       :bonus: true
+      :engaged_with:
+        Mestre de Batalha:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Mestre de Batalha
     - :round: 1
       :turn: 3
       :actor_id: Cavaleiro Arcano
@@ -1563,6 +1691,11 @@
           :crit: false
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Mestre de Batalha:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Mestre de Batalha
   - :round: 2
     :turns:
     - :round: 2
@@ -1626,6 +1759,14 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Campeão
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Mestre de Batalha
     - :round: 2
       :turn: 2
       :actor_id: Mestre de Batalha
@@ -1732,6 +1873,14 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Campeão
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Mestre de Batalha
     - :round: 2
       :turn: 3
       :actor_id: Cavaleiro Arcano
@@ -1884,6 +2033,11 @@
           :crit: false
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Campeão:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Campeão
     - :round: 1
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -1917,6 +2071,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Campeão
     - :round: 1
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -1953,6 +2112,14 @@
           :crit: false
       :gambit: aleatório
       :bonus: true
+      :engaged_with:
+        Campeão:
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Campeão
+        - Cavaleiro Arcano
     - :round: 1
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -1982,6 +2149,14 @@
           :total: 21
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Campeão:
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Campeão
+        - Cavaleiro Arcano
     - :round: 1
       :turn: 3
       :actor_id: Mestre de Batalha
@@ -2069,6 +2244,14 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Campeão
+        - Cavaleiro Arcano
     - :round: 1
       :turn: 3
       :actor_id: Mestre de Batalha
@@ -2160,6 +2343,14 @@
           :crit: false
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Campeão:
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Campeão
+        - Cavaleiro Arcano
   - :round: 2
     :turns:
     - :round: 2
@@ -2223,6 +2414,14 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Campeão
+        - Cavaleiro Arcano
     - :round: 2
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -2257,6 +2456,14 @@
           :modifiers: {}
           :total: 24
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Campeão
+        - Cavaleiro Arcano
     - :round: 2
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -2298,6 +2505,14 @@
           :crit: true
       :gambit: aleatório
       :bonus: true
+      :engaged_with:
+        Campeão:
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Campeão
+        - Cavaleiro Arcano
     - :round: 2
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -2332,6 +2547,14 @@
           :crit: false
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Campeão:
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Campeão
+        - Cavaleiro Arcano
     - :round: 2
       :turn: 3
       :actor_id: Mestre de Batalha
@@ -2360,6 +2583,14 @@
             actor_level: 15
           :total: 16
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Campeão
+        - Cavaleiro Arcano
   - :round: 3
     :turns:
     - :round: 3
@@ -2423,6 +2654,14 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Campeão
+        - Cavaleiro Arcano
     - :round: 3
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -2458,6 +2697,14 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Campeão
+        - Cavaleiro Arcano
     - :round: 3
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -2494,6 +2741,14 @@
           :crit: false
       :gambit: aleatório
       :bonus: true
+      :engaged_with:
+        Campeão:
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Campeão
+        - Cavaleiro Arcano
     - :round: 3
       :turn: 3
       :actor_id: Mestre de Batalha
@@ -2600,6 +2855,14 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Campeão
+        - Cavaleiro Arcano
   - :round: 4
     :turns:
     - :round: 4
@@ -2831,6 +3094,11 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Cavaleiro Arcano
     - :round: 1
       :turn: 2
       :actor_id: Mestre de Batalha
@@ -2860,6 +3128,11 @@
           :total: 17
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Cavaleiro Arcano
     - :round: 1
       :turn: 3
       :actor_id: Campeão
@@ -2921,6 +3194,14 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Cavaleiro Arcano
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
     - :round: 1
       :turn: 3
       :actor_id: Campeão
@@ -2983,6 +3264,14 @@
           :crit: false
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Cavaleiro Arcano
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
   - :round: 2
     :turns:
     - :round: 2
@@ -3018,6 +3307,14 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Cavaleiro Arcano
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
     - :round: 2
       :turn: 1
       :actor_id: Cavaleiro Arcano
@@ -3054,6 +3351,14 @@
           :crit: false
       :gambit: aleatório
       :bonus: true
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Cavaleiro Arcano
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
     - :round: 2
       :turn: 1
       :actor_id: Cavaleiro Arcano
@@ -3169,6 +3474,11 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Campeão
     - :round: 1
       :turn: 1
       :actor_id: Campeão
@@ -3231,6 +3541,11 @@
           :crit: false
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Campeão:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Campeão
     - :round: 1
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -3438,6 +3753,11 @@
           :crit: false
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Campeão:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Campeão
     - :round: 1
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -3466,6 +3786,11 @@
             actor_level: 18
           :total: 27
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Campeão
     - :round: 1
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -3502,6 +3827,11 @@
           :crit: false
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Campeão:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Campeão
     - :round: 1
       :turn: 3
       :actor_id: Mestre de Batalha
@@ -3589,6 +3919,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Campeão
     - :round: 1
       :turn: 3
       :actor_id: Mestre de Batalha
@@ -3696,6 +4031,11 @@
           :crit: false
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Cavaleiro Arcano
   - :round: 2
     :turns:
     - :round: 2
@@ -3759,6 +4099,14 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Campeão
+        - Cavaleiro Arcano
     - :round: 2
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -3907,6 +4255,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Cavaleiro Arcano
     - :round: 1
       :turn: 1
       :actor_id: Cavaleiro Arcano
@@ -3941,6 +4294,11 @@
           :crit: false
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Cavaleiro Arcano
     - :round: 1
       :turn: 2
       :actor_id: Mestre de Batalha
@@ -4028,6 +4386,11 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Cavaleiro Arcano
     - :round: 1
       :turn: 2
       :actor_id: Mestre de Batalha
@@ -4116,6 +4479,11 @@
           :crit: false
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
     - :round: 1
       :turn: 3
       :actor_id: Campeão
@@ -4144,6 +4512,11 @@
             actor_level: 5
           :total: 11
       :gambit: aleatório
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
     - :round: 1
       :turn: 3
       :actor_id: Campeão
@@ -4206,6 +4579,11 @@
           :crit: false
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
   - :round: 2
     :turns:
     - :round: 2
@@ -4295,6 +4673,11 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
     - :round: 2
       :turn: 3
       :actor_id: Campeão
@@ -4356,6 +4739,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
   - :round: 3
     :turns:
     - :round: 3
@@ -4464,6 +4852,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
     - :round: 3
       :turn: 3
       :actor_id: Campeão
@@ -4525,6 +4918,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
   - :round: 4
     :turns:
     - :round: 4
@@ -4555,6 +4953,11 @@
             actor_level: 15
           :total: 24
       :gambit: aleatório
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
     - :round: 4
       :turn: 3
       :actor_id: Campeão
@@ -4616,6 +5019,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
   - :round: 5
     :turns:
     - :round: 5
@@ -4705,6 +5113,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
     - :round: 5
       :turn: 3
       :actor_id: Campeão
@@ -4766,6 +5179,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
   - :round: 6
     :turns:
     - :round: 6
@@ -4855,6 +5273,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
     - :round: 6
       :turn: 3
       :actor_id: Campeão
@@ -4916,6 +5339,11 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
   - :round: 7
     :turns:
     - :round: 7
@@ -5005,6 +5433,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
     - :round: 7
       :turn: 3
       :actor_id: Campeão
@@ -5066,6 +5499,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
   - :round: 8
     :turns:
     - :round: 8
@@ -5254,6 +5692,11 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Mestre de Batalha:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Mestre de Batalha
     - :round: 1
       :turn: 1
       :actor_id: Mestre de Batalha
@@ -5361,6 +5804,11 @@
           :crit: false
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Mestre de Batalha:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Mestre de Batalha
     - :round: 1
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -5457,6 +5905,11 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Mestre de Batalha:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Mestre de Batalha
     - :round: 1
       :turn: 2
       :actor_id: Cavaleiro Arcano
@@ -5597,6 +6050,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
     - :round: 1
       :turn: 1
       :actor_id: Mestre de Batalha
@@ -5704,6 +6162,11 @@
           :crit: false
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
     - :round: 1
       :turn: 2
       :actor_id: Campeão
@@ -5732,6 +6195,11 @@
             actor_level: 5
           :total: 12
       :gambit: aleatório
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
     - :round: 1
       :turn: 2
       :actor_id: Campeão
@@ -5794,6 +6262,11 @@
           :crit: false
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
     - :round: 1
       :turn: 3
       :actor_id: Cavaleiro Arcano
@@ -5827,6 +6300,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
     - :round: 1
       :turn: 3
       :actor_id: Cavaleiro Arcano
@@ -5868,6 +6346,14 @@
           :crit: true
       :gambit: aleatório
       :bonus: true
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        - Cavaleiro Arcano
+        Campeão:
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Mestre de Batalha
     - :round: 1
       :turn: 3
       :actor_id: Cavaleiro Arcano
@@ -6075,6 +6561,11 @@
           :crit: false
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Campeão:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Campeão
     - :round: 1
       :turn: 3
       :actor_id: Mestre de Batalha
@@ -6181,6 +6672,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Campeão
     - :round: 1
       :turn: 3
       :actor_id: Mestre de Batalha
@@ -6210,6 +6706,11 @@
           :total: 23
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Campeão:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Campeão
   - :round: 2
     :turns:
     - :round: 2
@@ -6245,6 +6746,11 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Campeão
     - :round: 2
       :turn: 1
       :actor_id: Cavaleiro Arcano
@@ -6285,6 +6791,14 @@
           :crit: false
       :gambit: aleatório
       :bonus: true
+      :engaged_with:
+        Cavaleiro Arcano:
+        - Mestre de Batalha
+        Campeão:
+        - Mestre de Batalha
+        Mestre de Batalha:
+        - Cavaleiro Arcano
+        - Campeão
     - :round: 2
       :turn: 1
       :actor_id: Cavaleiro Arcano
@@ -6454,6 +6968,11 @@
           :crit: false
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Mestre de Batalha:
+        - Cavaleiro Arcano
+        Cavaleiro Arcano:
+        - Mestre de Batalha
     - :round: 1
       :turn: 2
       :actor_id: Campeão
@@ -6515,6 +7034,14 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        - Cavaleiro Arcano
+        Campeão:
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Mestre de Batalha
     - :round: 1
       :turn: 2
       :actor_id: Campeão
@@ -6577,6 +7104,14 @@
           :crit: false
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        - Cavaleiro Arcano
+        Campeão:
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Mestre de Batalha
     - :round: 1
       :turn: 3
       :actor_id: Cavaleiro Arcano
@@ -6610,6 +7145,14 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        - Cavaleiro Arcano
+        Campeão:
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Mestre de Batalha
     - :round: 1
       :turn: 3
       :actor_id: Cavaleiro Arcano
@@ -6646,6 +7189,14 @@
           :crit: false
       :gambit: aleatório
       :bonus: true
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        - Cavaleiro Arcano
+        Campeão:
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Mestre de Batalha
     - :round: 1
       :turn: 3
       :actor_id: Cavaleiro Arcano
@@ -6734,6 +7285,14 @@
           :crit: false
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        - Cavaleiro Arcano
+        Campeão:
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Mestre de Batalha
   - :round: 2
     :turns:
     - :round: 2
@@ -6842,6 +7401,14 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        - Cavaleiro Arcano
+        Campeão:
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Mestre de Batalha
     - :round: 2
       :turn: 2
       :actor_id: Campeão
@@ -6903,6 +7470,14 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        - Cavaleiro Arcano
+        Campeão:
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Mestre de Batalha
     - :round: 2
       :turn: 3
       :actor_id: Cavaleiro Arcano
@@ -6990,6 +7565,14 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        - Cavaleiro Arcano
+        Campeão:
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Mestre de Batalha
     - :round: 2
       :turn: 3
       :actor_id: Cavaleiro Arcano
@@ -7024,6 +7607,14 @@
           :crit: false
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        - Cavaleiro Arcano
+        Campeão:
+        - Mestre de Batalha
+        Cavaleiro Arcano:
+        - Mestre de Batalha
   - :round: 3
     :turns:
     - :round: 3
@@ -7114,6 +7705,11 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
     - :round: 3
       :turn: 2
       :actor_id: Campeão
@@ -7175,6 +7771,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
   - :round: 4
     :turns:
     - :round: 4
@@ -7283,6 +7884,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
     - :round: 4
       :turn: 2
       :actor_id: Campeão
@@ -7344,6 +7950,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
   - :round: 5
     :turns:
     - :round: 5
@@ -7434,6 +8045,11 @@
           :hit: true
           :crit: true
       :gambit: aleatório
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
     - :round: 5
       :turn: 2
       :actor_id: Campeão
@@ -7495,6 +8111,11 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
   - :round: 6
     :turns:
     - :round: 6
@@ -7585,6 +8206,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
     - :round: 6
       :turn: 2
       :actor_id: Campeão
@@ -7646,6 +8272,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
   - :round: 7
     :turns:
     - :round: 7
@@ -7754,6 +8385,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Mestre de Batalha:
+        - Campeão
+        Campeão:
+        - Mestre de Batalha
     - :round: 7
       :turn: 2
       :actor_id: Campeão

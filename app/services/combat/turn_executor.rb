@@ -129,13 +129,19 @@ module Combat
         pending_maneuver = maneuver
         weapons ||= [ pick(actor.weapons) ]
 
-        next_target = lambda do
+        choose_target = lambda do
           if gambit
             @policy.target(actor:, gambit:) || @encounter.first_living_enemy(actor)
           elsif focus
             focus.dead? ? @encounter.first_living_enemy(actor) : focus
           else
             @encounter.alive(enemy_party).sample(random: @rng)
+          end
+        end
+        next_target = lambda do
+          choose_target.call.tap do |target|
+            weapon = weapons[entries.size % weapons.size]
+            @encounter.engagement.approach(actor, target, weapon.range) if target && weapon.melee_weapon?
           end
         end
         action = CombatAction.new(source_type: :attack, source_id: nil, actor:, context: { weapons: })
@@ -200,6 +206,7 @@ module Combat
         payload = option.payload
         target = option.chosen_by_gambit? ? option.target : random_target(actor:, payload:)
 
+        @encounter.engagement.approach(actor, target, payload["range"]) if target && payload["attack"] == "melee_spell"
         disadvantage_on_save = payload["save"].present? && target&.take_statuses("disadvantage_on_next_save", from: actor).present?
 
         results = actor.cast_spell(spell, targets: [ target ].compact, disadvantage_on_save:)
@@ -214,7 +221,7 @@ module Combat
       end
 
       def record(actor:, round:, turn:, **entry)
-        TurnRecord.for(actor:, party: @encounter.party_for(actor), round:, turn:, **entry)
+        TurnRecord.for(actor:, party: @encounter.party_for(actor), round:, turn:, engaged_with: @encounter.engagement.snapshot, **entry)
       end
   end
 end

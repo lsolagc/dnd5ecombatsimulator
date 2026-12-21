@@ -7,9 +7,9 @@ module Combat
              *AbilityScores::ABILITY_SCORE_COLUMNS.map { |ability| :"#{ability}_modifier" },
              to: :character
 
-    attr_reader :character, :max_hit_points, :current_hit_points, :feature_book, :statuses
+    attr_reader :character, :max_hit_points, :current_hit_points, :feature_book, :statuses, :melee_reach
 
-    def id = @copy ? "#{combatant_id}-#{@copy}" : combatant_id
+    def id = @id ||= @copy ? "#{combatant_id}-#{@copy}" : combatant_id
 
     def name = @copy ? "#{character.name} #{@copy}" : character.name
 
@@ -25,6 +25,7 @@ module Combat
       @uses = @feature_book.initial_uses.merge(resources.to_h.fetch("uses", {}).transform_keys(&:to_i))
       @available_spell_slots = character.spell_slots.merge(resources.to_h.fetch("spell_slots", {}).transform_keys(&:to_i))
       @statuses = []
+      @melee_reach = weapons.select(&:melee_weapon?).map(&:range).max
     end
 
     def dead? = current_hit_points <= 0

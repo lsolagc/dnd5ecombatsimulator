@@ -161,6 +161,11 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Goblin:
+        - Campeão
+        Campeão:
+        - Goblin
     - :round: 1
       :turn: 2
       :actor_id: Campeão
@@ -189,6 +194,11 @@
             actor_level: 5
           :total: 12
       :gambit: aleatório
+      :engaged_with:
+        Goblin:
+        - Campeão
+        Campeão:
+        - Goblin
     - :round: 1
       :turn: 2
       :actor_id: Campeão
@@ -431,6 +441,11 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Goblin:
+        - Campeão
+        Campeão:
+        - Goblin
     - :round: 1
       :turn: 2
       :actor_id: Campeão
@@ -673,6 +688,11 @@
           :crit: false
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Campeão:
+        - Goblin
+        Goblin:
+        - Campeão
     - :round: 1
       :turn: 2
       :actor_id: Goblin
@@ -708,6 +728,11 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Goblin
+        Goblin:
+        - Campeão
   - :round: 2
     :turns:
     - :round: 2
@@ -795,6 +820,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Goblin:
+        - Campeão
+        Campeão:
+        - Goblin
     - :round: 1
       :turn: 2
       :actor_id: Campeão
@@ -880,6 +910,11 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Goblin:
+        - Campeão
+        Campeão:
+        - Goblin
     - :round: 1
       :turn: 2
       :actor_id: Campeão
@@ -908,6 +943,11 @@
             actor_level: 5
           :total: 11
       :gambit: aleatório
+      :engaged_with:
+        Goblin:
+        - Campeão
+        Campeão:
+        - Goblin
     - :round: 1
       :turn: 2
       :actor_id: Campeão
@@ -970,6 +1010,11 @@
           :crit: false
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Goblin:
+        - Campeão
+        Campeão:
+        - Goblin
   - :round: 2
     :turns:
     - :round: 2
@@ -1007,6 +1052,11 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Goblin:
+        - Campeão
+        Campeão:
+        - Goblin
     - :round: 2
       :turn: 2
       :actor_id: Campeão
@@ -1389,6 +1439,11 @@
           :crit: false
       :gambit: aleatório
       :extra: true
+      :engaged_with:
+        Campeão:
+        - Goblin
+        Goblin:
+        - Campeão
     - :round: 1
       :turn: 2
       :actor_id: Goblin
@@ -1424,6 +1479,11 @@
           :hit: true
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Goblin
+        Goblin:
+        - Campeão
   - :round: 2
     :turns:
     - :round: 2
@@ -1487,6 +1547,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Goblin
+        Goblin:
+        - Campeão
     - :round: 2
       :turn: 2
       :actor_id: Goblin
@@ -1522,6 +1587,11 @@
           :hit: false
           :crit: false
       :gambit: aleatório
+      :engaged_with:
+        Campeão:
+        - Goblin
+        Goblin:
+        - Campeão
   - :round: 3
     :turns:
     - :round: 3

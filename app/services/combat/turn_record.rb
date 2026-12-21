@@ -1,10 +1,10 @@
 module Combat
-  TurnRecord = Data.define(:round, :turn, :actor_id, :actor_name, :actor_party, :action, :results, :gambit, :extra, :bonus) do
+  TurnRecord = Data.define(:round, :turn, :actor_id, :actor_name, :actor_party, :action, :results, :gambit, :extra, :bonus, :engaged_with) do
     def self.for(actor:, party:, round:, turn:, action:, results: [], **flags)
       new(round:, turn:, actor_id: actor.id, actor_name: actor.name, actor_party: party, action:, results:, **flags)
     end
 
-    def initialize(gambit: nil, extra: false, bonus: false, **header)
+    def initialize(gambit: nil, extra: false, bonus: false, engaged_with: {}, **header)
       super
     end
 
@@ -30,6 +30,6 @@ module Combat
       end
     end
 
-    def to_h = super.reject { |key, value| %i[gambit extra bonus].include?(key) && !value }
+    def to_h = super.reject { |key, value| %i[gambit extra bonus engaged_with].include?(key) && value.blank? }
   end
 end

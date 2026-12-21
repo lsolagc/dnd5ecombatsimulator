@@ -247,7 +247,8 @@ initiative entry, round and turn (`Combat::TurnRecord`), its action, results
 `attack_roll`. One order serves every kind of entry it covers (a weapon attack
 and an effect share the results' order, every action type the action's), each
 kind keeping its own keys' relative order; a key it does not know (an older run's) goes after the known ones
-of its hash, and `modifiers` keep the stored order. The column stays jsonb.[^log-export]
+of its hash, and `modifiers` keep the stored order. A turn's `engaged_with` is keyed by ids, which jsonb sorts too:
+the export puts them back in the simulation's initiative order. The column stays jsonb.[^log-export]
 Runs saved before
 2026-10-17 carry their old keys (a `gambits` section, `message`s, no
 `initiative`) after the known ones, and their batches no frozen names (`name:

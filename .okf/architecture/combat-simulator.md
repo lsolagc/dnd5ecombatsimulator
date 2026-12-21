@@ -33,6 +33,9 @@ sources:
   - id: status-rb
     title: app/services/combat/status.rb
     resource: ../../app/services/combat/status.rb
+  - id: engagement-rb
+    title: app/services/combat/engagement.rb
+    resource: ../../app/services/combat/engagement.rb
 status: stable
 ---
 
@@ -252,9 +255,9 @@ superiority-dice pool), nil for a spell or an unlimited feature; and
 value, as the hashes it replaced did, so the list arithmetic and `sample` draw
 the same. Each logged entry is a `Combat::TurnRecord` (`round`, `turn`,
 `actor_id`, `actor_name`, `actor_party`, `action`, `results`, `gambit`, `extra`,
-`bonus`), its header built in `TurnRecord.for`; the loop turns each round's
+`bonus`, `engaged_with`), its header built in `TurnRecord.for`; the loop turns each round's
 records into hashes (`#to_h`) as it appends them to `round_log`, always in that
-key order and without `gambit` when nil and `extra`/`bonus` when false (`extra`
+key order and without `gambit` when nil, `extra`/`bonus` when false and `engaged_with` when empty (`extra`
 marks Action Surge's extra action, `bonus` War Magic's attack; a turn passive has
 no `gambit`). The `action` inside
 and the effects in `results` are still hashes.
@@ -316,7 +319,29 @@ keeps none of that state itself:
 | `alive(party)`, `first_living_enemy(participant)` | who is standing; the first living enemy in initiative order (War Magic's and a gambit's fallback) |
 | `over?` | a party has no one standing |
 | `start_turn(actor)` | called at the top of every turn, before the dead actor is skipped: on every participant, expires the statuses the actor applied with `ends: source_turn_start` and turns its `source_next_turn_end` ones into `source_turn_end` (`Participant#shorten_statuses!`) |
+| `engagement` | the fight's `Combat::Engagement` (see Engagement) |
 | `end_turn(actor)` | called at the end of every turn whose start ran, dead actor included (after a living one's `turn_end` passives): expires on every participant the statuses the actor applied with `ends: source_turn_end`. Not called when the round stops because the fight is over: nothing is left to expire for |
+
+# Engagement
+
+Who is in melee with whom (**Engaged** in the [glossary](/ubiquitous-language.md); issue #79, step 3) is one
+`Combat::Engagement` per encounter.[^engagement-rb] It keeps only the distance, in feet, of each pair a melee attack
+brought close, both ways; every other pair is far. Engagement itself is never stored: `engaged?(actor, target)` reads
+the pair's distance, the actor's `Participant#melee_reach` (its longest melee weapon, nil without one) and whether
+either is at 0 HP.
+
+- `approach(actor, target, feet)`: `TurnExecutor#attack` calls it before each melee weapon attack, with that weapon's
+  range, and `#cast_spell` for a `melee_spell` attack, with the payload's `range`. Within reach (a pair already that
+  close) it changes nothing, so a distance only shrinks; otherwise the actor moves: it leaves every pair it had, both
+  ways, and the new pair takes the reach. Ranged attacks never call it. Each attack of an action picks its own target,
+  as before engagement, so switching targets moves the actor for free (no opportunity attack until issue #39; how an
+  action spreads its attacks is issue #80, a proximity gambit criterion issue #87).
+- `snapshot`: `{ actor_id => [target_id, ...] }`, keys and lists in initiative order, only those engaged. Every
+  `TurnRecord` takes it as `engaged_with` once its action is done (turn passives included). It is cached: it only
+  changes on an approach or when someone holding a pair falls, and nobody gets up from 0 HP.
+- No roll reads it yet: the goldens only gained `engaged_with`, and 1,000 fights of the canonical scenario came out the
+  same fight by fight. Measured against a stubbed-out engagement, 3 characters against 50 goblins cost +3% to +8% per
+  simulation (budget +10%).
 
 # Statuses
 
@@ -479,5 +504,7 @@ floored at 0 (`spend_use!`); once exhausted, that action stops being offered.
 [^encounter-rb]: Source: `app/services/combat/encounter.rb`
 
 [^status-rb]: Source: `app/services/combat/status.rb`
+
+[^engagement-rb]: Source: `app/services/combat/engagement.rb`
 
 [^rider-rb]: Source: `app/services/combat/rider.rb`

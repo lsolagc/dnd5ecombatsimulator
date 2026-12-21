@@ -44,6 +44,15 @@ class SimulationBatch::LogExport
     def simulations
       @batch.simulation_runs.map.with_index(1) do |run, index|
         { "simulation" => index, "seed" => run.seed, "elapsed_ms" => run.elapsed_ms }.merge(in_log_order(run.result, SIMULATION_LOG_ORDER))
+          .tap { engaged_in_initiative_order(it) }
+      end
+    end
+
+    # Its keys are ids, which jsonb sorts too: the simulator writes them in initiative order.
+    def engaged_in_initiative_order(simulation)
+      position = simulation["initiative"].each_with_index.to_h { |entry, index| [ entry["actor_id"].to_s, index ] }
+      simulation["round_log"].each do |round|
+        round["turns"].each { |turn| turn["engaged_with"] &&= turn["engaged_with"].sort_by { |id, _| position[id] }.to_h }
       end
     end
 

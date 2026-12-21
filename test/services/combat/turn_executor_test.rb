@@ -422,6 +422,19 @@ class Combat::TurnExecutorTest < ActiveSupport::TestCase
     assert_equal 1, second_turn.results.first[:amount], "expected the second save, without disadvantage, to succeed and halve damage"
   end
 
+  test "a melee spell attack closes in to the spell's range; a ranged one moves nobody" do
+    caster = spellcaster_with_known_spells(:eldritch_knight_ten)
+    encounter, executor = fight(party_one: [ caster ], party_two: [ fresh_character(:aragorn) ])
+    caster, target = encounter.participants
+    cast = ->(payload) { executor.run(actor: caster, option: Combat::ActionOption.new(type: :cast_spell, spell: spells(:fire_bolt), payload:), round: 1, turn: 1) }
+
+    cast.(spells(:fire_bolt).effect_payload.deep_stringify_keys)
+    assert_nil encounter.engagement.distance(caster, target)
+
+    cast.(spells(:fire_bolt).effect_payload.deep_stringify_keys.merge("attack" => "melee_spell", "range" => 5))
+    assert_equal 5, encounter.engagement.distance(caster, target)
+  end
+
   test "a spell without a save leaves the Eldritch Strike mark for the caster's next save spell" do
     caster = spellcaster_with_known_spells(:eldritch_knight_ten)
     target = fresh_character(:aragorn) # dexterity 12 (mod +1)

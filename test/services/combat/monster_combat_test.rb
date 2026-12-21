@@ -69,6 +69,18 @@ class Combat::MonsterCombatTest < ActiveSupport::TestCase
     assert_equal shortbow[:amount], shortbow[:hp_before] - shortbow[:hp_after]
   end
 
+  test "its scimitar closes in and engages, both ways, in the turn's log; its shortbow moves nobody" do
+    target = player_characters(:aragorn)
+    encounter, executor = fight(@goblin, target)
+    goblin, aragorn = participant_of(encounter, @goblin), participant_of(encounter, target)
+    attack = ->(slug) { executor.run(actor: goblin, option: goblin.action_options.find { it.weapons.sole.slug == slug }, round: 1, turn: 1) }
+
+    assert_not attack.("shortbow").to_h.key?(:engaged_with), "nobody engaged, nothing logged"
+    assert_nil encounter.engagement.distance(goblin, aragorn), "shooting never moves the attacker"
+    assert_equal({ goblin.id => [ aragorn.id ], aragorn.id => [ goblin.id ] }, attack.("scimitar").engaged_with)
+    assert_equal 5, encounter.engagement.distance(goblin, aragorn)
+  end
+
   test "each of its attacks logs the weapon after the target" do
     attack = goblin_attack("shortbow", natural: 15)
 
