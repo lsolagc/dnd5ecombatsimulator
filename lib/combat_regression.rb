@@ -51,7 +51,7 @@ module CombatRegression
       party_one: [ { name: "Mestre de Batalha" } ],
       party_two: [ { name: "Cavaleiro Arcano" } ]
     },
-    # 1v1, random: a monster, its weapons from its features.
+    # 1v1, random: a monster, its weapons from its weapon list.
     "campeao-vs-goblin" => {
       max_rounds: 20,
       party_one: [ { name: "Campeão" } ],

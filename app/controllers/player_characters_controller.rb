@@ -11,7 +11,7 @@ class PlayerCharactersController < ApplicationController
 
   def new
     @player_character = PlayerCharacter.new
-    @player_character.build_combatant
+    @player_character.build_combatant.weapons.build
   end
 
   def edit
@@ -58,7 +58,7 @@ class PlayerCharactersController < ApplicationController
   private
     def set_player_character
       @player_character = PlayerCharacter
-        .includes(:combatant, player_class: [ :class_level_progressions, { class_features: :class_feature_unlocks } ])
+        .includes({ combatant: :weapons }, player_class: [ :class_level_progressions, { class_features: :class_feature_unlocks } ])
         .find(params.expect(:id))
     end
 
@@ -70,7 +70,8 @@ class PlayerCharactersController < ApplicationController
       params.expect(
         player_character: [
           :name, :level, :player_class_id, :max_hit_points_input,
-          combatant_attributes: [ :id, :armor_class, :speed, :strength, :dexterity, :constitution, :intelligence, :wisdom, :charisma, :attack_bonus, :damage_dice, :damage_type ]
+          combatant_attributes: [ :id, :armor_class, :speed, :strength, :dexterity, :constitution, :intelligence, :wisdom, :charisma,
+                                  weapons_attributes: [ [ :id, :name, :attack_type, :range_in_squares, :attack_bonus, :damage_dice, :damage_type, :_destroy ] ] ]
         ]
       )
     end

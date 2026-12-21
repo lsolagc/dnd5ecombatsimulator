@@ -84,8 +84,8 @@ module Combat
       end
 
       def roll_attack(target)
-        weapon = @effect.attack == "weapon"
-        roll = Dice.d20(modifier: @effect.attack_bonus || (weapon ? @actor.weapon_attack_bonus : @actor.spell_attack_bonus))
+        weapon = @effect.weapon_attack?
+        roll = Dice.d20(modifier: @effect.attack_bonus || @actor.spell_attack_bonus)
         roll = @advantage ? roll.with_advantage : roll.with_disadvantage if @advantage ^ @disadvantage
         armor_class = target.armor_class
 

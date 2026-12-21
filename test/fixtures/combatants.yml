@@ -58,7 +58,6 @@ elora_combatant:
 
 fighter_archer_combatant:
   armor_class: 16
-  attack_bonus: 2
   strength: 15
   dexterity: 12
   constitution: 14
@@ -159,9 +158,6 @@ eldritch_knight_ten_combatant:
   speed: 30
   proficiency_bonus: 4
   max_hit_points: 76
-  # Test-only: an unrealistically high attack_bonus guarantees weapon attacks hit,
-  # so the Eldritch Strike pending mark test doesn't depend on the attack roll.
-  attack_bonus: 50
   combatable: eldritch_knight_ten (PlayerCharacter)
 
 eldritch_knight_eighteen_combatant:

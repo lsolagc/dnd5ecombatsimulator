@@ -24,24 +24,11 @@ module Combat
     private
 
       def resolve_attack
-        weapons = @action.context[:weapons]
-        return weapons.map { |weapon| EffectInstance.from_payload(weapon.effect_payload) } if weapons
-
         actor = @action.actor
-        modifier = actor.weapon_damage_modifier
-        # RollExpression would read a malformed die ("oops") as an unknown variable worth 0, so a broken
-        # weapon would silently deal no damage.
-        unless RollExpression::DICE_PATTERN.match?(actor.damage_dice.to_s)
-          raise ArgumentError, "dice must be formatted like [number of dice]d[type of die] (e.g. 4d8), got #{actor.damage_dice.inspect}"
+        @action.context.fetch(:weapons).map do |weapon|
+          EffectInstance.new(kind: :damage, roll_expression: actor.weapon_damage_roll(weapon), target_type: "enemy", damage_type: weapon.damage_type,
+                             attack: weapon.attack_type, attack_bonus: actor.weapon_attack_bonus(weapon))
         end
-
-        [ EffectInstance.from_payload(
-          "kind"        => "damage",
-          "roll"        => "#{actor.damage_dice} #{modifier.negative? ? "-" : "+"} #{modifier.abs}",
-          "target"      => "enemy",
-          "damage_type" => actor.damage_type,
-          "attack"      => "weapon"
-        ) ]
       end
 
       def resolve_spell

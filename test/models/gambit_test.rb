@@ -85,19 +85,45 @@ class GambitTest < ActiveSupport::TestCase
       seed_monster(name).tap { it.gambits.destroy_all }
     end
     feature = ->(monster, slug) { monster.monster_features.find_by!(slug:) }
+    weapon = ->(monster, slug) { monster.weapons.find_by!(slug:) }
     rule = ->(owner, monster_feature, **attributes) { build_gambit(owner:, action_kind: :monster_feature, monster_feature:, **attributes) }
+    attack = ->(owner, weapon, **attributes) { build_gambit(owner:, weapon:, **attributes) }
 
-    valid = [ [ sahuagin, "multiattack", "Mordida + Lança" ], [ sahuagin, "multiattack-claws", "Mordida + Garras" ], [ goblin, "shortbow", "Arco Curto" ] ]
-    valid.each { |owner, slug, label| assert_equal [ true, "Inimigo: qualquer → #{label}" ], rule.(owner, feature.(owner, slug)).then { [ it.valid?, it.label ] } }
+    assert_equal [ true, "Inimigo: qualquer → Mordida + Lança" ], rule.(sahuagin, feature.(sahuagin, "multiattack")).then { [ it.valid?, it.label ] }
+    assert_equal [ true, "Inimigo: qualquer → Mordida + Garras" ], rule.(sahuagin, feature.(sahuagin, "multiattack-claws")).then { [ it.valid?, it.label ] }
+    assert_equal [ true, "Inimigo: qualquer → Ataque: Arco Curto" ], attack.(goblin, weapon.(goblin, "shortbow")).then { [ it.valid?, it.label ] }
+    assert build_gambit(owner: goblin).valid?, "Ataque, any of its weapons"
 
-    assert_not rule.(sahuagin, feature.(sahuagin, "bite")).valid?, "a weapon alone, with a multiattack"
-    assert_not rule.(sahuagin, feature.(sahuagin, "blood-frenzy")).valid?
-    assert_not rule.(sahuagin, feature.(goblin, "scimitar")).valid?, "another monster's"
+    assert_equal [ "Com ataque múltiplo, o monstro só ataca por ele" ], attack.(sahuagin, weapon.(sahuagin, "bite")).tap(&:valid?).errors[:weapon]
+    assert_equal [ "Escolha um dos ataques múltiplos do monstro" ], rule.(sahuagin, feature.(sahuagin, "blood-frenzy")).tap(&:valid?).errors[:monster_feature]
+    assert_not rule.(goblin, feature.(goblin, "nimble-escape")).valid?
+    assert_not rule.(goblin, feature.(sahuagin, "multiattack")).valid?, "another monster's"
+    assert_equal [ "Escolha uma das armas" ], attack.(goblin, weapon.(sahuagin, "spear")).tap(&:valid?).errors[:weapon], "another monster's"
     assert_not rule.(sahuagin, nil).valid?
-    assert_not build_gambit(owner: sahuagin).valid?, "the characters' Ataque"
-    assert_not rule.(goblin, feature.(goblin, "scimitar"), target: :self).valid?
-    assert_not rule.(goblin, feature.(goblin, "scimitar"), criterion: :resource_at_least, criterion_value: 1).valid?
-    [ player_characters(:aragorn), GambitPreset.new(name: "Preset") ].each { assert_not rule.(it, feature.(goblin, "scimitar")).valid? }
+    assert_not attack.(goblin, weapon.(goblin, "scimitar"), target: :self).valid?
+    assert_not attack.(goblin, weapon.(goblin, "scimitar"), criterion: :resource_at_least, criterion_value: 1).valid?
+    [ player_characters(:aragorn), GambitPreset.new(name: "Preset") ].each do |owner|
+      assert_not rule.(owner, feature.(sahuagin, "multiattack")).valid?
+      assert_equal [ "Escolha uma das armas" ], attack.(owner, weapon.(goblin, "scimitar")).tap(&:valid?).errors[:weapon]
+    end
+  end
+
+  test "a character's Ataque may name one of its own weapons" do
+    aragorn = player_characters(:aragorn)
+    own = aragorn.weapons.first
+
+    assert_equal [ true, "Inimigo: qualquer → Ataque: Arma", "attack:#{own.id}" ], build_gambit(weapon: own).then { [ it.valid?, it.label, it.action_choice ] }
+    assert_equal [ "Escolha uma das armas" ], build_gambit(weapon: player_characters(:merlin).weapons.first).tap(&:valid?).errors[:weapon]
+    assert_not build_gambit(action_kind: :class_feature, class_feature: class_features(:fighter_second_wind), weapon: own).tap(&:save)
+      .persisted?, "a weapon only on an Ataque"
+  end
+
+  test "a deleted weapon leaves its rule a plain Ataque" do
+    gambit = build_gambit(weapon: player_characters(:aragorn).weapons.first).tap(&:save!)
+
+    Weapon.where(id: gambit.weapon_id).delete_all
+
+    assert_nil gambit.reload.weapon_id
   end
 
   test "the target must fit the action's natural target" do

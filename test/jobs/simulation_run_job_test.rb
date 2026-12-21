@@ -99,12 +99,13 @@ class SimulationRunJobTest < ActiveJob::TestCase
   end
 
   test "a simulation that raises fails the batch and stops its other jobs" do
-    @batch.update_column(:combatant_settings, @batch.combatant_settings.transform_values { |settings| settings.merge("damage_dice" => "oops") })
+    Weapon.update_all(damage_dice: "1x6")
+    @batch = SimulationBatch.find(@batch.id)
 
     assert_raises(ArgumentError) { SimulationRunJob.perform_now(@batch) }
 
     assert @batch.reload.failed?
-    assert_match(/dice must be formatted/, @batch.error_message)
+    assert_match(/Unrecognized term '1x6'/, @batch.error_message)
     SimulationRunJob.perform_now(@batch)
     assert_equal 0, @batch.simulation_runs.count
   end
@@ -179,7 +180,7 @@ class SimulationRunJobTest < ActiveJob::TestCase
     aragorn = player_characters(:aragorn)
     aragorn.gambits.create!(position: 1, target: :self, criterion: :any, action_kind: :class_feature, class_feature: class_features(:fighter_second_wind))
     # A sheet whose own id is Aragorn's combatant id: keyed by sheet id, Aragorn's entries would resolve to it.
-    impostor = PlayerCharacter.create!(id: aragorn.combatant.id, name: "Impostor", level: 1, player_class: player_classes(:fighter))
+    impostor = PlayerCharacter.create!(**armed, id: aragorn.combatant.id, name: "Impostor", level: 1, player_class: player_classes(:fighter))
     assert_not_equal impostor.combatant.id, aragorn.combatant.id
     batch = SimulationBatch.create!(party_one_ids: [ aragorn.combatant.id ], party_two_ids: [ impostor.combatant.id ], seed: 1,
                                     combatant_settings: { aragorn.combatant.id.to_s => SimulationBatch.blueprint_settings(aragorn).merge("current_hit_points" => 5) })

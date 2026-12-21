@@ -187,7 +187,7 @@ class Combat::EffectExecutorTest < ActiveSupport::TestCase
   # spell attack / spell save DC
 
   test "a spell attack that beats the target's AC deals damage and reports the attack roll" do
-    result = cast_spell_effect(attack: "spell", target_armor_class: 0, seed: 2) # d20 = 9 (total 15), 1d10 = 9
+    result = cast_spell_effect(attack: "ranged_spell", target_armor_class: 0, seed: 2) # d20 = 9 (total 15), 1d10 = 9
 
     assert result.applied
     assert result.attack_roll.hit
@@ -199,14 +199,14 @@ class Combat::EffectExecutorTest < ActiveSupport::TestCase
 
   test "an effect's own attack_bonus replaces the sheet's, 0 included" do
     [ 0, 9 ].each do |attack_bonus|
-      roll = cast_spell_effect(attack: "spell", attack_bonus:, seed: 2).attack_roll
+      roll = cast_spell_effect(attack: "ranged_spell", attack_bonus:, seed: 2).attack_roll
 
       assert_equal attack_bonus, roll.total - roll.natural
     end
   end
 
   test "a spell attack that misses deals no damage" do
-    result = cast_spell_effect(attack: "spell", target_armor_class: 100, seed: 2) # d20 = 9 (total 15)
+    result = cast_spell_effect(attack: "ranged_spell", target_armor_class: 100, seed: 2) # d20 = 9 (total 15)
 
     refute result.applied
     refute result.attack_roll.hit
@@ -215,7 +215,7 @@ class Combat::EffectExecutorTest < ActiveSupport::TestCase
   end
 
   test "a natural 20 on a spell attack always hits, even past the target's AC, and doubles the damage dice" do
-    result = cast_spell_effect(attack: "spell", target_armor_class: 100, seed: 23) # d20 = 20 (total 26 < AC 100), then 2d10 = 7 + 9
+    result = cast_spell_effect(attack: "ranged_spell", target_armor_class: 100, seed: 23) # d20 = 20 (total 26 < AC 100), then 2d10 = 7 + 9
 
     assert result.applied
     assert result.attack_roll.hit
@@ -225,7 +225,7 @@ class Combat::EffectExecutorTest < ActiveSupport::TestCase
   end
 
   test "a natural 1 on a spell attack always misses, even when the total beats the target's AC" do
-    result = cast_spell_effect(attack: "spell", target_armor_class: 0, seed: 41) # d20 = 1 (total 7 > AC 0)
+    result = cast_spell_effect(attack: "ranged_spell", target_armor_class: 0, seed: 41) # d20 = 1 (total 7 > AC 0)
 
     refute result.applied
     refute result.attack_roll.hit
@@ -265,7 +265,7 @@ class Combat::EffectExecutorTest < ActiveSupport::TestCase
       caster = PlayerCharacter.create!(
         name: "Caster", level: 5, player_class: player_classes(:fighter),
         martial_archetype: class_features(:fighter_eldritch_knight_archetype),
-        combatant_attributes: { intelligence: 16 }
+        combatant_attributes: { intelligence: 16, weapons_attributes: [ { name: "Espada", damage_dice: "1d8" } ] }
       )
       ClassLevelProgression.find_or_create_by!(player_class: caster.player_class, level: 5) do |progression|
         progression.proficiency_bonus = 3

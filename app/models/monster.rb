@@ -52,17 +52,21 @@ class Monster < ApplicationRecord
   def passive_effect_payloads(trigger:) = []
   def advantage_on_wounded? = monster_features.any?(&:blood_frenzy?)
 
-  def attack_features
-    monster_features.select(&:multiattack?).presence || monster_features.select(&:weapon_attack?)
-  end
+  def attack_features = monster_features.select(&:multiattack?)
 
+  # With a Multiattack, the monster only attacks through it.
   def attack_options
-    weapons = monster_features.select(&:weapon_attack?).index_by(&:slug)
+    return weapons.map { |weapon| Combat::ActionOption.new(type: :attack, weapons: [ weapon ]) } if attack_features.empty?
+
+    by_slug = weapons.index_by(&:slug)
     attack_features.map do |feature|
-      attacks = feature.multiattack? ? weapons.fetch_values(*feature.effect_payload["attacks"]) : [ feature ]
-      Combat::ActionOption.new(type: :attack, weapons: attacks, monster_feature: feature)
+      Combat::ActionOption.new(type: :attack, weapons: by_slug.fetch_values(*feature.effect_payload["attacks"]), monster_feature: feature)
     end
   end
+
+  # A stat block's numbers are final.
+  def weapon_attack_bonus(weapon) = weapon.attack_bonus
+  def weapon_damage_roll(weapon) = weapon.damage_dice
 
   private
 

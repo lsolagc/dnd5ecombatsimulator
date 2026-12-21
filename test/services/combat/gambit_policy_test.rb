@@ -78,6 +78,22 @@ class Combat::GambitPolicyTest < ActiveSupport::TestCase
     end
   end
 
+  test "an Ataque naming a weapon takes that weapon's option; one naming none draws among the weapons on the RNG" do
+    actor = player_characters(:thorin)
+    bow = actor.weapons.create!(name: "Arco", attack_type: :ranged_weapon, range: 80, damage_dice: "1d6")
+    encounter = build_encounter(party_one: [ actor ], party_two: [ player_characters(:aragorn) ])
+    thorin = participant_of(encounter, actor)
+    choose = lambda do |gambit, seed|
+      rules = { thorin.id.to_s => [ gambit.snapshot ] } # the experiment's copy, so its weapon_id too
+      Combat::GambitPolicy.new(encounter:, rng: Random.new(seed), gambits: rules).choose(actor: thorin, options: thorin.action_options)
+    end
+    named = Gambit.new(position: 1, target: :enemy, criterion: :any, action_kind: :attack, weapon: bow)
+    any = Gambit.new(position: 1, target: :enemy, criterion: :any, action_kind: :attack)
+
+    assert_equal [ [ bow ] ], (1..10).map { choose.(named, it).weapons }.uniq
+    assert_equal [ "arco", "arma" ], (1..20).map { choose.(any, it).weapons.sole.slug }.uniq.sort
+  end
+
   test "a copy of the rules stands in for the actor's own: enabled ones by position, logged with the copy's label" do
     actor = player_characters(:aragorn)
     actor.gambits.build(position: 1, target: :enemy, criterion: :any, action_kind: :attack) # its own rule

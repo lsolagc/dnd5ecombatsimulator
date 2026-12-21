@@ -11,7 +11,6 @@ combatant:
   wisdom: 10
   charisma: 8
   armor_class: 16
-  attack_bonus: 6
-  damage_dice: 1d8
-  damage_type: slashing
+weapons:
+  - { name: Espada longa, attack_type: melee_weapon, range: 5, attack_bonus: 6, damage_dice: 1d8, damage_type: slashing }
 spells: [fire-bolt, ray-of-frost, chromatic-orb, shield]

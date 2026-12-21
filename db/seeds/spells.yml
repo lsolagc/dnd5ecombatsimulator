@@ -4,19 +4,19 @@
   level: 0
   school: evocation
   description: Trote de fogo lançado como ataque de magia à distância.
-  effect_payload: { kind: damage, roll: "1d10", target: enemy, damage_type: fire, attack: spell }
+  effect_payload: { kind: damage, roll: "1d10", target: enemy, damage_type: fire, attack: ranged_spell, range: 120 }
 - name: Ray of Frost
   slug: ray-of-frost
   level: 0
   school: evocation
   description: Um raio de luz azul-branca gélida atinge uma criatura.
-  effect_payload: { kind: damage, roll: "1d8", target: enemy, damage_type: cold, attack: spell }
+  effect_payload: { kind: damage, roll: "1d8", target: enemy, damage_type: cold, attack: ranged_spell, range: 60 }
 - name: Chromatic Orb
   slug: chromatic-orb
   level: 1
   school: evocation
   description: Arremessa uma esfera de energia contra uma criatura em um ataque de magia à distância.
-  effect_payload: { kind: damage, roll: "3d8", target: enemy, damage_type: force, attack: spell }
+  effect_payload: { kind: damage, roll: "3d8", target: enemy, damage_type: force, attack: ranged_spell, range: 90 }
 - name: Shield
   slug: shield
   level: 1
@@ -28,7 +28,7 @@
   school: evocation
   description: "Cria três raios de fogo; todos podem ser direcionados ao mesmo alvo."
   notes: "Simplificado para um único alvo somando o dano dos três raios (6d6) sob UMA só jogada de ataque de magia (RAW: um ataque por raio, 2d6 cada); mesma média, mas tudo-ou-nada; o motor de combate ainda não modela múltiplos alvos por magia."
-  effect_payload: { kind: damage, roll: "6d6", target: enemy, damage_type: fire, attack: spell }
+  effect_payload: { kind: damage, roll: "6d6", target: enemy, damage_type: fire, attack: ranged_spell, range: 120 }
 - name: Fireball
   slug: fireball
   level: 3

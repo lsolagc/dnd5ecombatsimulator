@@ -50,12 +50,12 @@ the Monster epic's G3) and aggregates the results.[^batch-model]
 - **Sheets are blueprints.** `combatant_settings` (jsonb, keyed by
   combatant id) holds each combatant's experiment parameters: starting
   `current_hit_points` (1..the maximum: a character's sheet's, never edited; a monster's
-  `max_hit_points`), `armor_class`, `attack_bonus`, `damage_dice` (`NdM`),
-  `damage_type` and `defenses` (`{ damage_type => "R" | "I" | "V" }`, one
+  `max_hit_points`), `armor_class` and `defenses` (`{ damage_type => "R" | "I" | "V" }`, one
   flag per type, a `Combatant::Defenses#to_h`; applied through
   `Combatant#defenses=`). A monster's entry has only `current_hit_points`,
   `armor_class`, `defenses`, `quantity` (see Copies), `max_hit_points` and `roll_hit_points`
-  (#58; see Monster HP): its weapons are the stat block's. A character's entry also has its starting resources (#60), `resources`
+  (#58; see Monster HP). Neither adjusts [weapons](/models/weapon.md): the card shows the sheet's,
+  read-only (#84; the character's attack bonus, dice and type used to be settings). A character's entry also has its starting resources (#60), `resources`
   (`{ "uses" => { feature id => n }, "spell_slots" => { level => n } }`, 0..the maximum, the
   maximum by default; a feature or level the sheet does not have is dropped), checked against
   `resource_limits` (`{ "uses" => { feature id => { "name", "max" } }, "spell_slots" => { level => max } }`),

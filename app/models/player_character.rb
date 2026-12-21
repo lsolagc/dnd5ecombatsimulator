@@ -10,6 +10,7 @@ class PlayerCharacter < ApplicationRecord
 
   validate :martial_archetype_matches_player_class
   validate :fighting_style_matches_player_class
+  validate :has_a_weapon
 
   has_one :combatant, as: :combatable, touch: true
   behave_as_combatant
@@ -33,7 +34,6 @@ class PlayerCharacter < ApplicationRecord
     less_than_or_equal_to: MAX_HIT_POINTS_INPUT_CEILING
   }, allow_blank: true
 
-  before_create :initialize_combatant, if: -> { combatant.nil? }
   before_create :setup_hit_points
   before_update :apply_hit_points_override, if: -> { max_hit_points_input.present? }
 
@@ -59,12 +59,14 @@ class PlayerCharacter < ApplicationRecord
     hit_die.to_s.delete("d").to_i
   end
 
-  def weapon_attack_bonus
-    attack_bonus + modifier_bonus("attack_bonus")
+  def weapon_attack_bonus(weapon)
+    weapon.attack_bonus + modifier_bonus("attack_bonus")
   end
 
-  def weapon_damage_modifier
-    strength_modifier + modifier_bonus("damage_bonus")
+  # The sheet holds the dice; the ability modifier and the features' damage bonus come on top.
+  def weapon_damage_roll(weapon)
+    modifier = (weapon.ranged_weapon? ? dexterity_modifier : strength_modifier) + modifier_bonus("damage_bonus")
+    "#{weapon.damage_dice} #{modifier.negative? ? "-" : "+"} #{modifier.abs}"
   end
 
   def armor_class
@@ -122,10 +124,6 @@ class PlayerCharacter < ApplicationRecord
     end
   end
 
-  def initialize_combatant
-    self.combatant = Combatant.new(combatable: self)
-  end
-
   def class_progression
     cached(:class_progression, [ player_class_id, level ]) { player_class.progression_at(level) }
   end
@@ -139,7 +137,7 @@ class PlayerCharacter < ApplicationRecord
   end
 
   def attack_options
-    [ Combat::ActionOption.new(type: :attack) ]
+    weapons.map { |weapon| Combat::ActionOption.new(type: :attack, weapons: [ weapon ]) }
   end
 
   # Only a monster's Blood Frenzy so far.
@@ -190,13 +188,17 @@ class PlayerCharacter < ApplicationRecord
       .reject { |feature| feature.maneuver_of?(combat_superiority) && !known_maneuver_ids.include?(feature.id) }
       .sort_by { |feature| [ feature.class_feature_unlocks.map(&:level).min, feature.name ] }
 
-    [ Gambit.new(action_kind: :attack) ] +
+    [ Gambit.new(action_kind: :attack), *(weapons.map { |weapon| Gambit.new(action_kind: :attack, weapon:) } if weapons.many?) ] +
       features.map { |feature| Gambit.new(action_kind: :class_feature, class_feature: feature) }
               .select { |gambit| gambit.action_surge? || gambit.class_feature.action_payload_at(level) } +
       spells.select { |spell| spell.effect_payload.present? }.sort_by { |spell| [ spell.level, spell.name ] }.map { |spell| Gambit.new(action_kind: :spell, spell:) }
   end
 
   private
+
+    def has_a_weapon
+      errors.add(:base, "O personagem precisa de ao menos uma arma") if combatant.nil? || combatant.weapons.reject(&:marked_for_destruction?).empty?
+    end
 
     def choices_key
       [ player_class_id, level, martial_archetype_id, fighting_style_id ]

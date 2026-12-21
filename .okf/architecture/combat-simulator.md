@@ -214,7 +214,7 @@ recording them draws nothing extra. Turn results carry no human-readable
    target's effective AC: the sheet's final AC, Fighting Style: Defense in it) and its damage as an
    effect does: `{ kind: :attack, target_id, target_name, advantage, riders, amount,
    hp_before, hp_after, roll_outcome, attack_roll }`, plus `weapon_slug` and
-   `weapon_name` after `target_name` when the weapon is a monster's feature, `amount` 0 on a miss and
+   `weapon_name` after `target_name` (the [weapon](/models/weapon.md) it attacked with), `amount` 0 on a miss and
    `hp_before`/`hp_after` around the hit (before any maneuver rider); no `applied`,
    `success` or `damage`, which repeated `attack_roll.hit` and `amount`. Both kinds
    decide the hit with `Dice.hit?` (natural 20 always hits, natural 1 always misses),
@@ -392,10 +392,9 @@ Combatant id, the same for every copy: the key of `hit_points:`, `max_hit_points
 
 Everything else it reads from the sheet through one explicit `delegate` list,
 the contract `PlayerCharacter` and [Monster](/models/monster.md) meet (a Monster
-only what its attacks need: no `weapon_attack_bonus`, `weapon_damage_modifier`
-or spell numbers): `level`,
-`initiative`, `armor_class`, `damage_dice`, `damage_type`,
-`attacks_per_action`, `weapon_attack_bonus`, `weapon_damage_modifier`,
+only what its attacks need: no spell numbers): `level`,
+`initiative`, `armor_class`, `weapons`,
+`attacks_per_action`, `weapon_attack_bonus`, `weapon_damage_roll`,
 `critical_hit_threshold`, `proficiency_bonus`, `spellcasting_feature`,
 `spell_save_dc`, `spell_attack_bonus`, `spells`, `gambits`,
 `passive_effect_payloads`, `defenses` (a `Combatant::Defenses`), `attack_options`, `advantage_on_wounded?` and the

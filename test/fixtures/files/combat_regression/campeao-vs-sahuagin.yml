@@ -114,6 +114,8 @@
       - :kind: :attack
         :target_id: Sahuagin
         :target_name: Sahuagin
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -138,6 +140,8 @@
       - :kind: :attack
         :target_id: Sahuagin
         :target_name: Sahuagin
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -237,6 +241,8 @@
       - :kind: :attack
         :target_id: Sahuagin
         :target_name: Sahuagin
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -261,6 +267,8 @@
       - :kind: :attack
         :target_id: Sahuagin
         :target_name: Sahuagin
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -373,6 +381,8 @@
       - :kind: :attack
         :target_id: Sahuagin
         :target_name: Sahuagin
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -397,6 +407,8 @@
       - :kind: :attack
         :target_id: Sahuagin
         :target_name: Sahuagin
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -524,6 +536,8 @@
       - :kind: :attack
         :target_id: Sahuagin
         :target_name: Sahuagin
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -572,6 +586,8 @@
       - :kind: :attack
         :target_id: Sahuagin
         :target_name: Sahuagin
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -596,6 +612,8 @@
       - :kind: :attack
         :target_id: Sahuagin
         :target_name: Sahuagin
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -724,6 +742,8 @@
       - :kind: :attack
         :target_id: Sahuagin
         :target_name: Sahuagin
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -800,6 +820,8 @@
       - :kind: :attack
         :target_id: Sahuagin
         :target_name: Sahuagin
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -824,6 +846,8 @@
       - :kind: :attack
         :target_id: Sahuagin
         :target_name: Sahuagin
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -923,6 +947,8 @@
       - :kind: :attack
         :target_id: Sahuagin
         :target_name: Sahuagin
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -1034,6 +1060,8 @@
       - :kind: :attack
         :target_id: Sahuagin
         :target_name: Sahuagin
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -1058,6 +1086,8 @@
       - :kind: :attack
         :target_id: Sahuagin
         :target_name: Sahuagin
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -1106,6 +1136,8 @@
       - :kind: :attack
         :target_id: Sahuagin
         :target_name: Sahuagin
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -1130,6 +1162,8 @@
       - :kind: :attack
         :target_id: Sahuagin
         :target_name: Sahuagin
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -1163,6 +1197,8 @@
       - :kind: :attack
         :target_id: Sahuagin
         :target_name: Sahuagin
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -1187,6 +1223,8 @@
       - :kind: :attack
         :target_id: Sahuagin
         :target_name: Sahuagin
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -1264,6 +1302,8 @@
       - :kind: :attack
         :target_id: Sahuagin
         :target_name: Sahuagin
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -1288,6 +1328,8 @@
       - :kind: :attack
         :target_id: Sahuagin
         :target_name: Sahuagin
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -1387,6 +1429,8 @@
       - :kind: :attack
         :target_id: Sahuagin
         :target_name: Sahuagin
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -1498,6 +1542,8 @@
       - :kind: :attack
         :target_id: Sahuagin
         :target_name: Sahuagin
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -1522,6 +1568,8 @@
       - :kind: :attack
         :target_id: Sahuagin
         :target_name: Sahuagin
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -1633,6 +1681,8 @@
       - :kind: :attack
         :target_id: Sahuagin
         :target_name: Sahuagin
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -1657,6 +1707,8 @@
       - :kind: :attack
         :target_id: Sahuagin
         :target_name: Sahuagin
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -1784,6 +1836,8 @@
       - :kind: :attack
         :target_id: Sahuagin
         :target_name: Sahuagin
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -1808,6 +1862,8 @@
       - :kind: :attack
         :target_id: Sahuagin
         :target_name: Sahuagin
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -1856,6 +1912,8 @@
       - :kind: :attack
         :target_id: Sahuagin
         :target_name: Sahuagin
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -1880,6 +1938,8 @@
       - :kind: :attack
         :target_id: Sahuagin
         :target_name: Sahuagin
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -1913,6 +1973,8 @@
       - :kind: :attack
         :target_id: Sahuagin
         :target_name: Sahuagin
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -1990,6 +2052,8 @@
       - :kind: :attack
         :target_id: Sahuagin
         :target_name: Sahuagin
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -2014,6 +2078,8 @@
       - :kind: :attack
         :target_id: Sahuagin
         :target_name: Sahuagin
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -2113,6 +2179,8 @@
       - :kind: :attack
         :target_id: Sahuagin
         :target_name: Sahuagin
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -2137,6 +2205,8 @@
       - :kind: :attack
         :target_id: Sahuagin
         :target_name: Sahuagin
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -2235,6 +2305,8 @@
       - :kind: :attack
         :target_id: Sahuagin
         :target_name: Sahuagin
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -2311,6 +2383,8 @@
       - :kind: :attack
         :target_id: Sahuagin
         :target_name: Sahuagin
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -2335,6 +2409,8 @@
       - :kind: :attack
         :target_id: Sahuagin
         :target_name: Sahuagin
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -2434,6 +2510,8 @@
       - :kind: :attack
         :target_id: Sahuagin
         :target_name: Sahuagin
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -2458,6 +2536,8 @@
       - :kind: :attack
         :target_id: Sahuagin
         :target_name: Sahuagin
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -2556,6 +2636,8 @@
       - :kind: :attack
         :target_id: Sahuagin
         :target_name: Sahuagin
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -2580,6 +2662,8 @@
       - :kind: :attack
         :target_id: Sahuagin
         :target_name: Sahuagin
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -2678,6 +2762,8 @@
       - :kind: :attack
         :target_id: Sahuagin
         :target_name: Sahuagin
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []
@@ -2702,6 +2788,8 @@
       - :kind: :attack
         :target_id: Sahuagin
         :target_name: Sahuagin
+        :weapon_slug: espada-longa
+        :weapon_name: Espada longa
         :advantage: false
         :disadvantage: false
         :riders: []

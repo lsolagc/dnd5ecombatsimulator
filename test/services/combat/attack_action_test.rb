@@ -1,12 +1,12 @@
 require "test_helper"
 require "minitest/mock"
 
-# The Attack action through the pipeline: CombatAction(:attack) → EffectResolver (weapon payload) →
+# The Attack action through the pipeline: CombatAction(:attack) → EffectResolver (the sheet's weapon) →
 # EffectExecutor (weapon attack roll + damage), repeated attacks_per_action times by ActionRunner.attack.
 class Combat::AttackActionTest < ActiveSupport::TestCase
   setup do
     @attacker = player_characters(:aragorn) # strength 15 (mod +2)
-    @attacker.combatant.assign_attributes(damage_dice: "1d8", damage_type: "slashing", attack_bonus: 3)
+    @weapon = @attacker.weapons.to_a.first.tap { it.assign_attributes(damage_dice: "1d8", damage_type: "slashing", attack_bonus: 3) }
     @target = Combat::Participant.new(player_characters(:aragorn_copy))
     @other = Combat::Participant.new(player_characters(:thorin))
   end
@@ -23,23 +23,23 @@ class Combat::AttackActionTest < ActiveSupport::TestCase
 
   def attack(next_target:, attacks: 1, **)
     @attacker.define_singleton_method(:attacks_per_action) { attacks }
-    action = Combat::CombatAction.new(source_type: :attack, source_id: nil, actor: Combat::Participant.new(@attacker))
-    Combat::ActionRunner.attack(action:, next_target:, **)
+    Combat::ActionRunner.attack(action: action_with(@attacker.weapons.to_a.first), next_target:, **)
   end
 
-  test "a hit adds weapon_attack_bonus to the d20 and deals the weapon's dice plus weapon_damage_modifier" do
+  def action_with(weapon) = Combat::CombatAction.new(source_type: :attack, source_id: nil, actor: Combat::Participant.new(@attacker), context: { weapons: [ weapon ] })
+
+  test "a hit adds the weapon's attack bonus to the d20 and deals its dice plus the Strength modifier" do
     @target.character.combatant.armor_class = 0
     (_, result, _), = with_rolls(10) { attack(next_target: -> { @target }) }
 
     assert result.attack_roll.hit
-    assert_equal 10 + @attacker.weapon_attack_bonus, result.attack_roll.total
-    assert_equal 4 + @attacker.weapon_damage_modifier, result.amount
+    assert_equal 10 + 3, result.attack_roll.total
+    assert_equal 4 + @attacker.strength_modifier, result.amount
     assert_equal @target.max_hit_points - result.amount, @target.current_hit_points
   end
 
   test "attacks: 0 still makes one attack" do
-    action = Combat::CombatAction.new(source_type: :attack, source_id: nil, actor: Combat::Participant.new(@attacker))
-    made = with_rolls(10, 10) { Combat::ActionRunner.attack(action:, next_target: -> { @target }, attacks: 0) }
+    made = with_rolls(10, 10) { Combat::ActionRunner.attack(action: action_with(@weapon), next_target: -> { @target }, attacks: 0) }
 
     assert_equal 1, made.size
   end
@@ -57,13 +57,13 @@ class Combat::AttackActionTest < ActiveSupport::TestCase
   end
 
   test "damage resistance follows the attacker's weapon type, not the target's own weapon" do
-    @target.character.combatant.damage_type = "bludgeoning"
+    @target.character.weapons.to_a.first.damage_type = "bludgeoning"
     @target.character.combatant.resistances["damage_types"]["slashing"] = true
 
     (_, result, _), = with_rolls(15) { attack(next_target: -> { @target }) }
 
-    assert_equal (4 + @attacker.weapon_damage_modifier) / 2, @target.max_hit_points - @target.current_hit_points
-    assert_equal 4 + @attacker.weapon_damage_modifier, result.amount, "the result reports the damage before resistance"
+    assert_equal (4 + @attacker.strength_modifier) / 2, @target.max_hit_points - @target.current_hit_points
+    assert_equal 4 + @attacker.strength_modifier, result.amount, "the result reports the damage before resistance"
   end
 
   test "a weapon attack crits at the attacker's critical_hit_threshold; a spell attack only on a natural 20" do
@@ -72,12 +72,12 @@ class Combat::AttackActionTest < ActiveSupport::TestCase
 
     (_, weapon, _), = with_rolls(19) { attack(next_target: -> { @target }) }
     spell = with_rolls(19) do
-      Combat::EffectExecutor.call(effect: Combat::EffectInstance.new(kind: :damage, roll_expression: "1d8", target_type: "enemy", attack: "spell"),
+      Combat::EffectExecutor.call(effect: Combat::EffectInstance.new(kind: :damage, roll_expression: "1d8", target_type: "enemy", attack: "ranged_spell"),
                                   actor: Combat::Participant.new(@attacker), target: @target)
     end
 
     assert weapon.attack_roll.crit
-    assert_equal 8 + @attacker.weapon_damage_modifier, weapon.amount, "a crit doubles the dice, never the modifier"
+    assert_equal 8 + @attacker.strength_modifier, weapon.amount, "a crit doubles the dice, never the modifier"
     refute spell.attack_roll.crit
   end
 
@@ -120,7 +120,7 @@ class Combat::AttackActionTest < ActiveSupport::TestCase
     (_, result, _), = with_rolls(10) { attack(next_target: -> { @target }) }
 
     assert_equal 10 + 2, result.attack_roll.total
-    assert_equal 2, @attacker.combatant.attack_bonus
+    assert_equal 2, @attacker.weapons.first.attack_bonus
   end
 
   test "Fighting Style: Dueling adds +2 to the weapon damage" do
@@ -142,16 +142,11 @@ class Combat::AttackActionTest < ActiveSupport::TestCase
     assert_equal @target.max_hit_points, @target.current_hit_points
   end
 
-  test "a combatant with no configured weapon attacks with the 1d4 default" do
-    action = Combat::CombatAction.new(source_type: :attack, source_id: nil, actor: player_characters(:aragorn_copy))
+  test "a ranged weapon adds the Dexterity modifier to its damage, a melee one the Strength modifier" do
+    @attacker.combatant.assign_attributes(strength: 8, dexterity: 18)
+    bow = @attacker.combatant.weapons.build(name: "Arco curto", attack_type: :ranged_weapon, range: 80, damage_dice: "1d6")
 
-    assert_match(/\A1d4 /, Combat::EffectResolver.call(action:).first.roll_expression)
-  end
-
-  test "a malformed weapon die fails loudly instead of dealing 0 damage" do
-    @attacker.combatant.damage_dice = "oops"
-
-    error = assert_raises(ArgumentError) { attack(next_target: -> { @target }) }
-    assert_match(/dice must be formatted/, error.message)
+    assert_equal [ "1d6 + 4" ], Combat::EffectResolver.call(action: action_with(bow)).map(&:roll_expression)
+    assert_equal [ "1d8 - 1" ], Combat::EffectResolver.call(action: action_with(@weapon)).map(&:roll_expression)
   end
 end

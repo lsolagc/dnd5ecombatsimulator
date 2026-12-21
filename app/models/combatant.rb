@@ -6,9 +6,12 @@ class Combatant < ApplicationRecord
 
   delegated_type :combatable, types: %w[ PlayerCharacter Monster ]
 
+  # In a fixed order: the simulator's random picks follow it.
+  has_many :weapons, -> { order(:id) }, dependent: :destroy, inverse_of: :combatant
+  accepts_nested_attributes_for :weapons, allow_destroy: true
+
   has_ability_score_modifiers
 
-  validates :damage_type, inclusion: { in: ConditionAndDamageTypeFormatValidator::EXPECTED_STRUCTURE["damage_types"] }
   validate :one_defense_per_damage_type
 
   def defenses = Defenses.of(self)

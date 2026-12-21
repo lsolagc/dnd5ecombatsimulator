@@ -109,7 +109,7 @@ never by its name (phase 5.2 of the DDD refactor).[^unlock-rb]
 | `kind` | Required | Optional | Read by |
 |---|---|---|---|
 | `heal` | `roll` (string), `target` (`self`\|`enemy`\|`ally`) | `trigger` (`turn_start`\|`turn_end`), `when`, `save` (`SAVE`: exactly `ability`, one of `AbilityScores::ABILITY_SCORE_COLUMNS`; `dc`, an integer 1–30 or `spell`; `on_success`, `half`\|`negate`) | the turn action pipeline; with a `trigger`, the passives |
-| `damage` | `roll`, `target` | `damage_type`, `attack` (`spell`\|`weapon`), `save` (the same `SAVE`), `attack_bonus` (integer: a monster's final to-hit bonus, the `roll` with the modifier in it; replaces the sheet's bonus on the effect's attack roll, weapon or spell, in `EffectExecutor#roll_attack`; required with `attack` in a [MonsterFeature](/models/monster.md)), `applies_to` (`weapon_attack`), `statuses` (a list of `{ kind, ends }`: `kind` from `Combat::Status::KINDS`, `ends` from `Combat::Status::ENDS`), `trigger`, `when` | the same; `applies_to` makes a maneuver |
+| `damage` | `roll`, `target` | `damage_type`, `attack` (`melee_spell`\|`ranged_spell`: a weapon is a [Weapon](/models/weapon.md), not a payload), `range` (integer feet ≥ 1, required with `attack`), `save` (the same `SAVE`), `attack_bonus` (integer: a monster's final to-hit bonus; replaces the sheet's spell attack bonus in `EffectExecutor#roll_attack`; required with `attack` in a [MonsterFeature](/models/monster.md)), `applies_to` (`weapon_attack`), `statuses` (a list of `{ kind, ends }`: `kind` from `Combat::Status::KINDS`, `ends` from `Combat::Status::ENDS`), `trigger`, `when` | the same; `applies_to` makes a maneuver |
 | `modifier` | `modifier` (`attack_bonus`\|`armor_class`\|`damage_bonus`\|`critical_hit_threshold`), `value` (integer) | `trigger` (`always`), `target` | the passives |
 | `extra_action` | — | — | Action Surge: `FeatureBook#unlock_with`, `Gambit#action_surge?`; uses in `uses` |
 | `grants_activity` | `activity` (one of `ClassFeatureUnlock::ACTIVITIES`, `weapon_attack`\|`disengage`\|`hide`, or a list of them: one at the actor's choice), `count` (integer ≥ 1), `as` (an [action cost](/ubiquitous-language.md): `action`\|`bonus_action`\|`reaction`) | `after.cast_with_action` (`cantrip`\|`any_spell`) | War Magic / Improved War Magic: `FeatureBook#weapon_attacks_after` (only `activity: weapon_attack` with an `after`); `as` is declared, not charged (issue #39). Nimble Escape (`[disengage, hide]`, no `after`) is read by nothing yet |
@@ -120,7 +120,7 @@ never by its name (phase 5.2 of the DDD refactor).[^unlock-rb]
 | `advantage` | `roll` (`weapon_attack`), `when` (`target_wounded`: the target is below its maximum HP) | — | a [monster](/models/monster.md)'s Blood Frenzy: `Monster#advantage_on_wounded?`. `only: "MonsterFeature"` too |
 
 No feature declares a `modifier` of `attack_bonus` or `armor_class`: the
-sheet holds the final to-hit bonus and AC ([PlayerCharacter](/models/player-character.md)),
+sheet's weapons hold the final to-hit bonus and the sheet the AC ([PlayerCharacter](/models/player-character.md)),
 so Fighting Style: Archery and Defense have no `effect_payload` (still
 choosable, informative only). Both values stay in the vocabulary, and the
 engine still adds such a passive if one is declared.

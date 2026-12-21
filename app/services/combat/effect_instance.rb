@@ -1,6 +1,6 @@
 module Combat
   class EffectInstance
-    ATTACK_TYPES = %w[spell weapon].freeze
+    ATTACK_TYPES = %w[melee_weapon ranged_weapon melee_spell ranged_spell].freeze
 
     attr_reader :kind, :roll_expression, :target_type, :damage_type, :save, :attack, :attack_bonus
 
@@ -15,6 +15,8 @@ module Combat
       @damage_type     = damage_type
       @save            = save&.deep_stringify_keys
     end
+
+    def weapon_attack? = attack.in?(Weapon.attack_types.keys)
 
     def self.from_payload(payload)
       new(

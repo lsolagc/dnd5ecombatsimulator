@@ -1,8 +1,8 @@
 module SeedData
   ROOT = Rails.root.join("db/seeds")
   CLASS_KEYS = %w[ name hit_die description spellcasting_modifier progression features ].freeze
-  CHARACTER_KEYS = %w[ name level class fighting_style martial_archetype combatant spells maneuvers ].freeze
-  MONSTER_KEYS = %w[ name challenge_rating size creature_type hit_dice combatant features gambits ].freeze
+  CHARACTER_KEYS = %w[ name level class fighting_style martial_archetype combatant weapons spells maneuvers ].freeze
+  MONSTER_KEYS = %w[ name challenge_rating size creature_type hit_dice combatant weapons features gambits ].freeze
 
   module_function
 
@@ -40,7 +40,7 @@ module SeedData
       pc.player_class = player_class
       pc.fighting_style = feature.(data["fighting_style"]) if data["fighting_style"]
       pc.martial_archetype = feature.(data["martial_archetype"]) if data["martial_archetype"]
-      pc.combatant_attributes = data["combatant"] if data["combatant"]
+      pc.combatant_attributes = data.fetch("combatant", {}).merge("weapons_attributes" => Array(data["weapons"]))
     end
     Array(data["spells"]).each { |slug| character.player_character_spells.find_or_create_by!(spell: Spell.find_by!(slug:)) }
     Array(data["maneuvers"]).each { |slug| character.player_character_maneuvers.find_or_create_by!(maneuver: feature.(slug)) }
@@ -52,12 +52,19 @@ module SeedData
       m.assign_attributes(data.slice("challenge_rating", "size", "creature_type", "hit_dice"))
       m.combatant_attributes = data["combatant"] if data["combatant"]
     end
+    Array(data["weapons"]).each { save(monster.combatant.weapons.find_or_initialize_by(slug: it.fetch("slug")), it) }
     Array(data["features"]).each { save(monster.monster_features.find_or_initialize_by(slug: it.fetch("slug")), it) }
     return unless data["gambits"]
 
-    monster.replace_gambits(data["gambits"].map do |rule|
-      rule.except("action").merge("action_kind" => "monster_feature", "monster_feature" => monster.monster_features.find_by!(slug: rule.fetch("action")))
-    end)
+    monster.replace_gambits(data["gambits"].map { |rule| rule.except("action").merge(monster_action(monster, rule.fetch("action"))) })
+  end
+
+  # A weapon's slug is an Ataque with that weapon; any other slug, one of its features (a Multiattack).
+  def monster_action(monster, slug)
+    weapon = monster.combatant.weapons.find_by(slug:)
+    return { "action_kind" => "attack", "weapon" => weapon } if weapon
+
+    { "action_kind" => "monster_feature", "monster_feature" => monster.monster_features.find_by!(slug:) }
   end
 
   def load_feature(player_class, attrs, marker: nil)

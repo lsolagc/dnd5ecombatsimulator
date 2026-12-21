@@ -29,12 +29,12 @@ class CombatRegressionTest < ActiveSupport::TestCase
     assert_empty missing_coverage(results, eldritch_saves:), "the regression set no longer exercises these"
   end
 
-  # The spells, unlocks and monster features are read in a fixed order (PlayerCharacter#spells, #feature_unlocks, Monster#monster_features), not
+  # The spells, unlocks, monster features and weapons are read in a fixed order (PlayerCharacter#spells, #feature_unlocks, Monster#monster_features, Combatant#weapons), not
   # in the tables' physical order: reversed here (near enough: each UPDATE writes a new row version), the seeds still replay.
-  test "a seed replays the same whatever the physical order of the spells, unlocks and monster features" do
+  test "a seed replays the same whatever the physical order of the spells, unlocks, monster features and weapons" do
     skip "write mode" if WRITE
 
-    tables = %w[spells player_character_spells class_features class_feature_unlocks monster_features]
+    tables = %w[spells player_character_spells class_features class_feature_unlocks monster_features weapons]
     tables.each { |table| reverse_physical_order!(table) }
 
     CombatRegression::COMPOSITIONS.each do |name, composition|
@@ -97,6 +97,9 @@ class CombatRegressionTest < ActiveSupport::TestCase
     def missing_coverage(results, eldritch_saves:)
       entries = results.flat_map { |result| result[:round_log].flat_map { |round| round[:turns] } }
       attacks = entries.flat_map { |entry| entry[:results] }.select { |effect| effect[:kind] == :attack }
+      monsters = Monster.pluck(:name)
+      by_monster, by_character = entries.partition { |entry| monsters.include?(entry[:actor_name].sub(/ \d+\z/, "")) }
+        .map { |side| side.flat_map { |entry| entry[:results] }.select { |effect| effect[:kind] == :attack } }
       type = ->(entry) { entry.dig(:action, :type) }
       # Damage as rolled (the effect's amount, an attack's too, before defenses) against the HP it took.
       damage = entries.flat_map { |entry| entry[:results].flat_map { |effect| [ effect, *effect[:riders] ] } }
@@ -107,7 +110,7 @@ class CombatRegressionTest < ActiveSupport::TestCase
         "critical hit" => attacks.any? { |attack| attack.dig(:attack_roll, :hit) && attack.dig(:attack_roll, :crit) },
         "maneuver rider" => attacks.any?(&maneuver_rider),
         "maneuver rider on a critical hit" => attacks.any? { |attack| maneuver_rider.(attack) && attack.dig(:attack_roll, :crit) },
-        "advantage from Distracting Strike" => attacks.any? { |attack| attack[:advantage] && !attack[:weapon_slug] },
+        "advantage from Distracting Strike" => by_character.any? { |attack| attack[:advantage] },
         "cast_spell turn" => entries.any? { |entry| type.(entry) == :cast_spell },
         "War Magic bonus attack" => entries.any? { |entry| entry[:bonus] },
         "random Action Surge" => entries.any? { |entry| entry[:extra] && entry[:gambit] == Combat::TurnExecutor::RANDOM_GAMBIT },
@@ -122,9 +125,9 @@ class CombatRegressionTest < ActiveSupport::TestCase
         "goblin's scimitar" => attacks.any? { |attack| attack[:weapon_slug] == "scimitar" },
         "goblin's shortbow" => attacks.any? { |attack| attack[:weapon_slug] == "shortbow" },
         "sahuagin's multiattack" => entries.any? { |entry| entry[:results].pluck(:weapon_slug) == %w[bite spear] },
-        "sahuagin's Blood Frenzy" => attacks.any? { |attack| attack[:advantage] && attack[:weapon_slug] },
+        "sahuagin's Blood Frenzy" => by_monster.any? { |attack| attack[:advantage] },
         "a monster's gambit at the wounded" => entries.any? { |entry| entry[:actor_name] == "Sahuagin" && entry[:gambit].is_a?(Hash) && entry[:gambit][:rule].include?("HP < 100%") },
-        "hit by a monster's weapon" => attacks.any? { |attack| attack[:weapon_slug] && attack.dig(:attack_roll, :hit) },
+        "hit by a monster's weapon" => by_monster.any? { |attack| attack.dig(:attack_roll, :hit) },
         "damage halved by a resistance" => damage.any? { |rolled, taken, _| rolled >= 2 && taken == rolled / 2 },
         "damage blocked by an immunity" => damage.any? { |_, taken, _| taken.zero? },
         "damage doubled by a vulnerability" => damage.any? { |rolled, taken, _| taken == rolled * 2 }

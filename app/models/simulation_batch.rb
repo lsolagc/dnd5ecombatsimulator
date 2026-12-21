@@ -2,7 +2,6 @@ class SimulationBatch < ApplicationRecord
   MAX_SIMULATIONS = 1000
   MAX_SEED = 2**63 - 1
   MAX_QUANTITY = 20
-  DICE_FORMAT = /\A[1-9]\d*d[1-9]\d*\z/
   # Parallel workers can finish many simulations a second: push progress at most this often.
   PROGRESS_BROADCAST_INTERVAL = 0.2.seconds
 
@@ -23,8 +22,7 @@ class SimulationBatch < ApplicationRecord
     settings = { "current_hit_points" => sheet.max_hit_points, "armor_class" => combatant.armor_class, "defenses" => combatant.defenses.to_h }
     return settings.merge("quantity" => 1, "max_hit_points" => sheet.max_hit_points, "roll_hit_points" => false) if combatant.monster?
 
-    settings.merge("attack_bonus" => combatant.attack_bonus, "damage_dice" => combatant.damage_dice, "damage_type" => combatant.damage_type,
-                   "resources" => starting_resources(resource_limits(sheet)))
+    settings.merge("resources" => starting_resources(resource_limits(sheet)))
   end
 
   def self.resource_limits(sheet)
@@ -59,9 +57,6 @@ class SimulationBatch < ApplicationRecord
       {
         "current_hit_points" => to_integer(entry["current_hit_points"]),
         "armor_class" => to_integer(entry["armor_class"]),
-        "attack_bonus" => to_integer(entry["attack_bonus"]),
-        "damage_dice" => entry["damage_dice"].to_s.strip.downcase,
-        "damage_type" => entry["damage_type"].to_s,
         "defenses" => (entry["defenses"] || {}).to_h.compact_blank,
         "quantity" => to_integer(entry["quantity"]),
         "max_hit_points" => to_integer(entry["max_hit_points"]),
@@ -198,15 +193,15 @@ class SimulationBatch < ApplicationRecord
     end
 
     def sheets(combatant_ids)
-      PlayerCharacter.includes(:combatant, :player_class).where(id: Combatant.player_characters.where(id: combatant_ids).select(:combatable_id)) +
-        Monster.includes(:combatant, :monster_features).where(id: Combatant.monsters.where(id: combatant_ids).select(:combatable_id))
+      PlayerCharacter.includes({ combatant: :weapons }, :player_class).where(id: Combatant.player_characters.where(id: combatant_ids).select(:combatable_id)) +
+        Monster.includes({ combatant: :weapons }, :monster_features).where(id: Combatant.monsters.where(id: combatant_ids).select(:combatable_id))
     end
 
     def apply_settings(sheet)
       settings = settings_for(sheet)
       combatant = sheet.combatant
 
-      combatant.assign_attributes(settings.slice("armor_class", "attack_bonus", "damage_dice", "damage_type"))
+      combatant.assign_attributes(settings.slice("armor_class"))
       combatant.defenses = settings["defenses"] || {}
       combatant.readonly!
       sheet.tap(&:readonly!)
@@ -261,7 +256,7 @@ class SimulationBatch < ApplicationRecord
 
       problems = hit_point_problems(sheet, settings)
       problems << "CA deve ser um número inteiro a partir de 0" unless armor_class.is_a?(Integer) && armor_class >= 0
-      problems.concat(sheet.combatant.monster? ? quantity_problems(quantity_of(sheet)) : weapon_problems(settings))
+      problems.concat(quantity_problems(quantity_of(sheet))) if sheet.combatant.monster?
       problems << "defesas inválidas" unless valid_defenses?(settings["defenses"] || {})
       problems.concat(resource_problems(settings))
       problems.each { |problem| errors.add(:base, "#{sheet.name}: #{problem}") }
@@ -284,14 +279,6 @@ class SimulationBatch < ApplicationRecord
 
     def quantity_problems(quantity)
       quantity.is_a?(Integer) && quantity.between?(1, MAX_QUANTITY) ? [] : [ "quantidade deve ser um número inteiro entre 1 e #{MAX_QUANTITY}" ]
-    end
-
-    def weapon_problems(settings)
-      problems = []
-      problems << "bônus de ataque deve ser um número inteiro" unless settings["attack_bonus"].is_a?(Integer)
-      problems << "dano deve ter o formato 1d8" unless DICE_FORMAT.match?(settings["damage_dice"].to_s)
-      problems << "tipo de dano inválido" unless Combatant::Defenses::TYPES.include?(settings["damage_type"])
-      problems
     end
 
     def resource_problems(settings)

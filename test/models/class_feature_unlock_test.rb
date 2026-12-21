@@ -132,10 +132,11 @@ class ClassFeatureUnlockTest < ActiveSupport::TestCase
     assert_equal activity_error, error_for.(war_magic.merge(activity: "fly"))
     assert_equal activity_error, error_for.(war_magic.merge(activity: %w[ hide fly ]))
     assert_equal activity_error, error_for.(war_magic.merge(activity: [])), "a grant of no activity grants nothing"
-    weapon_attack = { kind: "damage", attack: "weapon", attack_bonus: 4, roll: "1d6 + 2", target: "enemy" }
-    assert_empty error_for.(weapon_attack)
-    assert_equal [ "attack_bonus must be of type integer" ], error_for.(weapon_attack.merge(attack_bonus: "4"))
-    assert_equal [ "attack_bonus must be of type integer" ], error_for.(weapon_attack.merge(attack_bonus: 4.5))
+    spell_attack = { kind: "damage", attack: "ranged_spell", range: 120, attack_bonus: 4, roll: "1d6 + 2", target: "enemy" }
+    assert_empty error_for.(spell_attack)
+    assert_equal [ "attack_bonus must be of type integer" ], error_for.(spell_attack.merge(attack_bonus: "4"))
+    assert_equal [ "attack_bonus must be of type integer" ], error_for.(spell_attack.merge(attack_bonus: 4.5))
+    assert_equal [ "is missing range" ], error_for.(spell_attack.except(:range))
     assert_equal [ "has an unknown field trigger" ], error_for.({ kind: "extra_action", trigger: "always" }), "a kind of its own is never a passive"
     assert_equal [ "is missing roll" ], error_for.({ kind: "heal", target: "self" })
   end

@@ -8,9 +8,7 @@ module CombatantBehavior
       delegate  :armor_class,
                 :max_hit_points,
                 :max_hit_points=,
-                :attack_bonus,
-                :damage_dice,
-                :damage_type,
+                :weapons,
                 :defenses,
                 to: :combatant
     end

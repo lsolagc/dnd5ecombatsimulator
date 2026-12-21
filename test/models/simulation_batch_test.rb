@@ -89,8 +89,7 @@ class SimulationBatchTest < ActiveSupport::TestCase
     record.validate
 
     aragorn, second_wind = player_characters(:aragorn), class_features(:fighter_second_wind).id.to_s
-    assert_equal({ "name" => "Aragorn", "current_hit_points" => aragorn.max_hit_points, "armor_class" => 16, "attack_bonus" => aragorn.combatant.attack_bonus,
-                   "damage_dice" => aragorn.combatant.damage_dice, "damage_type" => aragorn.combatant.damage_type, "defenses" => {},
+    assert_equal({ "name" => "Aragorn", "current_hit_points" => aragorn.max_hit_points, "armor_class" => 16, "defenses" => {},
                    "resources" => { "uses" => { second_wind => 1 }, "spell_slots" => {} },
                    "resource_limits" => { "uses" => { second_wind => { "name" => "Second Wind", "max" => 1 } }, "spell_slots" => {} } },
                  record.combatant_settings[aragorn.combatant.id.to_s])
@@ -108,8 +107,7 @@ class SimulationBatchTest < ActiveSupport::TestCase
     assert_equal [ aragorn.combatant.id ], record.party_one_ids
     assert_equal [ merlin.combatant.id ], record.party_two_ids
     second_wind = class_features(:fighter_second_wind).id.to_s
-    assert_equal({ "name" => "Aragorn", "current_hit_points" => 5, "armor_class" => 18, "attack_bonus" => 4, "damage_dice" => "1d8", "damage_type" => "slashing",
-                   "defenses" => { "fire" => "R" }, "resources" => { "uses" => { second_wind => 1 }, "spell_slots" => {} },
+    assert_equal({ "name" => "Aragorn", "current_hit_points" => 5, "armor_class" => 18, "defenses" => { "fire" => "R" }, "resources" => { "uses" => { second_wind => 1 }, "spell_slots" => {} },
                    "resource_limits" => { "uses" => { second_wind => { "name" => "Second Wind", "max" => 1 } }, "spell_slots" => {} } },
                  record.combatant_settings[aragorn.combatant.id.to_s])
   end
@@ -165,31 +163,25 @@ class SimulationBatchTest < ActiveSupport::TestCase
   test "rejects experiment settings the simulator cannot run" do
     aragorn = player_characters(:aragorn)
     record = SimulationBatch.new(requested_count: 3, combatants: {
-      aragorn.combatant.id.to_s => form_entry("party_one", current_hit_points: (aragorn.max_hit_points + 1).to_s, armor_class: "-1", attack_bonus: "x",
-                                    damage_dice: "d8", damage_type: "sonic", defenses: { "fire" => "X" }),
+      aragorn.combatant.id.to_s => form_entry("party_one", current_hit_points: (aragorn.max_hit_points + 1).to_s, armor_class: "-1", defenses: { "fire" => "X" }),
       player_characters(:merlin).combatant.id.to_s => form_entry("party_two")
     })
 
     assert_not record.valid?
     assert_equal [ "Aragorn: HP inicial deve estar entre 1 e #{aragorn.max_hit_points}", "Aragorn: CA deve ser um número inteiro a partir de 0",
-                   "Aragorn: bônus de ataque deve ser um número inteiro", "Aragorn: dano deve ter o formato 1d8",
-                   "Aragorn: tipo de dano inválido", "Aragorn: defesas inválidas" ], record.errors[:base]
+                   "Aragorn: defesas inválidas" ], record.errors[:base]
   end
 
   test "applies the settings to in-memory combatants and leaves the sheet untouched" do
     aragorn = player_characters(:aragorn)
     record = SimulationBatch.create!(requested_count: 1, combatants: {
-      aragorn.combatant.id.to_s => form_entry("party_one", current_hit_points: "3", armor_class: "20", attack_bonus: "9", damage_dice: "2d6",
-                                    damage_type: "fire", defenses: { "cold" => "I", "fire" => "V" }),
+      aragorn.combatant.id.to_s => form_entry("party_one", current_hit_points: "3", armor_class: "20", defenses: { "cold" => "I", "fire" => "V" }),
       player_characters(:merlin).combatant.id.to_s => form_entry("party_two")
     })
 
     fighter = record.party_one.sole
     assert_equal 3, record.hit_points[aragorn.combatant.id], "the starting HP goes to the simulator, not the sheet"
     assert_equal 20, fighter.armor_class
-    assert_equal 9, fighter.attack_bonus
-    assert_equal "2d6", fighter.damage_dice
-    assert_equal "fire", fighter.damage_type
     assert_equal({ "cold" => "I", "fire" => "V" }, fighter.defenses.to_h)
 
     assert_raises(ActiveRecord::ReadOnlyRecord) { fighter.save! }
@@ -222,10 +214,10 @@ class SimulationBatchTest < ActiveSupport::TestCase
     assert_equal [], record.gambit_settings[player_characters(:merlin).combatant.id.to_s]
     assert_equal [
       { "position" => 1, "enabled" => true, "target" => "self", "criterion" => "any", "criterion_value" => nil, "action_kind" => "class_feature",
-        "class_feature_id" => class_features(:fighter_second_wind).id, "spell_id" => nil, "monster_feature_id" => nil,
+        "class_feature_id" => class_features(:fighter_second_wind).id, "spell_id" => nil, "monster_feature_id" => nil, "weapon_id" => nil,
         "target_label" => "Self", "criterion_label" => "qualquer", "action_label" => "Second Wind", "label" => "Self: qualquer → Second Wind" },
       { "position" => 2, "enabled" => false, "target" => "enemy", "criterion" => "hp_below", "criterion_value" => 50, "action_kind" => "attack",
-        "class_feature_id" => nil, "spell_id" => nil, "monster_feature_id" => nil,
+        "class_feature_id" => nil, "spell_id" => nil, "monster_feature_id" => nil, "weapon_id" => nil,
         "target_label" => "Inimigo", "criterion_label" => "HP < 50%", "action_label" => "Ataque", "label" => "Inimigo: HP < 50% → Ataque" }
     ], SimulationBatch.find(record.id).gambit_settings[aragorn.combatant.id.to_s]
   end
@@ -569,7 +561,7 @@ class SimulationBatchTest < ActiveSupport::TestCase
 
     def kobold
       @kobold ||= create_monster(combatant_attributes: { armor_class: 12, max_hit_points: 9 }).tap do |monster|
-        monster.monster_features.create!(name: "Adaga", slug: "dagger", effect_payload: { kind: "damage", attack: "weapon", attack_bonus: 4, roll: "1d4 + 2", damage_type: "piercing", target: "enemy" })
+        monster.combatant.weapons.create!(name: "Adaga", slug: "dagger", attack_bonus: 4, damage_dice: "1d4 + 2", damage_type: "piercing")
       end
     end
 

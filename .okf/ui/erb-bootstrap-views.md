@@ -132,12 +132,11 @@ submits.
   from `ApplicationHelper::DAMAGE_TYPE_LABELS`, shared with the sheet and the
   [simulation experiment](/architecture/simulation-batches.md) cards. The
   Features step is read-only (derived from the selected class's
-  `class_features`/`class_feature_unlocks`). In the Combate step the main
-  weapon's attack bonus, damage dice and damage type are real `Combatant`
-  columns (`attack_bonus`, `damage_dice`, `damage_type`); only the weapon
-  *name* and the whole offhand weapon are visual-only — there is no `Weapon`
-  concept in the schema yet, so those inputs have no `name` attribute and are
-  dropped on submit.
+  `class_features`/`class_feature_unlocks`). In the Combate step the
+  character's [weapons](/models/weapon.md) are a list (`weapons_attributes`, nested
+  in `combatant_attributes`): `weapons_controller.js` adds a row from a `<template>`
+  (child index `NEW_WEAPON`) and removes one by setting its `_destroy`; the range is
+  typed in squares. A character keeps at least one weapon.
 
 Views are tested via system tests (Capybara) exercising the rendered pages —
 see `test/system/`.

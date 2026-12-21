@@ -11,9 +11,8 @@ combatant:
   wisdom: 12
   charisma: 8
   armor_class: 19
-  attack_bonus: 5
-  damage_dice: 1d10
-  damage_type: slashing
+weapons:
+  - { name: Espada longa (duas mãos), attack_type: melee_weapon, range: 5, attack_bonus: 5, damage_dice: 1d10, damage_type: slashing }
 maneuvers:
   - battle-master-maneuver-parry
   - battle-master-maneuver-riposte
